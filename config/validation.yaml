@@ -1,0 +1,15 @@
+# Out-of-sample protocol. Tune ONLY inside `tuning`. The hold-out stays locked until the final run.
+tuning:
+  start: "2012-01-01"
+  end: "2022-01-01"        # exclusive
+holdout:
+  start: "2022-01-01"
+  end: null                # null = today
+  locked: true             # runs touching the hold-out raise HoldoutLockedError unless unlocked
+                           # with --unlock-holdout AND env FXBT_HOLDOUT_UNLOCK=I_HAVE_FINISHED_TUNING
+walk_forward:
+  train_years: 4
+  test_years: 1
+  step_years: 1
+monte_carlo:
+  n_sims: 2000

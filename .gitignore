@@ -1,0 +1,12 @@
+# market data & caches (re-create with scripts/download.py)
+data/
+logs/
+*.parquet
+*.bi5
+*.zip
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+reports/runs/
+*.tar.gz

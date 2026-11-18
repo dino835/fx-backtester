@@ -1,0 +1,25 @@
+# Run configuration (all costs/risk live here + config/instruments.yaml)
+initial_equity: 100000
+risk_pct: 0.5              # % of equity risked per trade (stop distance sizing)
+max_leverage: 30           # cap on notional/equity
+max_trades_per_day: 3      # per instrument; target is 2-3/day (a cap, not a forced number)
+max_open: 1                # concurrent positions per instrument
+sessions: [london, overlap, ny]   # entries allowed only if the fill bar starts inside these UTC windows
+session_defs: {}           # optional overrides, e.g. {london: [7, 12]}
+close_outside_session: false
+flat_on_friday_utc_hour: 20       # close everything Friday >= 20:00 UTC (avoid weekend gaps); null to disable
+spread_mult: 1.0           # stress-test multipliers
+slippage_mult: 1.0
+commission_mult: 1.0
+
+strategy:
+  name: ema_cross
+  timeframe: M15
+  params: {}
+
+news_filter:
+  enabled: false
+  categories: [NFP, CPI, FOMC, ECB, BOE, BOJ]
+  impacts: []              # e.g. [high] to block all high-impact events for the pair's currencies
+  before_min: 30
+  after_min: 30
