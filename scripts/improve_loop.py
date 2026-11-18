@@ -41,11 +41,12 @@ from session_sweep_round2 import deflated_sr
 OUT = ROOT / "reports" / "improve_loop"; RUNS = OUT / "runs"; RUNS.mkdir(parents=True, exist_ok=True)
 REG = OUT / "trials.json"
 INSTS = ["XAUUSD", "EURUSD", "GBPUSD", "USDJPY", "SPX500"]
+VARIANTS = {**VARIANTS, "D: M30 structure + M15 entry": ("30min", "15min", "M5"), "E: H1 structure + M15 entry": ("1h", "15min", "M5")}
 VK = {v: v[0] for v in VARIANTS}
 CMS = (0.0, 1.0, 1.5)
 TEST_YEARS = list(range(2016, 2022))
 BASE_P = dict(entry="edge", atr="entry", buf=0.2, floor=1.0, maxw=8.0, tgts=["2R", "liq"], liqmin=1.0, liqcap=4.0,
-              part=0.5, part_at=1.0, be_at=1.0, trail=None, maxcost=None, eks=["fvg", "any"], mindisp=None, nset=1)
+              part=0.5, part_at=1.0, be_at=1.0, trail=None, maxcost=None, eks=["fvg", "any"], mindisp=None, nset=1, variants=["A", "B", "C"])
 COLS = ["year", "dts", "r0", "r1", "r15", "cost", "mfe", "cls", "liqR", "sess", "hourN", "dow", "atrp", "er", "zk", "ov", "side",
         "agree", "si", "ekc", "tgc"]
 CLS = {0: "target", 1: "timeout", 2: "stopped before +0.5R", 3: "stopped +0.5..1R", 4: "reversed after +1R"}
@@ -168,6 +169,8 @@ def pkey(P): return hashlib.md5(json.dumps(P, sort_keys=True).encode()).hexdiges
 
 def job(args):
     inst, vname, Ps = args
+    Ps = [P for P in Ps if VK[vname] in P.get("variants", ["A", "B", "C"])]
+    if not Ps: return inst, vname, {}
     D = prep2(inst, vname); SU = find_setups2(D)
     res = {}
     for P in Ps:
@@ -225,6 +228,9 @@ def evaluate(R, P, filters, tag=""):
     allu = allu.drop_duplicates(["inst", "variant", "si", "ekc", "tgc"])
     keep = {}                                   # (filter idx, test year) -> set of kept buckets
     for fi, f in enumerate(filters):
+        if f.startswith("fixed:"):                   # pre-registered fixed keep-list, e.g. fixed:inst_sess=EURUSD|London,SPX500|NY
+            for y in TEST_YEARS: keep[(fi, y)] = set(f.split("=", 1)[1].split(","))
+            continue
         bk = BUCKETS[f]
         for y in TEST_YEARS:
             tr = allu[(allu.year >= y - 4) & (allu.year < y)]
@@ -232,7 +238,7 @@ def evaluate(R, P, filters, tag=""):
             keep[(fi, y)] = set(g.index[(g["count"] >= 100) & (g["mean"] > 0)])
     def filt(df, y):
         m = np.ones(len(df), bool)
-        for fi, f in enumerate(filters): m &= BUCKETS[f](df).isin(keep[(fi, y)]).to_numpy()
+        for fi, f in enumerate(filters): m &= BUCKETS[f[6:].split("=")[0] if f.startswith("fixed:") else f](df).isin(keep[(fi, y)]).to_numpy()
         return df[m]
     oos = []; picks = []; srs = []
     for inst in INSTS:
@@ -276,7 +282,7 @@ def run_all(Ps):
     jobs = [(i, v, Ps) for i in INSTS for v in VARIANTS]
     with Pool(3) as p:
         out = p.map(job, jobs, chunksize=1)
-    return {pk: {(i, VK[v]): res[pk] for i, v, res in out} for pk in map(pkey, Ps)}
+    return {pk: {(i, VK[v]): res[pk] for i, v, res in out if pk in res} for pk in map(pkey, Ps)}
 
 
 def bh(ps, q=0.10):
@@ -293,7 +299,7 @@ def cmd_run(spec):
     cands = [{"name": "reference (current best)", "P": {}, "filters": []}] + spec["cands"]
     Ps = []
     for c in cands:
-        c["Pfull"] = {**base_P, **c.get("P", {})}; c["Ffull"] = base_F + c.get("filters", [])
+        c["Pfull"] = {**base_P, **c.get("P", {})}; c["Ffull"] = c["Fset"] if "Fset" in c else base_F + c.get("filters", [])
         if c["Pfull"] not in Ps: Ps.append(c["Pfull"])
     RR = run_all(Ps)
     reg = load_reg(); results = []
@@ -308,6 +314,7 @@ def cmd_run(spec):
                         "r1": O.r1.tolist() if len(O) else []})
         if spec.get("save_trades") and c["name"].startswith("reference"):
             O.to_pickle(ROOT / "data" / f"improve_oos_{tag}.pkl")
+        O.to_pickle(ROOT / "data" / f"improve_oos_{tag}_{len(results)}.pkl")
     allsrs = [x for r in reg for x in r["srs"]]
     ps = [r["p"] for r in reg]; sig = bh(ps)
     for r in results:
@@ -351,7 +358,8 @@ def cmd_loop(path):
              "result_name": (win or max(res[1:], key=lambda r: r["metrics"].get("exp1", -9)))["name"]}
         if win:
             c = next(c for c in it["cands"] if c["name"] == win["name"])
-            st["base_P"] = {**st["base_P"], **c.get("P", {})}; st["base_filters"] = st["base_filters"] + c.get("filters", [])
+            st["base_P"] = {**st["base_P"], **c.get("P", {})}
+            st["base_filters"] = c["Fset"] if "Fset" in c else st["base_filters"] + c.get("filters", [])
         st["ledger"].append(e); state_f.write_text(json.dumps(st, indent=1, default=str))
         print(f"ITER {it['tag']} kept={e['kept']}", flush=True)
 

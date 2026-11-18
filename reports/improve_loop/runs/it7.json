@@ -1,0 +1,1240 @@
+[
+ {
+  "name": "reference (current best)",
+  "P": {
+   "entry": "edge",
+   "atr": "entry",
+   "buf": 0.2,
+   "floor": 1.0,
+   "maxw": 8.0,
+   "tgts": [
+    "2R",
+    "liq"
+   ],
+   "liqmin": 1.0,
+   "liqcap": 4.0,
+   "part": 0.5,
+   "part_at": 1.0,
+   "be_at": 1.5,
+   "trail": null,
+   "maxcost": 0.15,
+   "eks": [
+    "fvg",
+    "any"
+   ],
+   "mindisp": null,
+   "nset": 1,
+   "variants": [
+    "A",
+    "B",
+    "C"
+   ]
+  },
+  "filters": [
+   "inst_sess"
+  ],
+  "metrics": {
+   "n": 112,
+   "per_week_per_mkt": 0.07151979565772669,
+   "wr": 0.4732142857142857,
+   "exp0": 0.07801349626171902,
+   "exp1": 0.020784066160732,
+   "exp15": -0.00028912026256325274,
+   "pf1": 1.0490623069937641,
+   "maxdd": -6.403770311219834,
+   "years_pos": 3,
+   "n_years": 6,
+   "yearly_exp1": {
+    "2016": 0.06652213459279238,
+    "2017": -0.07248226611888355,
+    "2018": 0.06376567003619805,
+    "2019": -0.022154672325814407,
+    "2020": -0.08346676069174835,
+    "2021": 0.0757531088671333
+   },
+   "cost_pct": 8.3220331649614,
+   "p_one_sided": 0.4126454691485779,
+   "per_mkt": {
+    "XAUUSD": {
+     "n": 0,
+     "exp1": null
+    },
+    "EURUSD": {
+     "n": 54,
+     "exp1": -0.030827129472011622
+    },
+    "GBPUSD": {
+     "n": 0,
+     "exp1": null
+    },
+    "USDJPY": {
+     "n": 10,
+     "exp1": 0.07575310886713334
+    },
+    "SPX500": {
+     "n": 48,
+     "exp1": 0.06739477735040167
+    }
+   },
+   "dsr": 0.0,
+   "n_trials_total": 2912
+  },
+  "picks": [
+   [
+    "XAUUSD",
+    2016,
+    null
+   ],
+   [
+    "XAUUSD",
+    2017,
+    null
+   ],
+   [
+    "XAUUSD",
+    2018,
+    null
+   ],
+   [
+    "XAUUSD",
+    2019,
+    null
+   ],
+   [
+    "XAUUSD",
+    2020,
+    null
+   ],
+   [
+    "XAUUSD",
+    2021,
+    null
+   ],
+   [
+    "EURUSD",
+    2016,
+    "C|('d1+h4', 'any', False, '2R')"
+   ],
+   [
+    "EURUSD",
+    2017,
+    "B|('d1+h4', 'fvg', False, 'liq')"
+   ],
+   [
+    "EURUSD",
+    2018,
+    "A|('h4', 'any', False, 'liq')"
+   ],
+   [
+    "EURUSD",
+    2019,
+    "A|('h4', 'any', False, 'liq')"
+   ],
+   [
+    "EURUSD",
+    2020,
+    "A|('h4', 'any', False, 'liq')"
+   ],
+   [
+    "EURUSD",
+    2021,
+    null
+   ],
+   [
+    "GBPUSD",
+    2016,
+    null
+   ],
+   [
+    "GBPUSD",
+    2017,
+    null
+   ],
+   [
+    "GBPUSD",
+    2018,
+    null
+   ],
+   [
+    "GBPUSD",
+    2019,
+    null
+   ],
+   [
+    "GBPUSD",
+    2020,
+    null
+   ],
+   [
+    "GBPUSD",
+    2021,
+    null
+   ],
+   [
+    "USDJPY",
+    2016,
+    null
+   ],
+   [
+    "USDJPY",
+    2017,
+    null
+   ],
+   [
+    "USDJPY",
+    2018,
+    null
+   ],
+   [
+    "USDJPY",
+    2019,
+    null
+   ],
+   [
+    "USDJPY",
+    2020,
+    null
+   ],
+   [
+    "USDJPY",
+    2021,
+    "B|('h4', 'any', False, 'liq')"
+   ],
+   [
+    "SPX500",
+    2016,
+    "B|('h4', 'fvg', False, 'liq')"
+   ],
+   [
+    "SPX500",
+    2017,
+    "B|('h4', 'fvg', False, '2R')"
+   ],
+   [
+    "SPX500",
+    2018,
+    "B|('h4', 'fvg', False, '2R')"
+   ],
+   [
+    "SPX500",
+    2019,
+    "A|('h4', 'any', False, 'liq')"
+   ],
+   [
+    "SPX500",
+    2020,
+    null
+   ],
+   [
+    "SPX500",
+    2021,
+    null
+   ]
+  ],
+  "kept_buckets": {
+   "0:2016": [
+    "EURUSD|London",
+    "SPX500|NY"
+   ],
+   "0:2017": [
+    "EURUSD|London",
+    "SPX500|NY"
+   ],
+   "0:2018": [
+    "EURUSD|London",
+    "SPX500|NY"
+   ],
+   "0:2019": [
+    "EURUSD|London",
+    "SPX500|NY"
+   ],
+   "0:2020": [
+    "EURUSD|London"
+   ],
+   "0:2021": [
+    "USDJPY|London"
+   ]
+  },
+  "years_improve_or_hold": 6,
+  "keep_rule_pass": false
+ },
+ {
+  "name": "7: M30+H1 structure, M15 entry (variants D/E), no session filter",
+  "P": {
+   "entry": "edge",
+   "atr": "entry",
+   "buf": 0.2,
+   "floor": 1.0,
+   "maxw": 8.0,
+   "tgts": [
+    "2R",
+    "liq"
+   ],
+   "liqmin": 1.0,
+   "liqcap": 4.0,
+   "part": 0.5,
+   "part_at": 1.0,
+   "be_at": 1.5,
+   "trail": null,
+   "maxcost": 0.15,
+   "eks": [
+    "fvg",
+    "any"
+   ],
+   "mindisp": null,
+   "nset": 1,
+   "variants": [
+    "D",
+    "E"
+   ]
+  },
+  "filters": [],
+  "metrics": {
+   "n": 734,
+   "per_week_per_mkt": 0.46871008939974457,
+   "wr": 0.45776566757493187,
+   "exp0": -0.006931784554859779,
+   "exp1": -0.053181325094730864,
+   "exp15": -0.07990926976552722,
+   "pf1": 0.8700889662088611,
+   "maxdd": -56.55450464014423,
+   "years_pos": 1,
+   "n_years": 6,
+   "yearly_exp1": {
+    "2016": 0.04641018609356939,
+    "2017": -0.1291245449391968,
+    "2018": -0.03807463526622087,
+    "2019": -0.23239353030531765,
+    "2020": -0.00563475565265254,
+    "2021": -0.0054191017687879916
+   },
+   "cost_pct": 6.931148165419508,
+   "p_one_sided": 0.9487430515600108,
+   "per_mkt": {
+    "XAUUSD": {
+     "n": 142,
+     "exp1": -0.14108183767737686
+    },
+    "EURUSD": {
+     "n": 101,
+     "exp1": 0.056930905669971804
+    },
+    "GBPUSD": {
+     "n": 207,
+     "exp1": -0.09060445618521412
+    },
+    "USDJPY": {
+     "n": 202,
+     "exp1": -0.05227335208260949
+    },
+    "SPX500": {
+     "n": 82,
+     "exp1": 0.055644468402614077
+    }
+   },
+   "dsr": 0.0,
+   "n_trials_total": 2912
+  },
+  "picks": [
+   [
+    "XAUUSD",
+    2016,
+    "D|('d1+h4', 'any', False, '2R')"
+   ],
+   [
+    "XAUUSD",
+    2017,
+    "D|('h4', 'fvg', False, '2R')"
+   ],
+   [
+    "XAUUSD",
+    2018,
+    "D|('d1+h4', 'any', False, '2R')"
+   ],
+   [
+    "XAUUSD",
+    2019,
+    "D|('h4', 'any', False, '2R')"
+   ],
+   [
+    "XAUUSD",
+    2020,
+    "D|('h4', 'any', False, 'liq')"
+   ],
+   [
+    "XAUUSD",
+    2021,
+    "E|('h4', 'fvg', False, 'liq')"
+   ],
+   [
+    "EURUSD",
+    2016,
+    "D|('d1+h4', 'fvg', False, 'liq')"
+   ],
+   [
+    "EURUSD",
+    2017,
+    "D|('d1+h4', 'fvg', False, 'liq')"
+   ],
+   [
+    "EURUSD",
+    2018,
+    "E|('d1+h4', 'any', False, '2R')"
+   ],
+   [
+    "EURUSD",
+    2019,
+    "E|('d1+h4', 'any', False, '2R')"
+   ],
+   [
+    "EURUSD",
+    2020,
+    "E|('h4', 'any', False, '2R')"
+   ],
+   [
+    "EURUSD",
+    2021,
+    "E|('h4', 'any', False, '2R')"
+   ],
+   [
+    "GBPUSD",
+    2016,
+    "E|('h4', 'fvg', False, 'liq')"
+   ],
+   [
+    "GBPUSD",
+    2017,
+    "E|('h4', 'fvg', False, 'liq')"
+   ],
+   [
+    "GBPUSD",
+    2018,
+    "E|('h4', 'fvg', False, 'liq')"
+   ],
+   [
+    "GBPUSD",
+    2019,
+    "E|('h4', 'fvg', False, 'liq')"
+   ],
+   [
+    "GBPUSD",
+    2020,
+    "D|('h4', 'fvg', False, '2R')"
+   ],
+   [
+    "GBPUSD",
+    2021,
+    "D|('h4', 'any', False, 'liq')"
+   ],
+   [
+    "USDJPY",
+    2016,
+    "D|('h4', 'fvg', False, '2R')"
+   ],
+   [
+    "USDJPY",
+    2017,
+    "E|('h4', 'fvg', False, '2R')"
+   ],
+   [
+    "USDJPY",
+    2018,
+    "D|('h4', 'any', False, '2R')"
+   ],
+   [
+    "USDJPY",
+    2019,
+    "D|('h4', 'any', False, '2R')"
+   ],
+   [
+    "USDJPY",
+    2020,
+    "D|('h4', 'any', False, '2R')"
+   ],
+   [
+    "USDJPY",
+    2021,
+    "D|('h4', 'any', False, '2R')"
+   ],
+   [
+    "SPX500",
+    2016,
+    "D|('h4', 'any', False, '2R')"
+   ],
+   [
+    "SPX500",
+    2017,
+    "D|('h4', 'any', False, 'liq')"
+   ],
+   [
+    "SPX500",
+    2018,
+    "D|('h4', 'any', False, 'liq')"
+   ],
+   [
+    "SPX500",
+    2019,
+    "D|('h4', 'any', False, 'liq')"
+   ],
+   [
+    "SPX500",
+    2020,
+    "D|('h4', 'any', False, 'liq')"
+   ],
+   [
+    "SPX500",
+    2021,
+    "D|('h4', 'fvg', False, 'liq')"
+   ]
+  ],
+  "kept_buckets": {},
+  "years_improve_or_hold": 1,
+  "keep_rule_pass": false
+ },
+ {
+  "name": "7: H1 structure, M15 entry (E only), no session filter",
+  "P": {
+   "entry": "edge",
+   "atr": "entry",
+   "buf": 0.2,
+   "floor": 1.0,
+   "maxw": 8.0,
+   "tgts": [
+    "2R",
+    "liq"
+   ],
+   "liqmin": 1.0,
+   "liqcap": 4.0,
+   "part": 0.5,
+   "part_at": 1.0,
+   "be_at": 1.5,
+   "trail": null,
+   "maxcost": 0.15,
+   "eks": [
+    "fvg",
+    "any"
+   ],
+   "mindisp": null,
+   "nset": 1,
+   "variants": [
+    "E"
+   ]
+  },
+  "filters": [],
+  "metrics": {
+   "n": 649,
+   "per_week_per_mkt": 0.4144316730523627,
+   "wr": 0.4345146379044684,
+   "exp0": -0.05363536400398384,
+   "exp1": -0.0969100663597477,
+   "exp15": -0.12192136444999713,
+   "pf1": 0.7489841683341518,
+   "maxdd": -68.83793620601267,
+   "years_pos": 1,
+   "n_years": 6,
+   "yearly_exp1": {
+    "2016": 0.004169074018431918,
+    "2017": -0.14332079834985054,
+    "2018": -0.1126319595919307,
+    "2019": -0.2600258208449438,
+    "2020": -0.046455723248868076,
+    "2021": -0.08210327377466525
+   },
+   "cost_pct": 6.182618708215952,
+   "p_one_sided": 0.9990896167164691,
+   "per_mkt": {
+    "XAUUSD": {
+     "n": 133,
+     "exp1": -0.14277799202432095
+    },
+    "EURUSD": {
+     "n": 138,
+     "exp1": 0.040405812872475744
+    },
+    "GBPUSD": {
+     "n": 178,
+     "exp1": -0.11590579277093377
+    },
+    "USDJPY": {
+     "n": 156,
+     "exp1": -0.12812951806163766
+    },
+    "SPX500": {
+     "n": 44,
+     "exp1": -0.20140287213185326
+    }
+   },
+   "dsr": 0.0,
+   "n_trials_total": 2912
+  },
+  "picks": [
+   [
+    "XAUUSD",
+    2016,
+    "E|('h4', 'fvg', False, '2R')"
+   ],
+   [
+    "XAUUSD",
+    2017,
+    "E|('h4', 'any', False, '2R')"
+   ],
+   [
+    "XAUUSD",
+    2018,
+    "E|('h4', 'any', False, '2R')"
+   ],
+   [
+    "XAUUSD",
+    2019,
+    "E|('h4', 'any', False, '2R')"
+   ],
+   [
+    "XAUUSD",
+    2020,
+    "E|('h4', 'fvg', False, 'liq')"
+   ],
+   [
+    "XAUUSD",
+    2021,
+    "E|('h4', 'fvg', False, 'liq')"
+   ],
+   [
+    "EURUSD",
+    2016,
+    "E|('h4', 'any', False, 'liq')"
+   ],
+   [
+    "EURUSD",
+    2017,
+    "E|('h4', 'any', False, 'liq')"
+   ],
+   [
+    "EURUSD",
+    2018,
+    "E|('d1+h4', 'any', False, '2R')"
+   ],
+   [
+    "EURUSD",
+    2019,
+    "E|('d1+h4', 'any', False, '2R')"
+   ],
+   [
+    "EURUSD",
+    2020,
+    "E|('h4', 'any', False, '2R')"
+   ],
+   [
+    "EURUSD",
+    2021,
+    "E|('h4', 'any', False, '2R')"
+   ],
+   [
+    "GBPUSD",
+    2016,
+    "E|('h4', 'fvg', False, 'liq')"
+   ],
+   [
+    "GBPUSD",
+    2017,
+    "E|('h4', 'fvg', False, 'liq')"
+   ],
+   [
+    "GBPUSD",
+    2018,
+    "E|('h4', 'fvg', False, 'liq')"
+   ],
+   [
+    "GBPUSD",
+    2019,
+    "E|('h4', 'fvg', False, 'liq')"
+   ],
+   [
+    "GBPUSD",
+    2020,
+    "E|('h4', 'fvg', False, 'liq')"
+   ],
+   [
+    "GBPUSD",
+    2021,
+    "E|('h4', 'fvg', False, '2R')"
+   ],
+   [
+    "USDJPY",
+    2016,
+    "E|('h4', 'fvg', False, '2R')"
+   ],
+   [
+    "USDJPY",
+    2017,
+    "E|('h4', 'fvg', False, '2R')"
+   ],
+   [
+    "USDJPY",
+    2018,
+    "E|('h4', 'fvg', False, 'liq')"
+   ],
+   [
+    "USDJPY",
+    2019,
+    "E|('h4', 'fvg', False, 'liq')"
+   ],
+   [
+    "USDJPY",
+    2020,
+    "E|('h4', 'fvg', False, 'liq')"
+   ],
+   [
+    "USDJPY",
+    2021,
+    "E|('h4', 'fvg', False, '2R')"
+   ],
+   [
+    "SPX500",
+    2016,
+    null
+   ],
+   [
+    "SPX500",
+    2017,
+    "E|('h4', 'fvg', False, '2R')"
+   ],
+   [
+    "SPX500",
+    2018,
+    "E|('h4', 'fvg', False, '2R')"
+   ],
+   [
+    "SPX500",
+    2019,
+    "E|('h4', 'any', False, '2R')"
+   ],
+   [
+    "SPX500",
+    2020,
+    "E|('h4', 'fvg', False, '2R')"
+   ],
+   [
+    "SPX500",
+    2021,
+    "E|('h4', 'fvg', False, 'liq')"
+   ]
+  ],
+  "kept_buckets": {},
+  "years_improve_or_hold": 1,
+  "keep_rule_pass": false
+ },
+ {
+  "name": "7b: D/E + learned market x session filter",
+  "P": {
+   "entry": "edge",
+   "atr": "entry",
+   "buf": 0.2,
+   "floor": 1.0,
+   "maxw": 8.0,
+   "tgts": [
+    "2R",
+    "liq"
+   ],
+   "liqmin": 1.0,
+   "liqcap": 4.0,
+   "part": 0.5,
+   "part_at": 1.0,
+   "be_at": 1.5,
+   "trail": null,
+   "maxcost": 0.15,
+   "eks": [
+    "fvg",
+    "any"
+   ],
+   "mindisp": null,
+   "nset": 1,
+   "variants": [
+    "D",
+    "E"
+   ]
+  },
+  "filters": [
+   "inst_sess"
+  ],
+  "metrics": {
+   "n": 152,
+   "per_week_per_mkt": 0.0970625798212005,
+   "wr": 0.4473684210526316,
+   "exp0": -0.0008015850680711768,
+   "exp1": -0.05779988599321669,
+   "exp15": -0.08524507517871202,
+   "pf1": 0.8597679253723584,
+   "maxdd": -11.403565909904266,
+   "years_pos": 2,
+   "n_years": 6,
+   "yearly_exp1": {
+    "2016": -0.18883741635220339,
+    "2017": -0.09760955478079404,
+    "2018": 0.05068176648288269,
+    "2019": -0.28314006953512405,
+    "2020": 0.17773545547491898,
+    "2021": -0.0938997191652695
+   },
+   "cost_pct": 7.589845753452031,
+   "p_one_sided": 0.7894913969465924,
+   "per_mkt": {
+    "XAUUSD": {
+     "n": 13,
+     "exp1": -0.3268802196747464
+    },
+    "EURUSD": {
+     "n": 38,
+     "exp1": 0.15237627416857588
+    },
+    "GBPUSD": {
+     "n": 0,
+     "exp1": null
+    },
+    "USDJPY": {
+     "n": 101,
+     "exp1": -0.10224196270894174
+    },
+    "SPX500": {
+     "n": 0,
+     "exp1": null
+    }
+   },
+   "dsr": 0.0,
+   "n_trials_total": 2912
+  },
+  "picks": [
+   [
+    "XAUUSD",
+    2016,
+    null
+   ],
+   [
+    "XAUUSD",
+    2017,
+    "D|('h4', 'fvg', False, '2R')"
+   ],
+   [
+    "XAUUSD",
+    2018,
+    null
+   ],
+   [
+    "XAUUSD",
+    2019,
+    null
+   ],
+   [
+    "XAUUSD",
+    2020,
+    null
+   ],
+   [
+    "XAUUSD",
+    2021,
+    null
+   ],
+   [
+    "EURUSD",
+    2016,
+    null
+   ],
+   [
+    "EURUSD",
+    2017,
+    "D|('d1+h4', 'any', False, 'liq')"
+   ],
+   [
+    "EURUSD",
+    2018,
+    "D|('d1+h4', 'any', False, 'liq')"
+   ],
+   [
+    "EURUSD",
+    2019,
+    "D|('d1+h4', 'any', False, 'liq')"
+   ],
+   [
+    "EURUSD",
+    2020,
+    "E|('h4', 'any', False, '2R')"
+   ],
+   [
+    "EURUSD",
+    2021,
+    null
+   ],
+   [
+    "GBPUSD",
+    2016,
+    null
+   ],
+   [
+    "GBPUSD",
+    2017,
+    null
+   ],
+   [
+    "GBPUSD",
+    2018,
+    null
+   ],
+   [
+    "GBPUSD",
+    2019,
+    null
+   ],
+   [
+    "GBPUSD",
+    2020,
+    null
+   ],
+   [
+    "GBPUSD",
+    2021,
+    null
+   ],
+   [
+    "USDJPY",
+    2016,
+    "D|('h4', 'fvg', False, 'liq')"
+   ],
+   [
+    "USDJPY",
+    2017,
+    "E|('h4', 'fvg', False, '2R')"
+   ],
+   [
+    "USDJPY",
+    2018,
+    "D|('h4', 'any', False, '2R')"
+   ],
+   [
+    "USDJPY",
+    2019,
+    "D|('h4', 'any', False, '2R')"
+   ],
+   [
+    "USDJPY",
+    2020,
+    null
+   ],
+   [
+    "USDJPY",
+    2021,
+    "D|('h4', 'fvg', False, 'liq')"
+   ],
+   [
+    "SPX500",
+    2016,
+    null
+   ],
+   [
+    "SPX500",
+    2017,
+    null
+   ],
+   [
+    "SPX500",
+    2018,
+    null
+   ],
+   [
+    "SPX500",
+    2019,
+    null
+   ],
+   [
+    "SPX500",
+    2020,
+    null
+   ],
+   [
+    "SPX500",
+    2021,
+    null
+   ]
+  ],
+  "kept_buckets": {
+   "0:2016": [
+    "USDJPY|London"
+   ],
+   "0:2017": [
+    "EURUSD|London",
+    "USDJPY|London",
+    "USDJPY|NY",
+    "XAUUSD|NY"
+   ],
+   "0:2018": [
+    "EURUSD|London",
+    "USDJPY|London"
+   ],
+   "0:2019": [
+    "EURUSD|London",
+    "USDJPY|London"
+   ],
+   "0:2020": [
+    "EURUSD|London"
+   ],
+   "0:2021": [
+    "USDJPY|London"
+   ]
+  },
+  "years_improve_or_hold": 1,
+  "keep_rule_pass": false
+ },
+ {
+  "name": "7b: E only + learned market x session filter",
+  "P": {
+   "entry": "edge",
+   "atr": "entry",
+   "buf": 0.2,
+   "floor": 1.0,
+   "maxw": 8.0,
+   "tgts": [
+    "2R",
+    "liq"
+   ],
+   "liqmin": 1.0,
+   "liqcap": 4.0,
+   "part": 0.5,
+   "part_at": 1.0,
+   "be_at": 1.5,
+   "trail": null,
+   "maxcost": 0.15,
+   "eks": [
+    "fvg",
+    "any"
+   ],
+   "mindisp": null,
+   "nset": 1,
+   "variants": [
+    "E"
+   ]
+  },
+  "filters": [
+   "inst_sess"
+  ],
+  "metrics": {
+   "n": 141,
+   "per_week_per_mkt": 0.09003831417624522,
+   "wr": 0.46099290780141844,
+   "exp0": 0.024480572083080538,
+   "exp1": -0.024566423876746218,
+   "exp15": -0.04701597505517893,
+   "pf1": 0.9282541103928584,
+   "maxdd": -11.04421846268351,
+   "years_pos": 3,
+   "n_years": 5,
+   "yearly_exp1": {
+    "2016": 0.011914040207931516,
+    "2017": -0.09594789677993136,
+    "2018": 0.06803140037207554,
+    "2019": -0.2754543742648669,
+    "2020": 0.17773545547491898
+   },
+   "cost_pct": 6.105653469128855,
+   "p_one_sided": 0.6433011209601379,
+   "per_mkt": {
+    "XAUUSD": {
+     "n": 0,
+     "exp1": null
+    },
+    "EURUSD": {
+     "n": 78,
+     "exp1": -0.004068828620276457
+    },
+    "GBPUSD": {
+     "n": 22,
+     "exp1": -0.0501281612786934
+    },
+    "USDJPY": {
+     "n": 41,
+     "exp1": -0.04984579478313165
+    },
+    "SPX500": {
+     "n": 0,
+     "exp1": null
+    }
+   },
+   "dsr": 0.0,
+   "n_trials_total": 2912
+  },
+  "picks": [
+   [
+    "XAUUSD",
+    2016,
+    null
+   ],
+   [
+    "XAUUSD",
+    2017,
+    null
+   ],
+   [
+    "XAUUSD",
+    2018,
+    null
+   ],
+   [
+    "XAUUSD",
+    2019,
+    null
+   ],
+   [
+    "XAUUSD",
+    2020,
+    null
+   ],
+   [
+    "XAUUSD",
+    2021,
+    null
+   ],
+   [
+    "EURUSD",
+    2016,
+    null
+   ],
+   [
+    "EURUSD",
+    2017,
+    "E|('h4', 'any', False, '2R')"
+   ],
+   [
+    "EURUSD",
+    2018,
+    "E|('h4', 'any', False, '2R')"
+   ],
+   [
+    "EURUSD",
+    2019,
+    "E|('h4', 'any', False, '2R')"
+   ],
+   [
+    "EURUSD",
+    2020,
+    "E|('h4', 'any', False, '2R')"
+   ],
+   [
+    "EURUSD",
+    2021,
+    null
+   ],
+   [
+    "GBPUSD",
+    2016,
+    "E|('h4', 'fvg', False, 'liq')"
+   ],
+   [
+    "GBPUSD",
+    2017,
+    "E|('h4', 'fvg', False, 'liq')"
+   ],
+   [
+    "GBPUSD",
+    2018,
+    "E|('h4', 'fvg', False, 'liq')"
+   ],
+   [
+    "GBPUSD",
+    2019,
+    null
+   ],
+   [
+    "GBPUSD",
+    2020,
+    null
+   ],
+   [
+    "GBPUSD",
+    2021,
+    null
+   ],
+   [
+    "USDJPY",
+    2016,
+    "E|('h4', 'fvg', False, '2R')"
+   ],
+   [
+    "USDJPY",
+    2017,
+    "E|('h4', 'fvg', False, '2R')"
+   ],
+   [
+    "USDJPY",
+    2018,
+    null
+   ],
+   [
+    "USDJPY",
+    2019,
+    null
+   ],
+   [
+    "USDJPY",
+    2020,
+    null
+   ],
+   [
+    "USDJPY",
+    2021,
+    null
+   ],
+   [
+    "SPX500",
+    2016,
+    null
+   ],
+   [
+    "SPX500",
+    2017,
+    null
+   ],
+   [
+    "SPX500",
+    2018,
+    null
+   ],
+   [
+    "SPX500",
+    2019,
+    null
+   ],
+   [
+    "SPX500",
+    2020,
+    null
+   ],
+   [
+    "SPX500",
+    2021,
+    null
+   ]
+  ],
+  "kept_buckets": {
+   "0:2016": [
+    "GBPUSD|NY",
+    "USDJPY|NY"
+   ],
+   "0:2017": [
+    "EURUSD|London",
+    "GBPUSD|NY",
+    "USDJPY|London",
+    "USDJPY|NY"
+   ],
+   "0:2018": [
+    "EURUSD|London",
+    "GBPUSD|NY"
+   ],
+   "0:2019": [
+    "EURUSD|London"
+   ],
+   "0:2020": [
+    "EURUSD|London"
+   ],
+   "0:2021": []
+  },
+  "years_improve_or_hold": 2,
+  "keep_rule_pass": false
+ }
+]

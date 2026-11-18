@@ -1,0 +1,8 @@
+{"iterations": [
+ {"tag": "it7", "why": "Costs are still the main drag, and filtering down to 0.07 trades/week leaves no statistical power. Higher structure timeframes give wider stops, so costs become a smaller share of R, and they may hold more trades after the cost cap.",
+  "cands": [
+   {"name": "7: M30+H1 structure, M15 entry (variants D/E), no session filter", "P": {"variants": ["D", "E"]}, "Fset": []},
+   {"name": "7: H1 structure, M15 entry (E only), no session filter", "P": {"variants": ["E"]}, "Fset": []},
+   {"name": "7b: D/E + learned market x session filter", "P": {"variants": ["D", "E"]}, "Fset": ["inst_sess"]},
+   {"name": "7b: E only + learned market x session filter", "P": {"variants": ["E"]}, "Fset": ["inst_sess"]}]}
+]}

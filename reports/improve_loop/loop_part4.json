@@ -1,0 +1,6 @@
+{"iterations": [
+ {"tag": "it8", "why": "Evidence from 4 and 7: EURUSD London and SPX500 NY are the only market-session cells positive in BOTH independent families. In A/B/C the learned filter kept them in 2016-2019; in D/E without any filter EURUSD London scores +0.125R (5/6 years) and SPX500 NY +0.056R (4/6). Every other cell is negative in at least one family. Exit changes have little support: timeouts and trades past +1R are already positive, and the losses are early stops. CAVEAT: the two cells were picked after seeing 2016-2021, so this is biased upward; only an untouched 2022+ check can confirm it.",
+  "cands": [
+   {"name": "8: EURUSD London + SPX500 NY only, all variants A-E, fixed (no learned filter)", "P": {"variants": ["A", "B", "C", "D", "E"]}, "Fset": ["fixed:inst_sess=EURUSD|London,SPX500|NY"]},
+   {"name": "8: EURUSD London + SPX500 NY only, higher TF D/E, fixed", "P": {"variants": ["D", "E"]}, "Fset": ["fixed:inst_sess=EURUSD|London,SPX500|NY"]}]}
+]}

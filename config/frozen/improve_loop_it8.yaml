@@ -1,0 +1,23 @@
+# Improvement-loop frozen candidate (18 Nov 2026, Africa/Lagos). Frozen BEFORE any 2022+ look. Not yet checked on 2022+.
+# Selection-biased: the two market/session cells were picked after seeing 2016-2021 walk-forward results (iterations 4 and 7).
+name: ict_trend_htf_eurlon_spxny
+family: ICT trend continuation (scripts/improve_loop.py, sim2)
+common:
+  bias: H4 two-BOS trend (h4)
+  setup: first BOS in trend direction inside the session window
+  entry: limit at near edge of the M15 FVG left by the displacement leg (FVG only)
+  stop: beyond the leg swing +0.2 x ATR14(M15), floor 1.0 x ATR14(M15), skip if wider than 8 ATR
+  cost_cap: skip if spread+2*slippage+2*commission > 15% of risk (decided at 1x)
+  exits: 50% at +1R; stop to break-even at +1.5R; target = nearest opposing liquidity >= 1R (prev-day H/L, reference range, session extreme), capped 4R, else 2R; time exit at session end
+  fills: execution on M5 bars; stop counted first if stop and target in the same bar
+cells:
+  EURUSD:
+    session: London (window 07:00-10:00 London, entry deadline 12:00, exit 16:00)
+    structure_tf: H1   # variant E
+    selection_score_2018_2021: {mean_R_1x: 0.041, trades: 73}
+  SPX500:
+    session: NY (window 09:30-12:00 New York, entry deadline 14:00, exit 16:00)
+    structure_tf: M30  # variant D
+    selection_score_2018_2021: {mean_R_1x: 0.086, trades: 61}
+walk_forward_2016_2021_pooled: {trades: 143, avg_R_0x: 0.134, avg_R_1x: 0.098, avg_R_1_5x: 0.077, win_rate: 0.559, pf_1x: 1.28, max_dd_R: -7.0, years_positive: 4/6, one_sided_p: 0.104, deflated_sharpe: 0.00, trials_counted: 3116}
+one_time_check: 2022-01-01 .. latest, 1x and 1.5x, run once, log via validation.guard; counts as WEAKER evidence (hold-out period already used in round 4 for other strategies)

@@ -1,10 +1,14 @@
 {
  "base_P": {
   "maxcost": 0.15,
-  "be_at": 1.5
+  "be_at": 1.5,
+  "variants": [
+   "D",
+   "E"
+  ]
  },
  "base_filters": [
-  "inst_sess"
+  "fixed:inst_sess=EURUSD|London,SPX500|NY"
  ],
  "ledger": [
   {
@@ -619,6 +623,211 @@
     "n_trials_total": 2574
    },
    "result_name": "allow up to 2 BOS setups per side per session window"
+  },
+  {
+   "tag": "it7",
+   "why": "Costs are still the main drag, and filtering down to 0.07 trades/week leaves no statistical power. Higher structure timeframes give wider stops, so costs become a smaller share of R, and they may hold more trades after the cost cap.",
+   "tried": [
+    "7: M30+H1 structure, M15 entry (variants D/E), no session filter",
+    "7: H1 structure, M15 entry (E only), no session filter",
+    "7b: D/E + learned market x session filter",
+    "7b: E only + learned market x session filter"
+   ],
+   "ref": {
+    "n": 112,
+    "per_week_per_mkt": 0.07151979565772669,
+    "wr": 0.4732142857142857,
+    "exp0": 0.07801349626171902,
+    "exp1": 0.020784066160732,
+    "exp15": -0.00028912026256325274,
+    "pf1": 1.0490623069937641,
+    "maxdd": -6.403770311219834,
+    "years_pos": 3,
+    "n_years": 6,
+    "yearly_exp1": {
+     "2016": 0.06652213459279238,
+     "2017": -0.07248226611888355,
+     "2018": 0.06376567003619805,
+     "2019": -0.022154672325814407,
+     "2020": -0.08346676069174835,
+     "2021": 0.0757531088671333
+    },
+    "cost_pct": 8.3220331649614,
+    "p_one_sided": 0.4126454691485779,
+    "per_mkt": {
+     "XAUUSD": {
+      "n": 0,
+      "exp1": null
+     },
+     "EURUSD": {
+      "n": 54,
+      "exp1": -0.030827129472011622
+     },
+     "GBPUSD": {
+      "n": 0,
+      "exp1": null
+     },
+     "USDJPY": {
+      "n": 10,
+      "exp1": 0.07575310886713334
+     },
+     "SPX500": {
+      "n": 48,
+      "exp1": 0.06739477735040167
+     }
+    },
+    "dsr": 0.0,
+    "n_trials_total": 2912
+   },
+   "kept": null,
+   "result": {
+    "n": 141,
+    "per_week_per_mkt": 0.09003831417624522,
+    "wr": 0.46099290780141844,
+    "exp0": 0.024480572083080538,
+    "exp1": -0.024566423876746218,
+    "exp15": -0.04701597505517893,
+    "pf1": 0.9282541103928584,
+    "maxdd": -11.04421846268351,
+    "years_pos": 3,
+    "n_years": 5,
+    "yearly_exp1": {
+     "2016": 0.011914040207931516,
+     "2017": -0.09594789677993136,
+     "2018": 0.06803140037207554,
+     "2019": -0.2754543742648669,
+     "2020": 0.17773545547491898
+    },
+    "cost_pct": 6.105653469128855,
+    "p_one_sided": 0.6433011209601379,
+    "per_mkt": {
+     "XAUUSD": {
+      "n": 0,
+      "exp1": null
+     },
+     "EURUSD": {
+      "n": 78,
+      "exp1": -0.004068828620276457
+     },
+     "GBPUSD": {
+      "n": 22,
+      "exp1": -0.0501281612786934
+     },
+     "USDJPY": {
+      "n": 41,
+      "exp1": -0.04984579478313165
+     },
+     "SPX500": {
+      "n": 0,
+      "exp1": null
+     }
+    },
+    "dsr": 0.0,
+    "n_trials_total": 2912
+   },
+   "result_name": "7b: E only + learned market x session filter"
+  },
+  {
+   "tag": "it8",
+   "why": "Evidence from 4 and 7: EURUSD London and SPX500 NY are the only market-session cells positive in BOTH independent families. In A/B/C the learned filter kept them in 2016-2019; in D/E without any filter EURUSD London scores +0.125R (5/6 years) and SPX500 NY +0.056R (4/6). Every other cell is negative in at least one family. Exit changes have little support: timeouts and trades past +1R are already positive, and the losses are early stops. CAVEAT: the two cells were picked after seeing 2016-2021, so this is biased upward; only an untouched 2022+ check can confirm it.",
+   "tried": [
+    "8: EURUSD London + SPX500 NY only, all variants A-E, fixed (no learned filter)",
+    "8: EURUSD London + SPX500 NY only, higher TF D/E, fixed"
+   ],
+   "ref": {
+    "n": 112,
+    "per_week_per_mkt": 0.07151979565772669,
+    "wr": 0.4732142857142857,
+    "exp0": 0.07801349626171902,
+    "exp1": 0.020784066160732,
+    "exp15": -0.00028912026256325274,
+    "pf1": 1.0490623069937641,
+    "maxdd": -6.403770311219834,
+    "years_pos": 3,
+    "n_years": 6,
+    "yearly_exp1": {
+     "2016": 0.06652213459279238,
+     "2017": -0.07248226611888355,
+     "2018": 0.06376567003619805,
+     "2019": -0.022154672325814407,
+     "2020": -0.08346676069174835,
+     "2021": 0.0757531088671333
+    },
+    "cost_pct": 8.3220331649614,
+    "p_one_sided": 0.4126454691485779,
+    "per_mkt": {
+     "XAUUSD": {
+      "n": 0,
+      "exp1": null
+     },
+     "EURUSD": {
+      "n": 54,
+      "exp1": -0.030827129472011622
+     },
+     "GBPUSD": {
+      "n": 0,
+      "exp1": null
+     },
+     "USDJPY": {
+      "n": 10,
+      "exp1": 0.07575310886713334
+     },
+     "SPX500": {
+      "n": 48,
+      "exp1": 0.06739477735040167
+     }
+    },
+    "dsr": 0.0,
+    "n_trials_total": 3116
+   },
+   "kept": "8: EURUSD London + SPX500 NY only, higher TF D/E, fixed",
+   "result": {
+    "n": 143,
+    "per_week_per_mkt": 0.0913154533844189,
+    "wr": 0.5594405594405595,
+    "exp0": 0.13444650734336785,
+    "exp1": 0.098087335051046,
+    "exp15": 0.07676711713585373,
+    "pf1": 1.2762503553956575,
+    "maxdd": -6.971893240174813,
+    "years_pos": 4,
+    "n_years": 6,
+    "yearly_exp1": {
+     "2016": 0.26834043350298475,
+     "2017": 0.1089017923074442,
+     "2018": 0.16998945029540047,
+     "2019": -0.21759568006780713,
+     "2020": 0.24326138771551406,
+     "2021": -0.011200899895184031
+    },
+    "cost_pct": 6.943731534514128,
+    "p_one_sided": 0.10433941632576005,
+    "per_mkt": {
+     "XAUUSD": {
+      "n": 0,
+      "exp1": null
+     },
+     "EURUSD": {
+      "n": 61,
+      "exp1": 0.1551416803817249
+     },
+     "GBPUSD": {
+      "n": 0,
+      "exp1": null
+     },
+     "USDJPY": {
+      "n": 0,
+      "exp1": null
+     },
+     "SPX500": {
+      "n": 82,
+      "exp1": 0.055644468402614077
+     }
+    },
+    "dsr": 0.0,
+    "n_trials_total": 3116
+   },
+   "result_name": "8: EURUSD London + SPX500 NY only, higher TF D/E, fixed"
   }
  ]
 }
