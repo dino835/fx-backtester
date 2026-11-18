@@ -11,3 +11,6 @@ __pycache__/
 .pytest_cache/
 reports/runs/
 *.tar.gz
+*.tar.zst
+ci-cache-bundle/
+ci-reports/

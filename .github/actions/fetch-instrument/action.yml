@@ -1,0 +1,87 @@
+name: Fetch instrument data
+description: Restore one instrument's parquet from the Actions cache or the private data release. Does not commit anything.
+
+inputs:
+  tag:
+    description: Release tag
+    required: true
+  instrument:
+    description: Instrument name
+    required: true
+  use-cache:
+    description: Use actions/cache (best effort; the free tier only has 500 MB)
+    required: true
+    default: "true"
+
+runs:
+  using: composite
+  steps:
+    - name: Install zstd
+      shell: bash
+      run: command -v zstd >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq zstd)
+    - name: Resolve the release asset
+      id: key
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        TAG: ${{ inputs.tag }}
+        INSTRUMENT: ${{ inputs.instrument }}
+      run: |
+        set -euo pipefail
+        meta=$(gh api "repos/${GITHUB_REPOSITORY}/releases/tags/${TAG}" --jq ".assets[] | select(.name==\"${INSTRUMENT}.tar.zst\") | .updated_at + \"-\" + (.size|tostring)")
+        if [ -z "$meta" ]; then
+          echo "::error::Release ${TAG} has no ${INSTRUMENT}.tar.zst. Run the build-data workflow and wait for that instrument to finish."
+          exit 1
+        fi
+        safe=$(printf '%s' "$meta" | tr -c 'A-Za-z0-9._-' '-')
+        echo "key=fxbt-${TAG}-${INSTRUMENT}-${safe}" >> "$GITHUB_OUTPUT"
+        echo "Asset key fxbt-${TAG}-${INSTRUMENT}-${safe}"
+    - name: Restore cached parquet
+      if: inputs.use-cache == 'true'
+      id: cache
+      uses: actions/cache/restore@v4
+      with:
+        path: ci-cache-bundle
+        key: ${{ steps.key.outputs.key }}
+    - name: Download the release asset
+      if: steps.cache.outputs.cache-hit != 'true'
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        TAG: ${{ inputs.tag }}
+        INSTRUMENT: ${{ inputs.instrument }}
+      run: |
+        set -euo pipefail
+        gh release download "$TAG" --pattern "${INSTRUMENT}.tar.zst" --clobber
+        tar -I zstd -xf "${INSTRUMENT}.tar.zst"
+        rm -f "${INSTRUMENT}.tar.zst"
+        python scripts/ci_data.py cache-stage --instrument "$INSTRUMENT" --bundle ci-cache-bundle
+    - name: Unpack the cache hit
+      if: steps.cache.outputs.cache-hit == 'true'
+      shell: bash
+      env:
+        INSTRUMENT: ${{ inputs.instrument }}
+      run: python scripts/ci_data.py cache-restore --instrument "$INSTRUMENT" --bundle ci-cache-bundle
+    - name: Save the cache
+      if: inputs.use-cache == 'true' && steps.cache.outputs.cache-hit != 'true'
+      continue-on-error: true
+      uses: actions/cache/save@v4
+      with:
+        path: ci-cache-bundle
+        key: ${{ steps.key.outputs.key }}
+    - name: Download the calendar asset when it exists
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        TAG: ${{ inputs.tag }}
+      run: |
+        set +e
+        gh release download "$TAG" --pattern "calendar.tar.zst" --clobber
+        rc=$?
+        set -e
+        if [ "$rc" -eq 0 ]; then
+          tar -I zstd -xf calendar.tar.zst
+          rm -f calendar.tar.zst
+        else
+          echo "::notice::No calendar.tar.zst on ${TAG}. Configs with the news filter enabled will fail until build-data publishes one."
+        fi

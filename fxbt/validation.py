@@ -42,7 +42,9 @@ def guard(start, end, unlock: bool = False, label: str = ""):
     with open(log, "a") as f:
         if new:
             f.write("# Hold-out access log\n\nEvery run that touched the hold-out period. Keep this short.\n\n")
-        f.write(f"- {dt.datetime.now(dt.timezone.utc):%Y-%m-%d %H:%M} UTC  {label}  [{start} .. {end_ts.date()})\n")
+        note = os.environ.get("FXBT_HOLDOUT_NOTE", "").strip()
+        extra = f"  {note}" if note else ""
+        f.write(f"- {dt.datetime.now(dt.timezone.utc):%Y-%m-%d %H:%M} UTC  {label}{extra}  [{start} .. {end_ts.date()})\n")
 
 
 def walk_forward_windows(start: str, end: str, train_years=4, test_years=1, step_years=1):

@@ -21,12 +21,15 @@ def main():
     ap.add_argument("--workers", type=int, default=2)
     ap.add_argument("--skip-spread", action="store_true")
     ap.add_argument("--spread-only", action="store_true")
+    ap.add_argument("--fail-fast", action="store_true",
+                    help="exit on the first instrument error instead of continuing (used by CI)")
     a = ap.parse_args()
     inst = instruments()
     names = a.names or list(inst)
     end = dt.date.fromisoformat(a.end) if a.end else (dt.datetime.now(dt.timezone.utc).date() - dt.timedelta(days=1))
     today = end + dt.timedelta(days=1)
     log = lambda m: print(time.strftime("%Y-%m-%d %H:%M:%S"), m, flush=True)
+    failed = False
     for n in names:
         cfg = inst[n]
         start = max(dt.date.fromisoformat(cfg["start"]), dt.date.fromisoformat(a.start)) if a.start else dt.date.fromisoformat(cfg["start"])
@@ -44,9 +47,15 @@ def main():
                     bitstamp.download(cfg["symbol"], n, start, today, log)
             if not a.skip_spread and cfg.get("spread_source") == "dukascopy_h1":
                 dukascopy.build_spread_model(cfg["symbol"], n, start, end, cfg["point"], log)
-        except Exception as e:  # keep going with the other instruments
-            log(f"[{n}] ERROR {e!r}")
+        except Exception as e:  # keep going with the other instruments unless --fail-fast
+            log(f"[{n}] ERROR {type(e).__name__}: {e}")
+            failed = True
+            if a.fail_fast:
+                log(f"[{n}] FAIL-FAST: not retrying this instrument and not continuing to the next one")
+                raise SystemExit(1)
         log(f"[{n}] DONE")
+    if failed:
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":

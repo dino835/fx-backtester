@@ -1,0 +1,222 @@
+# Manual only. Do not add push, pull_request, workflow_run, or schedule triggers.
+# Price data is uploaded to a private Release. It must never be committed.
+name: build-data
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Private release tag that receives the assets (created if missing)
+        type: string
+        default: data-v1
+      instruments:
+        description: Space-separated names, or ALL
+        type: string
+        default: ALL
+      refresh_from:
+        description: YYYY-MM-DD. Drop cached files from this date forward, then re-download. Empty resumes and refreshes the current month only.
+        type: string
+        default: ""
+      end:
+        description: Last day YYYY-MM-DD. Empty means yesterday UTC.
+        type: string
+        default: ""
+      spread:
+        description: Dukascopy hourly spread model. auto skips it when the probe is blocked. on fails the instrument if Dukascopy is blocked.
+        type: choice
+        options: [auto, off, on]
+        default: auto
+      calendar:
+        description: ForexFactory calendar. auto fails the calendar job (not the price jobs) when the probe is blocked.
+        type: choice
+        options: [auto, off, on]
+        default: auto
+
+concurrency:
+  group: build-data
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  plan:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      instruments: ${{ steps.plan.outputs.instruments }}
+      tag: ${{ steps.plan.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: plan
+        env:
+          INSTRUMENTS: ${{ inputs.instruments }}
+          TAG: ${{ inputs.tag }}
+          REFRESH_FROM: ${{ inputs.refresh_from }}
+          END: ${{ inputs.end }}
+          SPREAD: ${{ inputs.spread }}
+          CALENDAR: ${{ inputs.calendar }}
+        run: python3 scripts/ci_data.py plan
+
+  release:
+    if: github.event_name == 'workflow_dispatch'
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Create the private release if needed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.plan.outputs.tag }}
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG already exists. Assets will be replaced in place."
+          else
+            gh release create "$TAG" \
+              --target "${GITHUB_SHA}" \
+              --latest=false \
+              --title "Price data ${TAG}" \
+              --notes "Private market-data assets for fx-backtester. These files are not in git. One .tar.zst per instrument (M1 parquet + raw cache so the next run can resume), plus optional calendar.tar.zst. Published by the build-data workflow."
+          fi
+
+  instrument:
+    if: github.event_name == 'workflow_dispatch'
+    needs: [plan, release]
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        instrument: ${{ fromJson(needs.plan.outputs.instruments) }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      FXBT_FETCH_TRIES: "3"
+      TAG: ${{ needs.plan.outputs.tag }}
+      INSTRUMENT: ${{ matrix.instrument }}
+      REFRESH_FROM: ${{ inputs.refresh_from }}
+      END: ${{ inputs.end }}
+      SPREAD: ${{ inputs.spread }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Install zstd
+        run: command -v zstd >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq zstd)
+      - name: Probe the price source
+        run: |
+          set -euo pipefail
+          src=$(python scripts/ci_data.py source-of "$INSTRUMENT")
+          echo "Source for $INSTRUMENT is $src"
+          python scripts/ci_data.py probe "$src"
+      - name: Restore the previous asset so this run can resume
+        run: |
+          set -euo pipefail
+          if gh release download "$TAG" --pattern "${INSTRUMENT}.tar.zst" --clobber && [ -f "${INSTRUMENT}.tar.zst" ]; then
+            tar -I zstd -xf "${INSTRUMENT}.tar.zst"
+            rm -f "${INSTRUMENT}.tar.zst"
+            echo "Restored previous ${INSTRUMENT} asset."
+          else
+            rm -f "${INSTRUMENT}.tar.zst"
+            echo "No previous ${INSTRUMENT}.tar.zst on ${TAG}. Starting from empty."
+          fi
+      - name: Drop cached files inside the refresh window
+        if: inputs.refresh_from != ''
+        run: python scripts/ci_data.py prune --instrument "$INSTRUMENT" --from "$REFRESH_FROM"
+      - name: Download M1 bars
+        run: |
+          set -euo pipefail
+          args=("$INSTRUMENT" --fail-fast --skip-spread)
+          if [ -n "$END" ]; then args+=(--end "$END"); fi
+          python scripts/download.py "${args[@]}"
+          python scripts/ci_data.py require-m1 "$INSTRUMENT"
+      - name: Dukascopy spread model (optional, capped)
+        run: |
+          set -euo pipefail
+          if [ "$SPREAD" = "off" ]; then
+            echo "Spread model disabled by input."
+            exit 0
+          fi
+          if ! python scripts/ci_data.py probe dukascopy; then
+            if [ "$SPREAD" = "on" ]; then
+              exit 1
+            fi
+            echo "::warning::Dukascopy probe failed. Skipping the spread model for ${INSTRUMENT}."
+            exit 0
+          fi
+          set +e
+          extra=()
+          if [ -n "$END" ]; then extra+=(--end "$END"); fi
+          timeout 20m python scripts/download.py "$INSTRUMENT" --spread-only --fail-fast "${extra[@]}"
+          rc=$?
+          set -e
+          if [ "$rc" -ne 0 ]; then
+            if [ "$SPREAD" = "on" ]; then
+              echo "::error::Dukascopy spread build failed or hit the 20 minute cap (exit ${rc}). Not retrying."
+              exit 1
+            fi
+            echo "::warning::Spread build failed or hit the 20 minute cap (exit ${rc}). Uploading M1 anyway."
+          fi
+      - name: Pack and publish the asset
+        run: |
+          set -euo pipefail
+          out="${RUNNER_TEMP}/${INSTRUMENT}.tar.zst"
+          python scripts/ci_data.py pack --instrument "$INSTRUMENT" --out "$out"
+          gh release upload "$TAG" "$out" --clobber
+          echo "### ${INSTRUMENT}" >> "$GITHUB_STEP_SUMMARY"
+          echo "Uploaded \`${INSTRUMENT}.tar.zst\` to release \`${TAG}\`." >> "$GITHUB_STEP_SUMMARY"
+          python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json, os
+          from pathlib import Path
+          p = Path("data/manifest") / f"{os.environ['INSTRUMENT']}.json"
+          print()
+          print("```json")
+          print(p.read_text().rstrip())
+          print("```")
+          PY
+
+  calendar:
+    if: github.event_name == 'workflow_dispatch' && inputs.calendar != 'off'
+    needs: [plan, release]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      GH_TOKEN: ${{ github.token }}
+      FXBT_CAL_MAX_CONSECUTIVE_FAILS: "3"
+      TAG: ${{ needs.plan.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Install zstd
+        run: command -v zstd >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq zstd)
+      - name: Probe ForexFactory
+        run: python scripts/ci_data.py probe forexfactory
+      - name: Restore the previous calendar asset
+        run: |
+          set -euo pipefail
+          if gh release download "$TAG" --pattern "calendar.tar.zst" --clobber && [ -f calendar.tar.zst ]; then
+            tar -I zstd -xf calendar.tar.zst
+            rm -f calendar.tar.zst
+            echo "Restored previous calendar asset."
+          else
+            rm -f calendar.tar.zst
+            echo "No previous calendar.tar.zst. Starting from empty."
+          fi
+      - name: Build the calendar
+        run: python scripts/build_calendar.py
+      - name: Pack and publish the calendar asset
+        run: |
+          set -euo pipefail
+          out="${RUNNER_TEMP}/calendar.tar.zst"
+          python scripts/ci_data.py pack --calendar --out "$out"
+          gh release upload "$TAG" "$out" --clobber
+          echo "Uploaded \`calendar.tar.zst\` to release \`${TAG}\`." >> "$GITHUB_STEP_SUMMARY"

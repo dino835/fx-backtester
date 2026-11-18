@@ -9,6 +9,7 @@ for the key releases: NFP, CPI, FOMC, ECB, BOE, BOJ.
 Please scrape politely (default 1 page / 2 s) - ForexFactory's terms discourage heavy automated use.
 """
 from __future__ import annotations
+import os
 import re
 import time
 import json
@@ -47,6 +48,7 @@ def _week_key(d: dt.date) -> str:
 
 def fetch_weeks(start: dt.date, end: dt.date, delay: float = 2.0, log=print):
     d = start - dt.timedelta(days=(start.weekday() + 1) % 7)  # FF weeks start Sunday
+    fetch_weeks.fails = 0
     cache = RAW / "forexfactory"
     cache.mkdir(parents=True, exist_ok=True)
     s = requests.Session(); s.headers["User-Agent"] = UA
@@ -55,19 +57,39 @@ def fetch_weeks(start: dt.date, end: dt.date, delay: float = 2.0, log=print):
         p = cache / f"{d.isoformat()}.html"
         recent = (dt.date.today() - d).days < 14
         if not p.exists() or recent:
-            for attempt in range(5):
+            # FXBT_CAL_MAX_CONSECUTIVE_FAILS lets CI stop after a few blocked weeks
+            # instead of spending hours on a source that is refusing the runner.
+            try:
+                fail_limit = int(os.environ.get("FXBT_CAL_MAX_CONSECUTIVE_FAILS", "0") or "0")
+            except ValueError:
+                fail_limit = 0
+            attempts = 2 if fail_limit else 5
+            ok = False
+            for attempt in range(attempts):
                 try:
                     r = s.get(f"https://www.forexfactory.com/calendar?week={k}", timeout=30)
                     if r.status_code == 200 and '"dateline"' in r.text:
-                        p.write_text(r.text); break
+                        p.write_text(r.text); ok = True; break
                 except requests.RequestException:
                     pass
                 time.sleep(delay * (attempt + 2))
+            if ok:
+                fetch_weeks.fails = 0
             else:
+                fetch_weeks.fails = getattr(fetch_weeks, "fails", 0) + 1
                 log(f"failed week {k}")
+                if fail_limit and fetch_weeks.fails >= fail_limit:
+                    raise RuntimeError(
+                        f"ForexFactory failed {fetch_weeks.fails} weeks in a row (last {k}). "
+                        "Stopping so a blocked runner does not keep scraping. "
+                        "Build the calendar locally if GitHub runners are blocked, then re-run build-data; "
+                        "cached HTML pages are reused."
+                    )
             time.sleep(delay)
-            if d.day <= 7 and d.month == 1:
-                log(f"calendar: fetched through {d}")
+        else:
+            fetch_weeks.fails = 0
+        if d.day <= 7 and d.month == 1:
+            log(f"calendar: fetched through {d}")
         d += dt.timedelta(days=7)
 
 

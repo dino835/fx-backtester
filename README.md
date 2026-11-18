@@ -62,7 +62,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 ```bash
 FXBT_HOLDOUT_UNLOCK=I_HAVE_FINISHED_TUNING .venv/bin/python scripts/run_backtest.py EURUSD --holdout --unlock-holdout
 ```
-Every hold-out run is logged to `reports/holdout_access_log.md`.
+Every hold-out run is logged to `reports/holdout_access_log.md`. On GitHub that file is produced only by the manual `holdout` workflow and uploaded as an artifact; it is not committed back.
 
 ## Engine rules (no look-ahead)
 * Strategy sees bar *i* only after it closes; orders fill at the **open of bar i+1**.
@@ -159,3 +159,29 @@ instrument's currencies (gold, S&P and BTC use USD). Calendar: `data/calendar/ec
 
 Dukascopy's datafeed is the ideal single source (true M1 bid+ask) but from this machine it throttles bulk
 requests and drops Python TLS handshakes, so it is used for the small jobs only (via `curl`).
+
+## GitHub Actions (free tier only)
+
+Private repo on GitHub Free: **2,000 Linux minutes/month** and **500 MB** of Actions storage (artifacts and caches share it). Workflows are `workflow_dispatch` only. There is no `push`, pull request, or `schedule` trigger, so opening a PR does not spend minutes. Each workflow has its own concurrency group and will not cancel a run that is already going (a cancel still burns the minutes already used). Every job sets `timeout-minutes`. Runners are `ubuntu-latest` only.
+
+Price data never goes into git. `data/`, `*.parquet`, and `*.tar.zst` are ignored. `build-data` publishes one compressed asset per instrument on a **private Release** (default tag `data-v1`, `--latest=false`). The tag points at a code commit; the bytes live in the release assets. Each asset is the yearly M1 parquet plus the raw cache, so the next run downloads the asset and continues. Pass `refresh_from` (`YYYY-MM-DD`) to drop cached files from that date forward and rebuild them. Assets at or over 1.9 GiB are refused (GitHub's limit is 2 GB).
+
+| Workflow | What it does | Typical minutes |
+|---|---|---|
+| `build-data` | HistData M1 for EURUSD, GBPUSD, USDJPY, XAUUSD, SPX500; Bitstamp for BTCUSD. Dukascopy hourly spread and the ForexFactory calendar run only after a one-request probe, and stop instead of retrying for hours if the runner is blocked. | 90–180 for a full first build; 8–20 to refresh one instrument. See `scripts/estimate_minutes.md`. |
+| `backtest` | Inputs: config file, instruments, `mode=tuning\|walkforward`. Downloads that instrument's release asset (Actions cache keyed by tag + asset id, best effort). Uploads new `md`/`json`/`png` only, `retention-days: 7`. Matrix, `max-parallel: 2`. Never unlocks the hold-out. | 8–15 for one tuning run of the placeholder config. |
+| `holdout` | Same shape, but the confirm box must be exactly `UNLOCK-HOLDOUT`. Only then does the job set `FXBT_HOLDOUT_UNLOCK` and pass `--holdout --unlock-holdout`. The access line, including the run URL, is written to `reports/holdout_access_log.md` and uploaded with the report. `max-parallel: 1`. | 8–15 for one instrument. |
+| `tests` | `pytest` on the engine suite. No market data. | 2–4. |
+
+How to run one: Actions tab → the workflow → Run workflow. For a smoke test use `backtest` with `config/backtest.yaml`, instrument `EURUSD`, mode `tuning`, after `build-data` has published `EURUSD.tar.zst`. Walk-forward's empty grid is the `ema_cross` example (`fast`/`slow`); pass a JSON grid for any other strategy.
+
+If a source blocks GitHub's runners the job fails on the probe (or, for the calendar, after three bad weeks) and says so. Build that piece locally, then re-run `build-data`; it resumes from the asset already on the release. A red `calendar` job does not delete price assets that already uploaded.
+
+What is deliberately off, because it can cost money or blow the free quota:
+
+- Larger runners, macOS, Windows. Linux minutes are 1×; the others multiply.
+- Pip caching and a "cache every instrument" bundle. One instrument cache can already be most of the 500 MB. If the cache save is rejected, the backtest still runs from the release download.
+- Artifact retention above 7 days, and uploading trade csv or parquet as artifacts.
+- Any spending-limit change. These workflows do not raise it. With the account spending limit left at $0, GitHub blocks over-quota use instead of billing. Confirm that in Settings → Billing before the first `build-data`.
+
+Detail and the minute table: `scripts/estimate_minutes.md`.

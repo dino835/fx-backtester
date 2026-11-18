@@ -17,13 +17,15 @@ import zipfile
 import datetime as dt
 import pandas as pd
 import requests
-from ..config import RAW, PARQUET
+from ..config import RAW, PARQUET, fetch_tries
 
 PAGE = "https://www.histdata.com/download-free-forex-historical-data/?/ascii/1-minute-bar-quotes/{sym}/{period}"
 GET = "https://www.histdata.com/get.php"
 
 
-def _fetch(sym: str, year: int, month: int | None, tries: int = 6) -> bytes:
+def _fetch(sym: str, year: int, month: int | None, tries: int | None = None) -> bytes:
+    if tries is None:
+        tries = fetch_tries(6)
     period = f"{year}" if month is None else f"{year}/{month}"
     s = requests.Session()
     s.headers["User-Agent"] = "Mozilla/5.0 (fx-backtester research)"

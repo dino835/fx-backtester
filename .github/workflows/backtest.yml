@@ -1,0 +1,121 @@
+# Manual only. Do not add push, pull_request, workflow_run, or schedule triggers.
+# This workflow never sets the hold-out unlock. Use the holdout workflow for that.
+name: backtest
+
+on:
+  workflow_dispatch:
+    inputs:
+      config:
+        description: Config file inside the repo
+        type: string
+        default: config/backtest.yaml
+      instruments:
+        description: Space-separated names (one matrix job each)
+        type: string
+        default: EURUSD
+      mode:
+        description: tuning stays inside 2012-2021. walkforward also stays inside the tuning window.
+        type: choice
+        options: [tuning, walkforward]
+        default: tuning
+      tag:
+        description: Data release tag
+        type: string
+        default: data-v1
+      grid:
+        description: Walk-forward grid as JSON. Empty uses the script default, which is the ema_cross example.
+        type: string
+        default: ""
+      use_cache:
+        description: Cache the parquet locally. The free tier only has 500 MB for caches and artifacts together, so a miss that cannot be saved is ignored.
+        type: boolean
+        default: true
+
+concurrency:
+  group: backtest
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  plan:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      instruments: ${{ steps.plan.outputs.instruments }}
+      tag: ${{ steps.plan.outputs.tag }}
+      mode: ${{ steps.plan.outputs.mode }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: plan
+        env:
+          INSTRUMENTS: ${{ inputs.instruments }}
+          TAG: ${{ inputs.tag }}
+          CONFIG: ${{ inputs.config }}
+          MODE: ${{ inputs.mode }}
+          GRID: ${{ inputs.grid }}
+        run: python3 scripts/ci_data.py check-run
+
+  run:
+    if: github.event_name == 'workflow_dispatch'
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        instrument: ${{ fromJson(needs.plan.outputs.instruments) }}
+    env:
+      FXBT_HOLDOUT_UNLOCK: ""
+      INSTRUMENT: ${{ matrix.instrument }}
+      CONFIG: ${{ inputs.config }}
+      MODE: ${{ needs.plan.outputs.mode }}
+      GRID: ${{ inputs.grid }}
+      TAG: ${{ needs.plan.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Fetch price data
+        uses: ./.github/actions/fetch-instrument
+        with:
+          tag: ${{ needs.plan.outputs.tag }}
+          instrument: ${{ matrix.instrument }}
+          use-cache: ${{ inputs.use_cache && 'true' || 'false' }}
+      - name: Run
+        run: |
+          set -euo pipefail
+          touch /tmp/fxbt-before
+          if [ "$MODE" = "tuning" ]; then
+            python scripts/run_backtest.py "$INSTRUMENT" --config "$CONFIG"
+          else
+            args=("$INSTRUMENT" --config "$CONFIG")
+            if [ -n "$GRID" ]; then args+=(--grid "$GRID"); fi
+            python scripts/walk_forward.py "${args[@]}"
+          fi
+      - name: Collect small reports
+        run: |
+          set -euo pipefail
+          mkdir -p ci-reports
+          find reports -type f -newer /tmp/fxbt-before \( -name '*.md' -o -name '*.png' -o -name '*.json' \) -print0 |
+            while IFS= read -r -d '' f; do
+              rel=${f#reports/}
+              mkdir -p "ci-reports/$(dirname "$rel")"
+              cp "$f" "ci-reports/$rel"
+            done
+          find ci-reports -type f -print
+      - name: Upload reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: backtest-${{ matrix.instrument }}-${{ needs.plan.outputs.mode }}
+          path: ci-reports
+          retention-days: 7
+          if-no-files-found: error
+          compression-level: 6

@@ -1,0 +1,116 @@
+# Manual only. Do not add push, pull_request, workflow_run, or schedule triggers.
+# The hold-out unlock is set only after the typed confirmation succeeds.
+name: holdout
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: Type UNLOCK-HOLDOUT to run the locked 2022+ window
+        type: string
+        required: true
+      config:
+        description: Config file inside the repo
+        type: string
+        default: config/backtest.yaml
+      instruments:
+        description: Space-separated names. Jobs run one at a time.
+        type: string
+        default: EURUSD
+      tag:
+        description: Data release tag
+        type: string
+        default: data-v1
+      use_cache:
+        description: Cache the parquet locally. A free-tier quota rejection does not fail the run.
+        type: boolean
+        default: true
+      note:
+        description: Extra text stored on the hold-out access log line
+        type: string
+        default: ""
+
+concurrency:
+  group: holdout
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  plan:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      instruments: ${{ steps.plan.outputs.instruments }}
+      tag: ${{ steps.plan.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: plan
+        env:
+          CONFIRM: ${{ inputs.confirm }}
+          INSTRUMENTS: ${{ inputs.instruments }}
+          TAG: ${{ inputs.tag }}
+          CONFIG: ${{ inputs.config }}
+        run: python3 scripts/ci_data.py check-holdout
+
+  run:
+    if: github.event_name == 'workflow_dispatch'
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        instrument: ${{ fromJson(needs.plan.outputs.instruments) }}
+    env:
+      INSTRUMENT: ${{ matrix.instrument }}
+      CONFIG: ${{ inputs.config }}
+      TAG: ${{ needs.plan.outputs.tag }}
+      NOTE: ${{ inputs.note }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Fetch price data
+        uses: ./.github/actions/fetch-instrument
+        with:
+          tag: ${{ needs.plan.outputs.tag }}
+          instrument: ${{ matrix.instrument }}
+          use-cache: ${{ inputs.use_cache && 'true' || 'false' }}
+      - name: Run the locked window
+        run: |
+          set -euo pipefail
+          touch /tmp/fxbt-before
+          export FXBT_HOLDOUT_UNLOCK=I_HAVE_FINISHED_TUNING
+          export FXBT_HOLDOUT_NOTE="run ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID} ${NOTE}"
+          python scripts/run_backtest.py "$INSTRUMENT" --config "$CONFIG" --holdout --unlock-holdout --note "$FXBT_HOLDOUT_NOTE"
+      - name: Collect small reports
+        run: |
+          set -euo pipefail
+          mkdir -p ci-reports
+          find reports -type f -newer /tmp/fxbt-before \( -name '*.md' -o -name '*.png' -o -name '*.json' \) -print0 |
+            while IFS= read -r -d '' f; do
+              rel=${f#reports/}
+              mkdir -p "ci-reports/$(dirname "$rel")"
+              cp "$f" "ci-reports/$rel"
+            done
+          echo "## Hold-out access log" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          cat reports/holdout_access_log.md >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          find ci-reports -type f -print
+      - name: Upload reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: holdout-${{ matrix.instrument }}
+          path: ci-reports
+          retention-days: 7
+          if-no-files-found: error
+          compression-level: 6

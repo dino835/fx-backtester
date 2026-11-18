@@ -20,7 +20,7 @@ import numpy as np
 import pandas as pd
 import requests
 
-from ..config import RAW, PARQUET
+from ..config import RAW, PARQUET, fetch_tries
 
 URL = "https://datafeed.dukascopy.com/datafeed/{sym}/{y:04d}/{m:02d}/{d:02d}/{side}_candles_min_1.bi5"
 _session_local = threading.local()
@@ -55,7 +55,9 @@ def raw_path(sym: str, day: dt.date, side: str) -> Path:
     return RAW / "dukascopy" / sym / f"{day.year:04d}" / f"{day.month:02d}" / f"{day.day:02d}_{side}.bi5"
 
 
-def fetch_day(sym: str, day: dt.date, side: str, max_tries: int = 8) -> str:
+def fetch_day(sym: str, day: dt.date, side: str, max_tries: int | None = None) -> str:
+    if max_tries is None:
+        max_tries = fetch_tries(8)
     """Download one day/side to the raw cache. Returns 'cached'|'ok'|'empty'|'fail'."""
     p = raw_path(sym, day, side)
     if p.exists():
@@ -161,7 +163,9 @@ def build_year(sym: str, name: str, year: int, point: float, end: dt.date) -> Pa
 HOUR_URL = "https://datafeed.dukascopy.com/datafeed/{sym}/{y:04d}/{m:02d}/{side}_candles_hour_1.bi5"
 
 
-def fetch_hour_month(sym: str, year: int, month: int, side: str, current: bool, max_tries: int = 10) -> str:
+def fetch_hour_month(sym: str, year: int, month: int, side: str, current: bool, max_tries: int | None = None) -> str:
+    if max_tries is None:
+        max_tries = fetch_tries(10)
     p = RAW / "dukascopy_h1" / sym / f"{year:04d}{month:02d}_{side}.bi5"
     if p.exists() and not current:
         return "cached"

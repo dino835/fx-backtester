@@ -10,12 +10,14 @@ import time
 import datetime as dt
 import pandas as pd
 import requests
-from ..config import RAW, PARQUET
+from ..config import RAW, PARQUET, fetch_tries
 
 API = "https://www.bitstamp.net/api/v2/ohlc/{pair}/"
 
 
-def _get(pair, start_ts, limit=1000, tries=8):
+def _get(pair, start_ts, limit=1000, tries=None):
+    if tries is None:
+        tries = fetch_tries(8)
     delay = 2
     for _ in range(tries):
         try:
