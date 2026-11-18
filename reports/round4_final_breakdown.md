@@ -39,7 +39,7 @@ Walk-forward OOS is the stitched test years 2016-2021 (BTC 2018-2021). The hold-
   - Total -17R. It was only ever a thin edge (+0.02R at 1.5x), and it is gone.
 - **BTCUSD:**
   - Only 1 hold-out trade in almost 5 years, so there is no verdict.
-  - The D1-bias and session filters almost never line up on the current BTC price structure.
+  - I did not look into why (that would be post-hoc tuning on the hold-out).
 - **EURUSD, GBPUSD and USDJPY:**
   - All three were negative or break-even across rounds 1-3.
   - None of the round-3 confluences rescued them.
