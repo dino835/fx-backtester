@@ -207,13 +207,44 @@ def test_catalog_consumption():
     st = {r["id"]: r["status"] for r in CF.catalog_status(cat)}
     assert st["htf_bias_agree"] == "core" and len(cat) >= 20
 
-    @CF.register_filter
-    class RsiExtreme(CF.Filter):           # stand-in registered under a catalog id
-        name = "rsi_extreme"
-        defaults = {"rsi_length": 14, "rsi_oversold": 30, "rsi_overbought": 70}
     f = CF.build({"catalog": "rsi_extreme", "rsi_oversold": 5}, CF.FILTERS)
     assert f.p["rsi_oversold"] == 5
-    assert f.p["rsi_length"] == cat["rsi_extreme"]["default_params"].get("rsi_length", 14)
-    del CF.FILTERS["rsi_extreme"]
+    assert f.p["rsi_length"] == cat["rsi_extreme"]["default_params"]["rsi_length"]
     with pytest.raises(NotImplementedError):
-        CF.build({"catalog": "smt_divergence"}, CF.FILTERS)
+        CF.build({"catalog": "unicorn_overlap"}, CF.TRIGGERS)
+
+
+# ---------------------------------------------------------------- round-3 triggers / filters / setup generation
+def test_reclaim_close_trigger_is_market_entry():
+    res, s = _run(_session_day(True), trigger="reclaim_close", exit_mode="r1.5")
+    lon = pd.DataFrame(s.journal).query("session == 'london'").iloc[0]
+    assert lon.outcome == "signal" and lon.entry == pytest.approx(1.1001)   # reclaim close of the 08:25 sweep bar
+    t = res.trades.iloc[0]
+    assert t.entry_time == pd.Timestamp("2020-01-07 08:30", tz="UTC")       # fills at the next bar's open
+
+
+def test_three_bar_reversal_trigger():
+    res, s = _run(_session_day(True), trigger="three_bar_reversal", exit_mode="r1.5")
+    lon = pd.DataFrame(s.journal).query("session == 'london'").iloc[0]
+    assert lon.outcome == "signal" and lon.entry == pytest.approx(1.0991)   # first close below the sweep bar's low
+
+
+def test_killzone_filter_blocks_outside_window():
+    _, s = _run(_session_day(True), filters=[{"name": "killzone_window", "window_set": ["sb_ny_pm"]}])
+    assert pd.DataFrame(s.journal).query("session == 'london'").iloc[0].reason == "killzone"
+    _, s = _run(_session_day(True), filters=[{"name": "killzone_window", "window_set": ["london_kz"]}])   # 03:35 NY
+    assert pd.DataFrame(s.journal).query("session == 'london'").iloc[0].outcome == "signal"
+
+
+def test_bias_none_builds_both_sides_and_rearm_journals_setups():
+    from fxbt.strategies.session_sweep import SessionSweep
+    df = _session_day(True)
+    s = SessionSweep(min_ref_bars=12, atr_n=3, fvg_min_atr=0.0, max_cost_to_risk=1.0, min_rr=0.0, fib_range="none",
+                     bias_mode="none", max_setups=3, levels=["session", "pd"])
+    s.ic = {}; s.rc = {}
+    s.prepare(df)
+    for i in range(len(df) - 1):
+        s.on_bar(i, None, {})
+    j = pd.DataFrame(s.journal)
+    assert (j.outcome == "signal").any()
+    assert "setup_n" in j.columns

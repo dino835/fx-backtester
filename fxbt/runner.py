@@ -33,6 +33,7 @@ def run(name: str, start=None, end=None, cfg: dict | None = None, params: dict |
     tf = sc.get("timeframe") or strat.timeframe
     ic = instruments()[name]
     strat.ic, strat.rc = ic, cfg
+    strat.symbol = name
     # warm-up: load extra history before `start` so indicators are ready, then ignore its trades
     ws = (pd.Timestamp(start) - pd.Timedelta(days=warmup_days)) if start else None
     bars = get_bars(name, tf, ws, end)

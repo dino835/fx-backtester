@@ -68,7 +68,7 @@ class SessionSweep(Strategy):
         "require_h4": True,          # D1 and H4 must agree
         "weekly_mode": "veto",       # veto | override | ignore
         # levels / sweep
-        "levels": "session",         # session | session_pd (also previous-day high/low)
+        "levels": "session",         # session | session_pd | list of: session, pd, nbar, round, orb
         "sweep_window_min": 90,
         "sweep_min_atr": 0.0,        # min penetration beyond level, in ATRs
         "max_closes_outside": 2,     # M5 closes beyond the level tolerated (<=10 min) before it is a breakout
@@ -96,6 +96,13 @@ class SessionSweep(Strategy):
         "d1_offset_h": 22,           # D1 bar rollover hour (UTC) for the bias; 0 = UTC midnight (BTC UTC-day framing)
         "news_skip_ny": False,       # skip NY session on USD NFP/CPI/FOMC days
         "news_skip_categories": ["NFP", "CPI", "FOMC"],
+        # round-3 setup generation (defaults reproduce rounds 1-2)
+        "bias_mode": "hard",         # hard (mixed bias = no trade; trade only with bias) | soft (mixed bias = trade both
+                                     # sides; clear bias = with-bias only) | none (both sides always; bias kept in meta)
+        "max_setups": 1,             # setups per session; >1 re-arms after a setup ends (signal or post-sweep skip)
+        "nbar_n": 20, "nbar_tf": "H1",   # 'nbar' level: N completed bars' high/low before the session opens
+        "round_grid": None,          # 'round' level grid (price units), e.g. 0.005 for EURUSD
+        "orb_minutes": 30, "orb_max_range_atr": 1.2,   # 'orb' level: opening range of the session (skip if > x H1 ATR)
         # plug-in confluences (fxbt/confluence.py registry)
         "trigger": "mss_fvg",        # name or {"name":..., **params}
         "filters": [],               # extra filters, e.g. ["news_day", {"name": "location", "range": "ref"}]
@@ -188,13 +195,27 @@ class SessionSweep(Strategy):
         self.pdl = _map_htf(d1.index, d1["low"].to_numpy(), pd.Timedelta("1D"), close_ns).astype(float)
 
         # --- ATR
-        if p["atr_tf"] in ("M5", None) or p["atr_tf"] == self.timeframe:
+        base_tf = "M1" if self.step == pd.Timedelta("1min") else "M5"
+        self.base_tf = base_tf
+        if p["atr_tf"] in (None, base_tf):
             self.atr = I.atr(m, p["atr_n"]).to_numpy()
         else:
             hb = resample(m, p["atr_tf"])
             from ..data.store import TF
             self.atr = _map_htf(hb.index, I.atr(hb, p["atr_n"]).fillna(0).to_numpy(), pd.Timedelta(TF[p["atr_tf"]]), close_ns).astype(float)
             self.atr[self.atr == 0] = np.nan
+
+        # --- H1 ATR (ORB range filter) and N-bar extremes, mapped causally
+        h1 = m.resample("1h", label="left", closed="left").agg({"open": "first", "high": "max", "low": "min", "close": "last"}).dropna()
+        self.atr_h1 = _map_htf(h1.index, I.atr(h1, 14).fillna(0).to_numpy(), pd.Timedelta("1h"), close_ns).astype(float)
+        lv = self._level_kinds()
+        if "nbar" in lv:
+            from ..data.store import TF
+            nb = h1 if p["nbar_tf"] == "H1" else (d1 if p["nbar_tf"] == "D1" else resample(m, p["nbar_tf"]))
+            dt = pd.Timedelta("1h") if p["nbar_tf"] == "H1" else (pd.Timedelta("1D") if p["nbar_tf"] == "D1" else pd.Timedelta(TF[p["nbar_tf"]]))
+            self.nb_hi = _map_htf(nb.index, nb["high"].rolling(p["nbar_n"]).max().fillna(0).to_numpy(), dt, close_ns).astype(float)
+            self.nb_lo = _map_htf(nb.index, nb["low"].rolling(p["nbar_n"]).min().fillna(0).to_numpy(), dt, close_ns).astype(float)
+            self.nb_hi[self.nb_hi == 0] = np.nan; self.nb_lo[self.nb_lo == 0] = np.nan
 
         # --- small swings for MSS
         self.sw_h, self.sw_l = ST.fractal_swings(self.h, self.l, p["mss_swing_len"])
@@ -229,15 +250,52 @@ class SessionSweep(Strategy):
     def _cost(self, i, price):
         return self.spread[i] * self._spread_mult + 2 * (self._slip_abs + price * self._slip_pct) + 2 * price * self._comm_rate
 
+    def _level_kinds(self):
+        lv = self.params["levels"]
+        if isinstance(lv, str):
+            return ["session", "pd"] if lv == "session_pd" else [lv]
+        return list(lv)
+
+    def _record(self, outcome, reason, **extra):
+        S = self.S
+        rec = {"date": S["date"], "session": NAMES[S["sess"]], "bias": S["bias"], "outcome": outcome, "reason": reason,
+               "ref_high": S["ref_hi"], "ref_low": S["ref_lo"], "sweep_time": S.get("sweep_time"), "mss_time": S.get("mss_time")}
+        if self.params["max_setups"] > 1:
+            rec["setup_n"] = S.get("setups", 0) + 1
+        rec.update(extra)
+        self.journal.append(rec)
+        S["setups"] = S.get("setups", 0) + 1
+
     def _close_session(self, outcome, reason, **extra):
+        """Session-level terminal event (pre-sweep): journal it and stop the session."""
         S = self.S
         if S is None or S.get("closed"):
             return
         S["closed"] = True
-        rec = {"date": S["date"], "session": NAMES[S["sess"]], "bias": S["bias"], "outcome": outcome, "reason": reason,
-               "ref_high": S["ref_hi"], "ref_low": S["ref_lo"], "sweep_time": S.get("sweep_time"), "mss_time": S.get("mss_time")}
-        rec.update(extra)
-        self.journal.append(rec)
+        if S.get("setups", 0) == 0 or outcome == "signal":
+            self._record(outcome, reason, **extra)
+
+    def _end_setup(self, outcome, reason, **extra):
+        """A post-sweep setup ended (signal or skip). Re-arm if allowed, else close the session."""
+        S = self.S
+        if S is None or S.get("closed"):
+            return
+        self._record(outcome, reason, **extra)
+        if S["setups"] < self.params["max_setups"]:
+            if S.get("level") is not None:
+                S["level"]["dead"] = True
+            for k in ("mss_i", "mss_time", "mss_level", "fvg_tries", "pending_reason", "level", "ext", "ext_i", "sweep_time", "sweep_i", "side", "tb_n"):
+                S.pop(k, None)
+            S["phase"] = "wait"
+            for lv in S["levels"]:
+                if not lv["dead"]:
+                    lv.update(out=False, closes=0, ext=np.nan, ext_i=-1)
+        else:
+            S["closed"] = True
+
+    def _make_level(self, kind, side, price, opp):
+        return {"price": float(price), "kind": kind, "side": side, "opp": float(opp), "out": False, "dead": False,
+                "closes": 0, "ext": np.nan, "ext_i": -1}
 
     # ------------------------------------------------------------------ bar loop
     def on_bar(self, i, feats, ctx):
@@ -258,6 +316,8 @@ class SessionSweep(Strategy):
         key = (self.day[i], s)
         S = self.S
         if S is not None and S["key"] != key:
+            if S.get("phase") in ("swept", "await_fvg"):
+                self._end_setup("skip", S.get("pending_reason") or "no_mss")
             self._close_session("skip", S.get("pending_reason", "no_sweep"))
             self.S = S = None
         if s not in (LONDON, NY) or NAMES[s] not in p["trade_sessions"]:
@@ -268,32 +328,42 @@ class SessionSweep(Strategy):
             return None
         mins_close = self.mins[i] + self.step / pd.Timedelta("1min")
         S["sess_hi"] = max(S["sess_hi"], self.h[i]); S["sess_lo"] = min(S["sess_lo"], self.l[i])
-        side = S["side"]
         h, l, c = self.h, self.l, self.c
+
+        # opening-range levels appear once the range is complete
+        if S.get("orb_pending") and mins_close >= p["orb_minutes"]:
+            S["orb_pending"] = False
+            hi, lo = S["sess_hi"], S["sess_lo"]
+            a1 = self.atr_h1[i]
+            if np.isfinite(a1) and a1 > 0 and hi - lo <= p["orb_max_range_atr"] * a1:
+                for sd in S["sides"]:
+                    S["levels"].append(self._make_level("orb", sd, hi if sd < 0 else lo, lo if sd < 0 else hi))
+            return None
 
         # ---- phase: sweep detection on every candidate level
         if S["phase"] in ("wait", "outside"):
             if mins_close > p["sweep_window_min"]:
                 self._close_session("skip", "breakout" if S["any_breakout"] or S["phase"] == "outside" else ("sweep_wrong_side" if S["wrong_side"] else "no_sweep"))
                 return None
-            # note opposite-side sweeps for the journal
-            if side < 0 and l[i] < S["ref_lo"] or side > 0 and h[i] > S["ref_hi"]:
-                S["wrong_side"] = True
+            if len(S["sides"]) == 1:   # note opposite-side sweeps for the journal
+                sd = S["sides"][0]
+                if sd < 0 and l[i] < S["ref_lo"] or sd > 0 and h[i] > S["ref_hi"]:
+                    S["wrong_side"] = True
             pen = p["sweep_min_atr"] * (self.atr[i] if np.isfinite(self.atr[i]) else 0)
             for lv in S["levels"]:
                 if lv["dead"]:
                     continue
-                L = lv["price"]
-                through = (h[i] > L + pen) if side < 0 else (l[i] < L - pen)
+                L, sd = lv["price"], lv["side"]
+                through = (h[i] > L + pen) if sd < 0 else (l[i] < L - pen)
                 if not lv["out"] and through:
-                    lv["out"], lv["closes"], lv["ext"], lv["ext_i"] = True, 0, (h[i] if side < 0 else l[i]), i
+                    lv["out"], lv["closes"], lv["ext"], lv["ext_i"] = True, 0, (h[i] if sd < 0 else l[i]), i
                 elif lv["out"]:
-                    if side < 0 and h[i] > lv["ext"] or side > 0 and l[i] < lv["ext"]:
-                        lv["ext"], lv["ext_i"] = (h[i] if side < 0 else l[i]), i
+                    if sd < 0 and h[i] > lv["ext"] or sd > 0 and l[i] < lv["ext"]:
+                        lv["ext"], lv["ext_i"] = (h[i] if sd < 0 else l[i]), i
                 if lv["out"]:
-                    inside = (c[i] < L) if side < 0 else (c[i] > L)
+                    inside = (c[i] < L) if sd < 0 else (c[i] > L)
                     if inside:
-                        S.update(phase="swept", level=lv, ext=lv["ext"], ext_i=lv["ext_i"], sweep_time=self.idx[i])
+                        S.update(phase="swept", level=lv, side=sd, ext=lv["ext"], ext_i=lv["ext_i"], sweep_time=self.idx[i], sweep_i=i)
                         break
                     lv["closes"] += 1
                     if lv["closes"] > p["max_closes_outside"]:
@@ -301,7 +371,7 @@ class SessionSweep(Strategy):
                         S["any_breakout"] = True
             else:
                 S["phase"] = "outside" if any(lv["out"] and not lv["dead"] for lv in S["levels"]) else "wait"
-                if all(lv["dead"] for lv in S["levels"]):
+                if S["levels"] and all(lv["dead"] for lv in S["levels"]) and not S.get("orb_pending"):
                     self._close_session("skip", "breakout")
                 return None
             return None if S["phase"] != "swept" else self._after_sweep(i, S, mins_close, first=True)
@@ -315,8 +385,7 @@ class SessionSweep(Strategy):
         S = {"key": key, "sess": s, "date": str(pd.Timestamp(self.open_time_ns[i], tz="UTC").date()),
              "bias": int(self.bias[i]), "ref_hi": self.ref_hi[i], "ref_lo": self.ref_lo[i],
              "sess_hi": -np.inf, "sess_lo": np.inf, "phase": "wait", "any_breakout": False, "wrong_side": False,
-             "open_ns": self.open_time_ns[i]}
-        S["side"] = -1 if S["bias"] < 0 else 1
+             "open_ns": self.open_time_ns[i], "setups": 0, "levels": []}
         if self.ref_n[i] < p["min_ref_bars"] or not np.isfinite(S["ref_hi"]):
             S["closed"] = True
             self.journal.append({"date": S["date"], "session": NAMES[s], "bias": S["bias"], "outcome": "skip", "reason": "no_ref_range"})
@@ -328,17 +397,33 @@ class SessionSweep(Strategy):
                     S["closed"] = True
                     self.journal.append({"date": S["date"], "session": NAMES[s], "bias": S["bias"], "outcome": "skip", "reason": why})
                     return S
-        if S["bias"] == 0:
+        bm = p["bias_mode"]
+        if bm == "hard" and S["bias"] == 0:
             S["closed"] = True
             self.journal.append({"date": S["date"], "session": NAMES[s], "bias": 0, "outcome": "skip", "reason": "no_bias",
                                  "ref_high": S["ref_hi"], "ref_low": S["ref_lo"]})
             return S
-        side = S["side"]
-        lv = [{"price": S["ref_hi"] if side < 0 else S["ref_lo"], "kind": "session", "opp": S["ref_lo"] if side < 0 else S["ref_hi"]}]
-        if p["levels"] == "session_pd" and np.isfinite(self.pdh[i]):
-            lv.append({"price": self.pdh[i] if side < 0 else self.pdl[i], "kind": "prev_day", "opp": self.pdl[i] if side < 0 else self.pdh[i]})
-        for x in lv:
-            x.update(out=False, dead=False, closes=0, ext=np.nan, ext_i=-1)
+        if bm == "none" or (bm == "soft" and S["bias"] == 0):
+            sides = [-1, 1]
+        else:
+            sides = [-1 if S["bias"] < 0 else 1]
+        S["sides"] = sides
+        kinds = self._level_kinds()
+        lv = []
+        for sd in sides:
+            for k in kinds:
+                if k == "session":
+                    lv.append(self._make_level("session", sd, S["ref_hi"] if sd < 0 else S["ref_lo"], S["ref_lo"] if sd < 0 else S["ref_hi"]))
+                elif k == "pd" and np.isfinite(self.pdh[i]) and self.pdh[i] > 0:
+                    lv.append(self._make_level("prev_day", sd, self.pdh[i] if sd < 0 else self.pdl[i], self.pdl[i] if sd < 0 else self.pdh[i]))
+                elif k == "nbar" and np.isfinite(self.nb_hi[i]):
+                    lv.append(self._make_level("nbar", sd, self.nb_hi[i] if sd < 0 else self.nb_lo[i], self.nb_lo[i] if sd < 0 else self.nb_hi[i]))
+                elif k == "round" and p["round_grid"]:
+                    g = float(p["round_grid"]); px = self.o[i]
+                    up, dn = np.ceil(px / g) * g, np.floor(px / g) * g
+                    lv.append(self._make_level("round", sd, up if sd < 0 else dn, S["ref_lo"] if sd < 0 else S["ref_hi"]))
+        if "orb" in kinds:
+            S["orb_pending"] = True
         S["levels"] = lv
         return S
 
@@ -348,7 +433,7 @@ class SessionSweep(Strategy):
         h, l, c = self.h, self.l, self.c
         L = S["level"]["price"]
         if mins_close > p["entry_deadline_min"]:
-            self._close_session("skip", S.get("pending_reason") or ("no_mss" if S["phase"] == "swept" else "no_fvg"))
+            self._end_setup("skip", S.get("pending_reason") or ("no_mss" if S["phase"] == "swept" else "no_fvg"))
             return None
         if S["phase"] == "swept" and not first:
             # extend the sweep extreme; a renewed close beyond the level counts against the breakout limit
@@ -358,19 +443,20 @@ class SessionSweep(Strategy):
             if beyond:
                 S["level"]["closes"] += 1
                 if S["level"]["closes"] > p["max_closes_outside"]:
-                    self._close_session("skip", "breakout")
+                    self._end_setup("skip", "breakout")
                 return None
         out = self.trigger.step(self, i, S, first)
         if out is None:
             return None
         if out[0] == "skip":
-            self._close_session("skip", out[1])
+            self._end_setup("skip", out[1])
             return None
         tinfo = out[1]
+        market = bool(tinfo.get("market"))
         entry = tinfo["entry"]
-        atr = self.atr[S.get("mss_i", i)] if "mss_i" in S else self.atr[i]
+        atr = self.atr[S["mss_i"]] if "mss_i" in S else self.atr[i]
         if not np.isfinite(atr) or atr <= 0:
-            self._close_session("skip", "no_atr")
+            self._end_setup("skip", "no_atr")
             return None
         stop = S["ext"] + p["atr_mult"] * atr if side < 0 else S["ext"] - p["atr_mult"] * atr
         risk = abs(stop - entry)
@@ -384,22 +470,22 @@ class SessionSweep(Strategy):
         else:
             raise ValueError(f"exit_mode {em}")
         info = {"entry": entry, "sl": stop, "tp": target, "side": side, "level": S["level"]["kind"],
-                **{k: v for k, v in tinfo.items() if k not in ("entry", "trigger_i")}}
+                **{k: v for k, v in tinfo.items() if k not in ("entry", "trigger_i", "market")}}
         for f in self.filters:
             if f.hook == "setup":
                 why = f.check(self, i, S, info)
                 if why:
-                    self._close_session("skip", why, **info); return None
+                    self._end_setup("skip", why, **info); return None
         if (target - entry) * side <= 0:
-            self._close_session("skip", "target_behind", **info); return None
+            self._end_setup("skip", "target_behind", **info); return None
         rr = abs(target - entry) / risk if risk > 0 else 0
         info["rr"] = rr
         if rr < p["min_rr"]:
-            self._close_session("skip", "low_rr", **info); return None
+            self._end_setup("skip", "low_rr", **info); return None
         cost = self._cost(i, entry)
         info["cost_to_risk"] = cost / risk if risk > 0 else np.inf
         if risk <= 0 or cost / risk > p["max_cost_to_risk"]:
-            self._close_session("skip", "cost", **info); return None
+            self._end_setup("skip", "cost", **info); return None
         m = tinfo.get("trigger_i", i)
         runner = em == "spec" and (h[m] - l[m]) > p["runner_atr"] * atr
         t_close = self.idx[i] + self.step
@@ -408,17 +494,25 @@ class SessionSweep(Strategy):
             day_flat += pd.Timedelta("1D")
         meta = {"session": NAMES[S["sess"]], "date": S["date"], "rr": round(rr, 3), "runner": bool(runner),
                 "level": S["level"]["kind"], "fib": round(info.get("fib", np.nan), 3), "exit_mode": em}
-        sig = Signal(side=side, sl=stop, entry_limit=entry, cancel_if=target, tag=NAMES[S["sess"]],
-                     expire_at=t_close + pd.Timedelta(minutes=p["fill_expiry_min"]), exit_at=day_flat, meta=meta)
+        if p["bias_mode"] != "hard" or p["max_setups"] > 1:
+            meta.update(with_bias=int(np.sign(S["bias"]) == side), setup_n=S.get("setups", 0) + 1, trigger=self.trigger.name)
+        if market:
+            sig = Signal(side=side, sl=stop, tag=NAMES[S["sess"]], exit_at=day_flat, meta=meta)
+        else:
+            sig = Signal(side=side, sl=stop, entry_limit=entry, cancel_if=target, tag=NAMES[S["sess"]],
+                         expire_at=t_close + pd.Timedelta(minutes=p["fill_expiry_min"]), exit_at=day_flat, meta=meta)
         if runner:
             sig.partial_prices = [(target, p["partial_frac"])]
             sig.be_after_partial = True
             sig.trail_after_partial = True
             sig.trail_dist = p["runner_trail_atr"] * atr
         else:
-            sig.tp = target
+            if market and em.startswith("r"):
+                sig.tp_r = float(em[1:])      # R target measured from the actual fill
+            else:
+                sig.tp = target
             if em != "spec" and p["partial_frac"] < 1 and rr > p["partial_r"]:
                 sig.partials = [(p["partial_r"], p["partial_frac"])]
                 sig.be_after_partial = True
-        self._close_session("signal", "runner" if runner else ("target_only" if em == "spec" else "exit_" + em), **info)
+        self._end_setup("signal", "runner" if runner else ("target_only" if em == "spec" else "exit_" + em), **info)
         return sig
