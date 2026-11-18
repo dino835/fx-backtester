@@ -18,6 +18,18 @@ No 2022+ data was loaded: bars are clipped to before 2022-01-01, and the hold-ou
 | 3b | same | no partial, break-even at 1R, targets 2R/3R/liq | -0.093 | -0.123 | 0.45 | 0.81 | -84 | 2/6 | no |
 | 3c | same | trail 1R behind best price after +1R | -0.089 | -0.125 | 0.46 | 0.82 | -78 | 2/6 | no |
 
+| 4 | no condition wins on its own, but market × session cells differ | **learned market × session filter** (each train window keeps the pairs with train avg R > 0 and n ≥ 100) | **+0.021** | -0.000 | 0.07 | 1.05 | -6 | 3/6 | **yes** (4/6 yrs), but only 112 trades |
+| 4b | the lowest-volatility quintile is the worst | learned D1-ATR-percentile filter | -0.091 | -0.133 | 0.05 | 0.82 | -13 | 1/3 | no |
+| 5 | 30% of trades never reach +0.5R (weak follow-through) | require a displacement BOS bar (body ≥ 1× structure ATR) | -0.133 | -0.162 | 0.07 | 0.75 | -21 | 2/3 | no |
+| 5b | trades costing 10-15% of risk still get through | cost cap 12% | -0.064 | -0.104 | 0.12 | 0.87 | -25 | 3/6 | no |
+| 6 | 0.07 trades/week per market, far below target | allow up to 2 BOS setups per side per session | -0.052 | -0.073 | 0.08 | 0.90 | -20 | 2/6 | no |
+
 **Current best (after iteration 3):** -0.050R at 1x, -0.088R at 1.5x, +0.009R before costs. Win rate 44%, PF 0.89, max DD -45R, 0.43 trades/week per market, cost 8.4% of risk.
 Yearly avg R at 1x: 2016 +0.006, 2017 -0.181, 2018 +0.090, 2019 -0.282, 2020 -0.020, 2021 -0.058.
 Deflated Sharpe 0.00; no candidate is significant under BH-FDR. **Still not profitable.** Overall, -0.145R improved to -0.050R, a gain of about 0.10R per trade, mostly from cutting costs.
+
+**Current best (after iteration 6, iterations 5-6 rejected):** iteration 3 plus the learned market × session filter. It kept EURUSD London and SPX500 NY in 2016-2019, EURUSD London in 2020, and USDJPY London in 2021.
++0.021R at 1x, -0.000R at 1.5x, +0.078R before costs. Win rate 47%, PF 1.05, max DD -6R, 112 trades in 6 years (0.07/week per market, ~19 trades/year in total).
+Yearly avg R at 1x: 2016 +0.067, 2017 -0.072, 2018 +0.064, 2019 -0.022, 2020 -0.083, 2021 +0.076.
+One-sided p = 0.41, deflated Sharpe 0.00 against 2,574 config trials (14 candidates), BH-FDR: 0 significant.
+**Verdict: improvement has stalled.** The only remaining gain comes from filtering down to about 1 trade every 3 weeks per kept market, and that gain is statistically indistinguishable from zero. It is not a tradeable edge, and it does not meet the frequency target.

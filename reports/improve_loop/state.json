@@ -3,7 +3,9 @@
   "maxcost": 0.15,
   "be_at": 1.5
  },
- "base_filters": [],
+ "base_filters": [
+  "inst_sess"
+ ],
  "ledger": [
   {
    "tag": "it1",
@@ -312,6 +314,311 @@
     "n_trials_total": 2002
    },
    "result_name": "break-even later (at +1.5R), partial at 1R kept"
+  },
+  {
+   "tag": "it4",
+   "why": "No single condition wins on its own, but market x session results differ (EURUSD/XAUUSD London are near zero; USDJPY and XAUUSD NY are strongly negative), and the lowest-volatility quintile is the worst (-0.22R). Learn the keep-list on each train window only.",
+   "tried": [
+    "learned market x session filter (keep pairs with train avg R > 0, n>=100)",
+    "learned D1-ATR-percentile regime filter (keep quintiles with train avg R > 0)"
+   ],
+   "ref": {
+    "n": 680,
+    "per_week_per_mkt": 0.4342273307790549,
+    "wr": 0.43676470588235294,
+    "exp0": 0.009070941228873778,
+    "exp1": -0.05029397009234896,
+    "exp15": -0.08793152015695181,
+    "pf1": 0.8932367559005516,
+    "maxdd": -44.90163472395376,
+    "years_pos": 2,
+    "n_years": 6,
+    "yearly_exp1": {
+     "2016": 0.005592239415167103,
+     "2017": -0.18132648843133453,
+     "2018": 0.09013618767070214,
+     "2019": -0.2821727332405774,
+     "2020": -0.020024905174922246,
+     "2021": -0.05844145128709678
+    },
+    "cost_pct": 8.398141746309868,
+    "p_one_sided": 0.9073896730385886,
+    "per_mkt": {
+     "XAUUSD": {
+      "n": 140,
+      "exp1": -0.08982000792645024
+     },
+     "EURUSD": {
+      "n": 204,
+      "exp1": -0.02898479964337082
+     },
+     "GBPUSD": {
+      "n": 84,
+      "exp1": -0.029715778424411553
+     },
+     "USDJPY": {
+      "n": 143,
+      "exp1": -0.0576206472230273
+     },
+     "SPX500": {
+      "n": 109,
+      "exp1": -0.04565432555323974
+     }
+    },
+    "dsr": 0.0,
+    "n_trials_total": 2220
+   },
+   "kept": "learned market x session filter (keep pairs with train avg R > 0, n>=100)",
+   "result": {
+    "n": 112,
+    "per_week_per_mkt": 0.07151979565772669,
+    "wr": 0.4732142857142857,
+    "exp0": 0.07801349626171902,
+    "exp1": 0.020784066160732,
+    "exp15": -0.00028912026256325274,
+    "pf1": 1.0490623069937641,
+    "maxdd": -6.403770311219834,
+    "years_pos": 3,
+    "n_years": 6,
+    "yearly_exp1": {
+     "2016": 0.06652213459279238,
+     "2017": -0.07248226611888355,
+     "2018": 0.06376567003619805,
+     "2019": -0.022154672325814407,
+     "2020": -0.08346676069174835,
+     "2021": 0.0757531088671333
+    },
+    "cost_pct": 8.3220331649614,
+    "p_one_sided": 0.4126454691485779,
+    "per_mkt": {
+     "XAUUSD": {
+      "n": 0,
+      "exp1": null
+     },
+     "EURUSD": {
+      "n": 54,
+      "exp1": -0.030827129472011622
+     },
+     "GBPUSD": {
+      "n": 0,
+      "exp1": null
+     },
+     "USDJPY": {
+      "n": 10,
+      "exp1": 0.07575310886713334
+     },
+     "SPX500": {
+      "n": 48,
+      "exp1": 0.06739477735040167
+     }
+    },
+    "dsr": 0.0,
+    "n_trials_total": 2220
+   },
+   "result_name": "learned market x session filter (keep pairs with train avg R > 0, n>=100)"
+  },
+  {
+   "tag": "it5",
+   "why": "30% of trades never reach +0.5R, so the breakout often lacks follow-through. The cost cap still lets through trades costing 10-15% of risk.",
+   "tried": [
+    "require a displacement BOS bar (body >= 1.0x structure-TF ATR)",
+    "tighter cost cap: skip if entry cost > 12% of risk"
+   ],
+   "ref": {
+    "n": 112,
+    "per_week_per_mkt": 0.07151979565772669,
+    "wr": 0.4732142857142857,
+    "exp0": 0.07801349626171902,
+    "exp1": 0.020784066160732,
+    "exp15": -0.00028912026256325274,
+    "pf1": 1.0490623069937641,
+    "maxdd": -6.403770311219834,
+    "years_pos": 3,
+    "n_years": 6,
+    "yearly_exp1": {
+     "2016": 0.06652213459279238,
+     "2017": -0.07248226611888355,
+     "2018": 0.06376567003619805,
+     "2019": -0.022154672325814407,
+     "2020": -0.08346676069174835,
+     "2021": 0.0757531088671333
+    },
+    "cost_pct": 8.3220331649614,
+    "p_one_sided": 0.4126454691485779,
+    "per_mkt": {
+     "XAUUSD": {
+      "n": 0,
+      "exp1": null
+     },
+     "EURUSD": {
+      "n": 54,
+      "exp1": -0.030827129472011622
+     },
+     "GBPUSD": {
+      "n": 0,
+      "exp1": null
+     },
+     "USDJPY": {
+      "n": 10,
+      "exp1": 0.07575310886713334
+     },
+     "SPX500": {
+      "n": 48,
+      "exp1": 0.06739477735040167
+     }
+    },
+    "dsr": 0.0,
+    "n_trials_total": 2480
+   },
+   "kept": null,
+   "result": {
+    "n": 184,
+    "per_week_per_mkt": 0.11749680715197956,
+    "wr": 0.41847826086956524,
+    "exp0": -0.006617056300348044,
+    "exp1": -0.06353876056681734,
+    "exp15": -0.10430547343196889,
+    "pf1": 0.870519386020335,
+    "maxdd": -24.899793397736687,
+    "years_pos": 3,
+    "n_years": 6,
+    "yearly_exp1": {
+     "2016": 0.3726658012571037,
+     "2017": -0.20124763210377108,
+     "2018": -0.15643925382020438,
+     "2019": -0.29693313583018704,
+     "2020": 0.09977934979940112,
+     "2021": 0.058562096145761425
+    },
+    "cost_pct": 7.585326534571083,
+    "p_one_sided": 0.8038245910864954,
+    "per_mkt": {
+     "XAUUSD": {
+      "n": 33,
+      "exp1": -0.16065757935228506
+     },
+     "EURUSD": {
+      "n": 58,
+      "exp1": -0.0989281599987021
+     },
+     "GBPUSD": {
+      "n": 41,
+      "exp1": -0.15650148435306738
+     },
+     "USDJPY": {
+      "n": 36,
+      "exp1": 0.20924176573256056
+     },
+     "SPX500": {
+      "n": 16,
+      "exp1": -0.11048382835254225
+     }
+    },
+    "dsr": 0.0,
+    "n_trials_total": 2480
+   },
+   "result_name": "tighter cost cap: skip if entry cost > 12% of risk"
+  },
+  {
+   "tag": "it6",
+   "why": "Frequency is 0.43 trades/week per market, far below the target. Only the first BOS in each session window is traded.",
+   "tried": [
+    "allow up to 2 BOS setups per side per session window"
+   ],
+   "ref": {
+    "n": 112,
+    "per_week_per_mkt": 0.07151979565772669,
+    "wr": 0.4732142857142857,
+    "exp0": 0.07801349626171902,
+    "exp1": 0.020784066160732,
+    "exp15": -0.00028912026256325274,
+    "pf1": 1.0490623069937641,
+    "maxdd": -6.403770311219834,
+    "years_pos": 3,
+    "n_years": 6,
+    "yearly_exp1": {
+     "2016": 0.06652213459279238,
+     "2017": -0.07248226611888355,
+     "2018": 0.06376567003619805,
+     "2019": -0.022154672325814407,
+     "2020": -0.08346676069174835,
+     "2021": 0.0757531088671333
+    },
+    "cost_pct": 8.3220331649614,
+    "p_one_sided": 0.4126454691485779,
+    "per_mkt": {
+     "XAUUSD": {
+      "n": 0,
+      "exp1": null
+     },
+     "EURUSD": {
+      "n": 54,
+      "exp1": -0.030827129472011622
+     },
+     "GBPUSD": {
+      "n": 0,
+      "exp1": null
+     },
+     "USDJPY": {
+      "n": 10,
+      "exp1": 0.07575310886713334
+     },
+     "SPX500": {
+      "n": 48,
+      "exp1": 0.06739477735040167
+     }
+    },
+    "dsr": 0.0,
+    "n_trials_total": 2574
+   },
+   "kept": null,
+   "result": {
+    "n": 125,
+    "per_week_per_mkt": 0.07982120051085569,
+    "wr": 0.424,
+    "exp0": 0.01168019689043187,
+    "exp1": -0.05180212180463842,
+    "exp15": -0.07316982808851444,
+    "pf1": 0.8945038992454687,
+    "maxdd": -19.514729186540354,
+    "years_pos": 2,
+    "n_years": 6,
+    "yearly_exp1": {
+     "2016": -0.024358240979936184,
+     "2017": -0.16346405281104145,
+     "2018": -0.09732320451176406,
+     "2019": -0.27607189114140696,
+     "2020": 0.3075091027590764,
+     "2021": 1.4558145161290306
+    },
+    "cost_pct": 8.369922883407108,
+    "p_one_sided": 0.7104189570512975,
+    "per_mkt": {
+     "XAUUSD": {
+      "n": 0,
+      "exp1": null
+     },
+     "EURUSD": {
+      "n": 53,
+      "exp1": -0.12956373264536356
+     },
+     "GBPUSD": {
+      "n": 0,
+      "exp1": null
+     },
+     "USDJPY": {
+      "n": 29,
+      "exp1": 0.11546829287456187
+     },
+     "SPX500": {
+      "n": 43,
+      "exp1": -0.0687666950869263
+     }
+    },
+    "dsr": 0.0,
+    "n_trials_total": 2574
+   },
+   "result_name": "allow up to 2 BOS setups per side per session window"
   }
  ]
 }

@@ -45,7 +45,7 @@ VK = {v: v[0] for v in VARIANTS}
 CMS = (0.0, 1.0, 1.5)
 TEST_YEARS = list(range(2016, 2022))
 BASE_P = dict(entry="edge", atr="entry", buf=0.2, floor=1.0, maxw=8.0, tgts=["2R", "liq"], liqmin=1.0, liqcap=4.0,
-              part=0.5, part_at=1.0, be_at=1.0, trail=None, maxcost=None, eks=["fvg", "any"])
+              part=0.5, part_at=1.0, be_at=1.0, trail=None, maxcost=None, eks=["fvg", "any"], mindisp=None, nset=1)
 COLS = ["year", "dts", "r0", "r1", "r15", "cost", "mfe", "cls", "liqR", "sess", "hourN", "dow", "atrp", "er", "zk", "ov", "side",
         "agree", "si", "ekc", "tgc"]
 CLS = {0: "target", 1: "timeout", 2: "stopped before +0.5R", 3: "stopped +0.5..1R", 4: "reversed after +1R"}
@@ -78,9 +78,10 @@ def find_setups2(D):
             a, z = ws[d], we[d]
             if a < 0 or z <= a or dlx[d] < 0 or exx[d] < 0 or not np.isfinite(D["pdh"][d]): continue
             for side in (1, -1):
+                nb, used = 0, -1
                 for j in range(max(a, 30), z):
                     ks = D["lsh"][j] if side > 0 else D["lsl"][j]
-                    if ks < 0: continue
+                    if ks < 0 or ks == used: continue
                     lvl = h[ks] if side > 0 else l[ks]; seg = c[ks + 3:j]
                     if (side > 0 and c[j] > lvl and (len(seg) == 0 or seg.max() <= lvl)) or (side < 0 and c[j] < lvl and (len(seg) == 0 or seg.min() >= lvl)):
                         lo = max(ks - 2, j - 24)
@@ -98,8 +99,10 @@ def find_setups2(D):
                                             dl=int(dlx[d]), ex=int(exx[d]), A=A, As=float(D["satr"][j]), legx=(l[leg0] if side > 0 else h[leg0]), liq=liq, ov=ov,
                                             trd=int(D["trd_prev"][d]), tr4=int(D["tr4"][j]), zones={k: zs[k] for k in ("fvg", "any") if k in zs},
                                             zk=ZK[near], hourN=int((D["lmS"]["N"][j] % 1440) // 60), dow=int(dow[d]),
-                                            atrp=float(D["atrp"][d]), er=float(D["er"][d]) * side, dts=int(D["days"][d].value)))
-                        break
+                                            atrp=float(D["atrp"][d]), er=float(D["er"][d]) * side, dts=int(D["days"][d].value),
+                                            k=nb, disp=float(abs(c[j] - o[j]) / D["satr"][j]) if D["satr"][j] > 0 else np.nan))
+                        nb += 1; used = ks
+                        if nb >= 2: break
     return out
 
 
@@ -170,7 +173,7 @@ def job(args):
     for P in Ps:
         rows = {}
         for si, s in enumerate(SU):
-            if s["year"] >= 2022: continue
+            if s["year"] >= 2022 or s["k"] >= P.get("nset", 1): continue
             for ek in s["zones"]:
                 for tg in P["tgts"]:
                     rs = [sim2(D, s, ek, P, tg, cm) for cm in CMS]
@@ -186,6 +189,7 @@ def job(args):
                 for si, s in enumerate(SU):
                     b = s["tr4"] if bias == "h4" else (s["trd"] if s["trd"] == s["tr4"] else 0)
                     if b != s["side"] or (ov and not s["ov"]) or (si, ek, tg) not in rows: continue
+                    if s["k"] >= P.get("nset", 1) or (P.get("mindisp") and not s["disp"] >= P["mindisp"]): continue
                     r = rows[(si, ek, tg)]
                     out.append((s["year"], s["dts"], r[0][0], r[1][0], r[2][0], r[1][1], r[1][2], r[1][3], r[1][4], SESS[s["sess"]], s["hourN"], s["dow"],
                                 s["atrp"], s["er"], s["zk"], int(s["ov"]), s["side"], int(s["trd"] == s["tr4"]), si, int(ek == "any"), P["tgts"].index(tg)))

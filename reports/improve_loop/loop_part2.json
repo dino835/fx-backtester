@@ -1,0 +1,13 @@
+{"iterations": [
+ {"tag": "it4", "why": "No single condition wins on its own, but market x session results differ (EURUSD/XAUUSD London are near zero; USDJPY and XAUUSD NY are strongly negative), and the lowest-volatility quintile is the worst (-0.22R). Learn the keep-list on each train window only.",
+  "cands": [
+   {"name": "learned market x session filter (keep pairs with train avg R > 0, n>=100)", "filters": ["inst_sess"]},
+   {"name": "learned D1-ATR-percentile regime filter (keep quintiles with train avg R > 0)", "filters": ["atrq"]}]},
+ {"tag": "it5", "why": "30% of trades never reach +0.5R, so the breakout often lacks follow-through. The cost cap still lets through trades costing 10-15% of risk.",
+  "cands": [
+   {"name": "require a displacement BOS bar (body >= 1.0x structure-TF ATR)", "P": {"mindisp": 1.0}},
+   {"name": "tighter cost cap: skip if entry cost > 12% of risk", "P": {"maxcost": 0.12}}]},
+ {"tag": "it6", "why": "Frequency is 0.43 trades/week per market, far below the target. Only the first BOS in each session window is traded.",
+  "cands": [
+   {"name": "allow up to 2 BOS setups per side per session window", "P": {"nset": 2}}]}
+]}
