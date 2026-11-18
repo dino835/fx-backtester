@@ -1,0 +1,16 @@
+{"fam": "asia", "iterations": [
+ {"tag": "it1", "why": "In every family, trades whose entry cost is 10-15% of risk lose even before costs (orb -0.04R, mom -0.02R, asia -0.05R gross; vwap ~0), and after costs -0.11 to -0.17R. Trades below 10% are near break-even. Costs alone are ~0.09R per trade. Reference = best baseline (asia).",
+  "cands": [
+   {"name": "asia + cost cap 10%", "fam": "asia", "P": {"maxcost": 0.10}},
+   {"name": "orb + cost cap 10%", "fam": "orb", "P": {"maxcost": 0.10}},
+   {"name": "vwap + cost cap 10%", "fam": "vwap", "P": {"maxcost": 0.10}},
+   {"name": "mom + cost cap 10%", "fam": "mom", "P": {"maxcost": 0.10}}]},
+ {"tag": "it2", "why": "Market x session cells differ a lot inside each family (e.g. mom GBPUSD London/NY +0.04/+0.00R, 4/6 years; orb GBPUSD London -0.19R), and so do ATR regimes (asia q1 -0.01R 4/6 years vs q4-q5 -0.13R). Learn the keep-list on each train window only.",
+  "cands": [
+   {"name": "learned market x session filter", "filters": ["inst_sess"]},
+   {"name": "learned D1-ATR-percentile regime filter", "filters": ["atrq"]}]},
+ {"tag": "it3", "why": "Most of the loss is trades stopped before +0.5R, while time exits and targets carry the profit. Test a wider stop (cost becomes a smaller share of R) or a bigger target that lets the winners run.",
+  "cands": [
+   {"name": "stop 1.5x wider (same R multiples)", "P": {"stop_mult": 1.5}},
+   {"name": "target 3R", "P": {"tR": 3.0}}]}
+]}
