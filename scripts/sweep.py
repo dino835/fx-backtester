@@ -17,5 +17,5 @@ vc = V.vcfg(); cfg = load_yaml(a.config)
 s, e = a.start or vc["tuning"]["start"], a.end or vc["tuning"]["end"]
 df = V.sensitivity(lambda p, s_, e_: runner.run(a.name, s_, e_, cfg, p, label="sweep"), cfg["strategy"].get("params", {}), json.loads(a.grid), s, e)
 df.to_csv(REPORTS / f"{a.name}_sweep.csv", index=False)
-md = f"# Sensitivity sweep: {a.name} {s}..{e}\n\nGrid `{a.grid}`\n\n" + df.to_markdown(index=False, floatfmt=".3f")
+md = f"# Sensitivity sweep: {a.name} ({cfg['strategy']['name']}) {s}..{e}\n\nGrid `{a.grid}`\n\n" + df.to_markdown(index=False, floatfmt=".3f")
 (REPORTS / f"{a.name}_sweep.md").write_text(md); print(md)

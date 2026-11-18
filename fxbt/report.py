@@ -39,12 +39,14 @@ def write(res, summary: dict, name: str, label: str, out_stem: str, note: str = 
     if len(tr):
         yr = M.yearly_returns(res.equity)
         by_year = M.breakdown(tr, "year").merge(pd.DataFrame({"year": yr.index.year, "equity_return": yr.values}), on="year", how="left")
+        by_year["year"] = by_year["year"].astype(str)
         for title, df in [("By year", by_year), ("By session (entry hour, UTC)", M.breakdown(tr, "session")),
                           ("By trend regime (ADX14 >= 25 = trend)", M.breakdown(tr, "trend_regime")),
                           ("By volatility regime (ATR% percentile vs trailing ~60 days)", M.breakdown(tr, "vol_regime")),
                           ("Trend x volatility", M.breakdown(tr.assign(regime=tr.trend_regime + "/" + tr.vol_regime), "regime")),
                           ("By direction", M.breakdown(tr, "side_name")), ("By weekday", M.breakdown(tr, "weekday")),
                           ("By exit reason", M.breakdown(tr, "exit_reason"))]:
+            df = df.copy(); df["trades"] = df["trades"].astype(int).astype(str)
             parts += [f"## {title}", "", df.to_markdown(index=False, floatfmt=".3f"), ""]
         mc = V.monte_carlo(tr, n_sims=1000, risk_pct=res.run_cfg.get("risk_pct", 0.5))
         parts += ["## Monte Carlo (1000 sims, R-multiples compounded at the run's risk %)", "",

@@ -31,6 +31,7 @@ cfg = load_yaml(a.config)
 for n in a.names:
     s, res = runner.run(n, start, end, cfg, json.loads(a.params), a.unlock_holdout)
     stem = f"{n}_{cfg['strategy']['name']}{('_' + a.tag) if a.tag else ''}_{start[:4]}_{(end or 'now')[:4]}"
-    md, png = report.write(res, s, n, f"{cfg['strategy']['name']} {start}..{end or 'today'}", stem, a.note)
+    ph = " [PLACEHOLDER strategy - not boss's]" if cfg["strategy"]["name"] == "ema_cross" else ""
+    md, png = report.write(res, s, n, f"{cfg['strategy']['name']}{' +news filter' if cfg.get('news_filter',{}).get('enabled') else ''} {start}..{end or 'today'}{ph}", stem, a.note)
     print(n, json.dumps({k: (round(v, 4) if isinstance(v, float) else v) for k, v in s.items()}))
     print("  ->", md, png)
