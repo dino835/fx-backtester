@@ -1,5 +1,6 @@
 # market data & caches (re-create with scripts/download.py)
-data/
+# Root-only: a bare "data/" also ignored the fxbt/data package.
+/data/
 logs/
 *.parquet
 *.bi5
