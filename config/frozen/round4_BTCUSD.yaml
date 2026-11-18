@@ -1,0 +1,75 @@
+instrument: BTCUSD
+status: WATCH-ONLY (low sample)
+source: round-3 config (stepwise kept the base)
+switches:
+  setups: 1
+  bias: hard
+  lv_pd: false
+  lv_nbar: false
+  lv_round: false
+  lv_orb: false
+  trigger: mss_fvg
+  sess: both
+  news: block30
+  h4: false
+  closes: 99
+  f_kz: none
+  f_ote: none
+  f_rsi: none
+  f_twap: none
+  f_adr: none
+  f_smt: false
+  exit: spec
+  stop: r1
+run_cfg:
+  initial_equity: 100000
+  risk_pct: 0.5
+  max_leverage: 30
+  max_trades_per_day: 6
+  max_open: 1
+  daily_loss_limit_pct: 1.0
+  sessions: null
+  session_defs: {}
+  close_outside_session: false
+  flat_on_friday_utc_hour: 20
+  spread_mult: 1.0
+  slippage_mult: 1.0
+  commission_mult: 1.0
+  regime_tf: D1
+  strategy:
+    name: session_sweep
+    timeframe: M5
+    params:
+      bias_strict: false
+      require_h4: false
+      weekly_mode: ignore
+      max_closes_outside: 99
+      fib_range: none
+      min_rr: 0
+  news_filter:
+    enabled: true
+    categories:
+    - NFP
+    - CPI
+    - FOMC
+    - ECB
+    - BOE
+    - BOJ
+    impacts: []
+    before_min: 30
+    after_min: 30
+strategy_params:
+  exit_mode: spec
+  trade_sessions:
+  - london
+  - ny
+  atr_mult: 0.5
+  fvg_min_atr: 0.1
+  bias_mode: hard
+  require_h4: false
+  max_closes_outside: 99
+  levels:
+  - session
+  trigger: mss_fvg
+  filters: []
+frozen_note: Do not edit. Evaluated once on the 2022+ hold-out in round 4.
