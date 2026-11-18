@@ -1,0 +1,2 @@
+signal_time,entry_time,exit_time,side,entry,exit,sl_initial,units,risk_amount,gross_pnl,costs,pnl,r,exit_reason,bars_held,tag,partial_taken,m_session,m_date,m_rr,m_runner,m_level,m_fib,m_exit_mode,year,session,trend_regime,vol_regime,weekday,side_name
+2019-01-03 08:55:00+00:00,2019-01-03 09:00:00+00:00,2019-01-03 15:00:00+00:00,-1,107.752,107.42673980861936,108.01220815310451,207049.622993021,500.0,626.9684898050039,14.49347360951147,612.4750161954923,1.2249500323909848,tp,71,london,True,london,2019-01-03,1.5,False,session,0.611,r1.5,2019,london,trend,high_vol,Thursday,short

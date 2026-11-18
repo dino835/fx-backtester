@@ -1,0 +1,769 @@
+# Deduplicated, codeable confluences to bolt onto the Session Sweep core.
+# Created: 2026-11-18 (Africa/Lagos)
+# Do not tune on the locked hold-out (2022-01-01 through today).
+# Types: filter (must pass or the setup is skipped), trigger (can generate / confirm entry),
+#        exit (changes target, partial, or time stop).
+#
+# Existing engine context (do not change here):
+#   - Daily bars roll at 22:00 UTC.
+#   - Default UTC sessions in fxbt/sessions.py: asia 00:00-07:00, london 07:00-12:00, ny 12:00-21:00.
+#   - FX / gold / SPX M1 volume is currently 0; BTCUSD has Bitstamp volume.
+#   - For FX VWAP, use TWAP unless Dukascopy tick volume is re-ingested.
+#   - Costs stay on. If a stop and a target trade in the same M1 bar, count the stop.
+#
+# Prior is a pre-test rank of added after-cost expectancy on the sweep core, not a promised win rate.
+
+version: 1
+created: "2026-11-18"
+timezone_notes: >
+  ICT clocks below are America/New_York (DST-aware) unless a test cell is explicitly
+  labelled fixed-UTC. Convert to UTC before comparing to bar timestamps.
+  S&P cash open is 14:30 UTC (09:30 New York). Boss's written strategy uses UTC+1
+  wall times; freeze one clock per cell and do not mix them.
+
+confluences:
+
+  - id: killzone_window
+    name: Killzone / time-of-day window
+    type: filter
+    source_strategies:
+      - ICT Killzones
+      - ICT Silver Bullet
+    required_data: timestamps
+    instruments_notes: >
+      SPX should also be tested with a cash-open window starting 14:30 UTC.
+      BTC 24/7: expect a weaker session effect; do not force London/NY boxes.
+    rules: >
+      Allow a new entry only if the signal bar's open time falls inside at least one
+      enabled window. Windows are inclusive of the start, exclusive of the end.
+      Optional flatten: close open trades at flatten_time in the same timezone.
+    default_params:
+      timezone: America/New_York
+      windows:
+        - {name: london_kz, start: "02:00", end: "05:00"}
+        - {name: ny_am_kz, start: "07:00", end: "10:00"}
+        - {name: sb_london, start: "03:00", end: "04:00"}
+        - {name: sb_ny_am, start: "10:00", end: "11:00"}
+        - {name: sb_ny_pm, start: "14:00", end: "15:00"}
+      flatten_time: null
+    param_range:
+      timezone: [America/New_York, UTC, Africa/Lagos]
+      window_sets:
+        - [london_kz]
+        - [ny_am_kz]
+        - [sb_london, sb_ny_am, sb_ny_pm]
+        - [london_kz, ny_am_kz]
+        - [london_kz, ny_am_kz, sb_ny_pm]
+      spx_extra_window: [{start: "14:30", end: "16:30", tz: UTC}, null]
+      flatten_time: [null, "11:00", "16:00"]   # NY time, if timezone is America/New_York
+    prior: high
+    test_notes: Test window sets one at a time. This is the first filter I would run.
+
+  - id: meaningful_level_sweep
+    name: Meaningful-level sweep
+    type: filter
+    source_strategies:
+      - ICT Judas Swing
+      - Candle Range Theory
+      - Turtle Soup
+      - Previous-day high/low sweep fade
+      - Round-number / psychological levels
+    required_data: ohlc
+    instruments_notes: >
+      On equity indices, the Asian range is swept on most days, so require PDH/PDL
+      or a 20-bar extreme in addition to the Asia box, or the event is not rare.
+    rules: >
+      A sweep is valid only if the wick trades beyond at least one level from the
+      enabled set, by at least min_break ticks, and the level's prior print is at
+      least min_age_bars old (Turtle Soup ageing; 0 disables ageing).
+      Level set (enable independently):
+        - prior session high/low (Asia for a London trade, London for a NY trade)
+        - previous day high/low (engine daily roll at 22:00 UTC, or 00:00 NY in a
+          separate cell — do not mix)
+        - opening-range high/low of the current session (see failed_orb_reclaim)
+        - N-bar high/low (default N=20 daily or 20 H1 bars)
+        - round numbers (see round_number_level)
+      The first two are already in the core; this confluence makes them a hard
+      requirement and optionally adds N-bar / round-number quality.
+    default_params:
+      min_break_ticks: 1
+      min_age_bars: 0
+      require_prior_session: true
+      require_pdh_pdl: false
+      require_nbar_extreme: false
+      nbar: 20
+      nbar_timeframe: D1
+      require_round_number: false
+    param_range:
+      min_break_ticks: [1, 2, 3]
+      min_age_bars: [0, 4]
+      require_pdh_pdl: [false, true]
+      require_nbar_extreme: [false, true]
+      nbar: [10, 20, 50]
+      nbar_timeframe: [H1, D1]
+      require_round_number: [false, true]
+    prior: high
+    test_notes: >
+      CRT/TEJ found that sweeping a level already marked helped ~0.1-0.25R even
+      when the system still failed to pay. Test PDH/PDL and 20-day ageing first.
+
+  - id: close_back_inside
+    name: Close-back-inside reclaim and breakout exclusion
+    type: filter
+    source_strategies:
+      - ICT Judas Swing
+      - ICT Power of 3 / AMD
+      - Pinocchio / pin bars at levels
+      - Candle Range Theory
+      - 2B pattern
+      - Wyckoff spring / upthrust
+    required_data: ohlc
+    instruments_notes: Universal. This is the difference between a sweep and a breakout.
+    rules: >
+      After the first trade through the level, a reclaim requires a later bar to
+      close back on the inside of the level within reclaim_minutes of the session
+      open (or of the first break, if time_from is first_break). At most
+      max_closes_outside bars may close beyond the level before the reclaim;
+      if that cap is exceeded, tag a breakout and skip. A wick through the level
+      with no close back inside is not a trade. Optional: the reclaim close must
+      be at least min_close_inside ticks inside the level (body, not just a tick).
+    default_params:
+      reclaim_minutes: 90
+      time_from: session_open    # or first_break
+      max_closes_outside: 2
+      min_close_inside_ticks: 0
+      timeframe: M5              # evaluate closes on this TF; detect the wick on M1
+    param_range:
+      reclaim_minutes: [30, 60, 90, 120]
+      time_from: [session_open, first_break]
+      max_closes_outside: [1, 2]
+      min_close_inside_ticks: [0, 1, 2]
+      timeframe: [M1, M5, M15]
+    prior: high
+    test_notes: >
+      Round 1 already found max_closes_outside=2 helped almost every instrument.
+      Walk-forward the cap and the 90-minute window; do not retune on 2022+.
+
+  - id: htf_bias_agree
+    name: Higher-timeframe bias agreement
+    type: filter
+    source_strategies:
+      - ICT Judas Swing
+      - ICT Power of 3 / AMD
+      - Connors RSI(2)
+      - Session Sweep (written rules)
+    required_data: ohlc
+    instruments_notes: Universal. Weekly override as in the written strategy is optional.
+    rules: >
+      Take longs only when bias is bullish; shorts only when bearish; skip if mixed
+      or if required timeframes disagree. Two interchangeable bias definitions
+      (test as separate cells, do not OR them in the same cell):
+        A. Structure (existing engine): daily and H4 swing structure (HH/HL = long,
+           LH/LL = short). Optional weekly override. Bias flips only on a close
+           through the last swing.
+        B. Mechanical MA: close of the bias_timeframe is above SMA(bias_sma) for
+           longs, below for shorts (Connors daily SMA 200 ported to H4/D1).
+    default_params:
+      method: structure          # structure | sma
+      require_daily: true
+      require_h4: true
+      require_weekly_override: false
+      bias_timeframe: D1
+      bias_sma: 200
+    param_range:
+      method: [structure, sma]
+      require_h4: [true, false]
+      require_weekly_override: [false, true]
+      bias_timeframe: [H4, D1]
+      bias_sma: [50, 100, 200]
+    prior: high
+    test_notes: Round 1 found daily+H4 agreement helped almost everywhere. Test that first.
+
+  - id: ote_premium_discount
+    name: OTE / premium-discount location
+    type: filter
+    source_strategies:
+      - ICT Optimal Trade Entry
+      - Session Sweep (written rules)
+    required_data: ohlc
+    instruments_notes: Universal.
+    rules: >
+      After the sweep extreme and the opposite displacement close (MSS close),
+      form an impulse leg from sweep_extreme to mss_close. Retracement is measured
+      from that end back toward the extreme (0% = mss_close, 100% = sweep extreme).
+      Longs are allowed only if the entry price is in discount (retracement > 0.50)
+      and, if ote_only is true, inside [ote_low, ote_high]. Shorts only in premium
+      (retracement > 0.50 on the bearish leg) and optionally in the OTE band.
+      Skip mid-range entries. A body close through the sweep extreme invalidates.
+    default_params:
+      discount_threshold: 0.50
+      ote_only: false
+      ote_low: 0.62
+      ote_high: 0.79
+      ote_sweet_spot: 0.705      # optional limit price; not required to fill exactly
+    param_range:
+      discount_threshold: [0.50, 0.62]
+      ote_only: [false, true]
+      ote_low: [0.50, 0.62]
+      ote_high: [0.79, 0.886]
+    prior: high
+    test_notes: Already in the written rules. Test hard 0.50 first, then the 62-79 band.
+
+  - id: news_blackout
+    name: High-impact news blackout
+    type: filter
+    source_strategies:
+      - ICT Killzones
+      - ADR exhaustion
+      - Session Sweep plan (NFP, CPI, rate decisions)
+    required_data: economic calendar (already in fxbt/news.py / ForexFactory)
+    instruments_notes: >
+      Map events to the pair's currencies (USD events hit all four FX pairs, gold,
+      and SPX; GBP events hit GBPUSD; BTC has no official print — optionally still
+      black out US CPI/FOMC/NFP).
+    rules: >
+      Skip new entries from minutes_before to minutes_after a high-impact event
+      that involves a currency in the pair (or USD for gold/SPX). Existing trades
+      may be flattened minutes_before, or left alone (test both). Event classes:
+      NFP / employment, CPI / inflation, central-bank rate decisions and press
+      conferences (FOMC, BOE, ECB, BOJ). Do not black out low-impact items.
+    default_params:
+      minutes_before: 30
+      minutes_after: 30
+      flatten_open_trades: false
+      impact: high
+      event_classes: [nfp, cpi, rate_decision, press_conference]
+    param_range:
+      minutes_before: [15, 30, 60]
+      minutes_after: [15, 30, 60]
+      flatten_open_trades: [false, true]
+    prior: high
+    test_notes: Calendar is already in the engine. Run this early; it is not a curve-fit of price.
+
+  - id: rsi_extreme
+    name: Short-period RSI extreme at the sweep
+    type: filter
+    source_strategies:
+      - Connors RSI(2)
+      - Connors RSI(25)
+    required_data: ohlc
+    instruments_notes: >
+      Connors' 70%+ figures are daily equity pullbacks, not FX M5. Judge this
+      filter by expectancy after costs, not by whether it reprints 70%.
+    rules: >
+      Compute Wilder RSI(rsi_length) on rsi_timeframe, causal, on closed bars only.
+      At the sweep (or at the reclaim close), a long requires RSI <= rsi_oversold;
+      a short requires RSI >= rsi_overbought. Optional Connors-style HTF trend
+      gate is handled by htf_bias_agree and should not be duplicated here.
+      Do not use Connors' "no stop" rule; keep the sweep stop.
+    default_params:
+      rsi_timeframe: M15
+      rsi_length: 2
+      rsi_oversold: 10
+      rsi_overbought: 90
+    param_range:
+      rsi_timeframe: [M5, M15, H1]
+      rsi_length: [2, 4]
+      rsi_oversold: [5, 10, 25]
+      rsi_overbought: [95, 90, 75]
+    prior: med
+    test_notes: >
+      Walk-forward length and threshold together (2/10/90 vs 4/25/75). Tighter
+      gates cut frequency; looser gates are the path toward 1-2 trades/day.
+
+  - id: vwap_twap_extension
+    name: Session VWAP or TWAP extension
+    type: filter
+    source_strategies:
+      - VWAP 2-SD fade
+      - Anchored VWAP
+    required_data: ohlc; volume if available, otherwise equal-weight TWAP
+    instruments_notes: >
+      FX/gold/SPX M1 volume is 0 — default to TWAP. BTC can use Bitstamp VWAP.
+      Reset SPX at 14:30 UTC; reset FX/gold at 00:00 NY or London 07:00 UTC
+      (test both). Do not use a 24h VWAP on BTC without a daily reset cell.
+    rules: >
+      Reset the session mean at session_reset. If volume exists and is non-zero,
+      VWAP = sum(typical_price * volume) / sum(volume), typical_price = (H+L+C)/3.
+      Else TWAP = average of typical_price since reset. Session deviation is the
+      population standard deviation of typical_price since reset (require at least
+      min_bars). A long sweep is allowed only if price is at least k deviations
+      below the mean; a short only if at least k deviations above. Optional exit
+      hook: first partial at a touch of the mean (see closer_first_target).
+    default_params:
+      session_reset: "00:00"     # America/New_York
+      k_sigma: 2.0
+      min_bars: 12
+      use_volume_if_available: true
+    param_range:
+      session_reset: ["00:00_NY", "07:00_UTC", "14:30_UTC"]
+      k_sigma: [1.0, 1.5, 2.0, 2.5]
+      min_bars: [6, 12, 30]
+    prior: med
+    test_notes: Higher interest on XAU and cash-hours SPX. On FX this is a TWAP stretch filter.
+
+  - id: smt_divergence
+    name: SMT divergence filter
+    type: filter
+    source_strategies:
+      - ICT SMT Divergence
+    required_data: two synchronized M1 (or M15) series
+    instruments_notes: >
+      Available now: EURUSD vs GBPUSD. USDJPY has no natural pair in the store.
+      Gold and BTC have no peer series. SPX vs Nasdaq is the classic index pair
+      but NQ is not in the store — do not invent a proxy without boss's yes.
+      Standalone ES/NQ SMT systems lost money after costs; this is a filter only.
+    rules: >
+      Align the two series on timestamps (drop minutes where either bar is missing).
+      In a lookback window ending at the sweep bar (window_minutes, or the current
+      session so far), market A makes a new window high (low) by at least 1 tick
+      and market B does not. That is bearish (bullish) SMT. Allow a short on A or B
+      only on bearish SMT, a long only on bullish SMT. If both sides print in the
+      same window, skip (no trade). Evaluate on closed bars only.
+    default_params:
+      pair_map:
+        EURUSD: GBPUSD
+        GBPUSD: EURUSD
+      window_minutes: 240
+      timeframe: M15
+      min_tick_lead: 1
+    param_range:
+      window_minutes: [60, 240, 1440]
+      timeframe: [M5, M15, H1]
+    prior: med
+    test_notes: EURUSD/GBPUSD only in the first pass. Do not force a trade when SMT is absent if frequency is already low — test both "require SMT" and "SMT is a score, not a hard gate."
+
+  - id: adr_exhaustion
+    name: ADR exhaustion cap
+    type: filter
+    source_strategies:
+      - ADR exhaustion
+    required_data: daily and M1 ohlc
+    instruments_notes: >
+      News days routinely exceed ADR; combine with news_blackout. BTC daily ranges
+      are heavy-tailed — walk-forward p carefully or skip BTC.
+    rules: >
+      ADR = average(high-low) of the last adr_length completed daily sessions,
+      using the engine's 22:00 UTC daily roll, excluding today. Today's travelled
+      range is current_high - current_low since the daily roll (or distance from
+      today's open, as a second cell). If mode is skip_late, block new entries
+      once travelled_range >= p * ADR. If mode is require_exhaustion, allow a
+      fade only when that threshold is already met.
+    default_params:
+      adr_length: 14
+      p: 1.00
+      range_from: session_high_low   # or day_open
+      mode: skip_late                # or require_exhaustion
+    param_range:
+      adr_length: [5, 10, 14]
+      p: [0.80, 1.00, 1.20]
+      range_from: [session_high_low, day_open]
+      mode: [skip_late, require_exhaustion]
+    prior: med
+    test_notes: skip_late first. require_exhaustion will cut morning trades and may fight the 1-2/day goal.
+
+  - id: round_number_level
+    name: Round-number level tag
+    type: filter
+    source_strategies:
+      - Round-number / psychological levels
+      - Meaningful-level sweep
+    required_data: ohlc
+    instruments_notes: Academic 15-minute bounce effect is small (+4.6 pp vs random in Osler 2000). Not a standalone fade.
+    rules: >
+      A level is a round number if it sits on the instrument grid below. A sweep
+      is tagged if the wick trades through a grid line and the reclaim closes back
+      on the inside of that same line. Use as an optional requirement
+      (meaningful_level_sweep.require_round_number) or as a reported breakdown,
+      not as a sole entry.
+      Grids:
+        EURUSD, GBPUSD: 0.0050 and 0.0100
+        USDJPY: 0.50 and 1.00
+        XAUUSD: 10.00 and 25.00
+        SPX500: 25.00 and 50.00
+        BTCUSD: 500 and 1000 (also test 100 in earlier years)
+    default_params:
+      grids:
+        EURUSD: [0.0050, 0.0100]
+        GBPUSD: [0.0050, 0.0100]
+        USDJPY: [0.50, 1.00]
+        XAUUSD: [10.0, 25.0]
+        SPX500: [25.0, 50.0]
+        BTCUSD: [500.0, 1000.0]
+      require: false
+    param_range:
+      require: [false, true]
+      tightest_grid_only: [false, true]
+    prior: med
+    test_notes: First use as a breakdown (does WR change when the sweep also took a 00?). Only then as a hard require.
+
+  - id: fvg_entry
+    name: Fair value gap entry (core trigger)
+    type: trigger
+    source_strategies:
+      - ICT Silver Bullet
+      - ICT Judas Swing
+      - ICT Unicorn
+      - Session Sweep (written rules)
+    required_data: ohlc
+    instruments_notes: Universal. Round 1 was starved of trades by "no FVG, no trade."
+    rules: >
+      On entry_timeframe, a bullish FVG is a three-candle pattern with candle 3
+      low > candle 1 high by at least min_gap_atr * ATR(14) (or min_gap_ticks).
+      Bearish is the mirror. The FVG must form after the reclaim and after the
+      MSS, in the trade direction, and still be unfilled at the bid (bullish:
+      price has not traded down through the gap). Enter with a limit at the near
+      edge (or at 50% of the gap if use_midpoint). Cancel if unfilled within
+      fill_minutes or if the window ends. One FVG attempt per setup.
+    default_params:
+      entry_timeframe: M5          # also test M1
+      min_gap_atr: 0.0
+      min_gap_ticks: 0
+      use_midpoint: false
+      fill_minutes: 90
+    param_range:
+      entry_timeframe: [M1, M5]
+      min_gap_atr: [0.0, 0.10, 0.25]
+      use_midpoint: [false, true]
+      fill_minutes: [30, 90]
+    prior: med
+    test_notes: This is the written trigger. Pair with three_bar_reversal / pin_bar_at_level when no FVG prints.
+
+  - id: mss_choch
+    name: Market structure shift / change of character
+    type: trigger
+    source_strategies:
+      - ICT Judas Swing
+      - ICT Power of 3 / AMD
+      - Session Sweep (written rules)
+    required_data: ohlc
+    instruments_notes: Universal. A judgment call in the written file — freeze swing length.
+    rules: >
+      Swings are fractal with swing_length bars left and right, on mss_timeframe,
+      using completed bars only. After a low sweep, a bullish MSS is a close above
+      the most recent swing high that was formed after (or at) the sweep. After a
+      high sweep, a bearish MSS is a close below the most recent post-sweep swing
+      low. Optional: the MSS candle range must be >= min_disp_atr * ATR(14).
+      The MSS must occur inside the reclaim window. No MSS, no trade (unless an
+      alternate trigger cell is enabled).
+    default_params:
+      mss_timeframe: M5
+      swing_length: 2
+      min_disp_atr: 0.0
+    param_range:
+      mss_timeframe: [M1, M5, M15]
+      swing_length: [1, 2, 3]
+      min_disp_atr: [0.0, 0.5, 1.0]
+    prior: med
+    test_notes: Keep as a default confirmation. Loosen only in a frequency-raising cell.
+
+  - id: three_bar_reversal
+    name: 3-bar reversal trigger
+    type: trigger
+    source_strategies:
+      - 3-bar reversal
+    required_data: ohlc
+    instruments_notes: Use to raise frequency when no FVG prints. Do not enable as a standalone system in the first pass.
+    rules: >
+      On trigger_timeframe, after a level sweep: the sweep bar (or the bar that
+      made the extreme) is bar 2. Bar 3 closes beyond the opposite side of bar 2
+      (above bar 2 high for a long, below bar 2 low for a short). Enter at bar 3
+      close or the next open. Stop beyond bar 2's extreme (or the usual wick +
+      0.5 ATR stop, whichever is farther). Optional: bar 2 must itself be the
+      bar that broke the marked level; bar 3 close must be in the far third of
+      its range. Can fire when fvg_entry finds no gap.
+    default_params:
+      trigger_timeframe: M5
+      require_level_sweep: true
+      require_close_in_far_third: false
+      allow_without_fvg: true
+    param_range:
+      trigger_timeframe: [M1, M5, M15]
+      require_close_in_far_third: [false, true]
+    prior: med
+    test_notes: Approved frequency tool. Report trades/day with and without it.
+
+  - id: pin_bar_at_level
+    name: Pinocchio / pin bar at a marked level
+    type: trigger
+    source_strategies:
+      - Pinocchio / pin bars at levels (Pring)
+    required_data: ohlc
+    instruments_notes: A long-wicked bar in the middle of a range is not a signal.
+    rules: >
+      On trigger_timeframe, a bullish Pinocchio has its low beyond a marked level
+      and both open and close back inside (above) that level. Bearish is the
+      mirror. The wick beyond the level must be at least wick_to_body times the
+      body (body of 0 uses the full bar range in the denominator's place only if
+      allow_doji is true; otherwise skip). Optional: close in the far third of
+      the bar. Enter at the close or on a break of the pin bar's inside extreme.
+      Stop beyond the wick (plus the usual ATR buffer).
+    default_params:
+      trigger_timeframe: M5
+      wick_to_body: 1.5
+      require_close_in_far_third: true
+      allow_doji: false
+    param_range:
+      trigger_timeframe: [M5, M15]
+      wick_to_body: [1.0, 1.5, 2.0]
+      require_close_in_far_third: [false, true]
+    prior: med
+    test_notes: Pring's failed-break definition, not "any pin bar." Combine with meaningful_level_sweep.
+
+  - id: failed_orb_reclaim
+    name: Failed opening-range break
+    type: trigger
+    source_strategies:
+      - Opening-range fade / failed ORB
+      - ICT Power of 3 / AMD
+    required_data: ohlc
+    instruments_notes: >
+      SPX open = 14:30 UTC. FX/gold: test London 07:00 UTC and 00:00 NY as the
+      reference open, in separate cells. Do not fade every opening-range break;
+      only the failed reclaim.
+    rules: >
+      Opening range = high/low of the first orb_minutes after session_open.
+      A break is the first trade beyond the range plus a tick buffer. A failure
+      is a subsequent close back inside within fail_minutes, with at most
+      max_closes_outside closes still outside (reuse close_back_inside caps).
+      Skip if the opening range is wider than max_range_atr * ATR(14) (trend-day
+      filter). Enter on the reclaim close, against the break. Stop beyond the
+      failed-break extreme. Target the other side of the opening range or 1R.
+    default_params:
+      orb_minutes: 30
+      fail_minutes: 90
+      max_range_atr: 1.2
+      session_open: "07:00_UTC"
+    param_range:
+      orb_minutes: [15, 30, 60]
+      fail_minutes: [30, 90]
+      max_range_atr: [0.8, 1.2, 2.0]
+      session_open: ["07:00_UTC", "00:00_NY", "14:30_UTC"]
+    prior: med
+    test_notes: This is a second way to get 1-2 trades/day (London OR and NY OR) without inventing mid-range entries.
+
+  - id: bb_keltner_reentry
+    name: Bollinger / Keltner band re-entry
+    type: trigger
+    source_strategies:
+      - Bollinger / Keltner band re-entry
+    required_data: ohlc
+    instruments_notes: Confirmation of "close back inside," not a stand-alone 15-minute system.
+    rules: >
+      On band_timeframe, compute either Bollinger (SMA(bb_length) ± bb_k * stdev)
+      or Keltner (EMA(kc_length) ± kc_k * ATR(kc_atr)). A long confirmation: a
+      bar trades or closes below the lower band, then a later bar closes back
+      above the lower band, at or after the level sweep. Short is the mirror.
+      Can be a hard trigger (entry on the re-entry close) or a filter on an FVG
+      / 3-bar entry (require the re-entry to have happened). Do not use the TTM
+      Squeeze breakout in the same cell.
+    default_params:
+      band_timeframe: M15
+      method: bollinger          # or keltner
+      bb_length: 20
+      bb_k: 2.0
+      kc_length: 20
+      kc_k: 2.0
+      kc_atr: 10
+      role: filter               # or trigger
+    param_range:
+      band_timeframe: [M5, M15]
+      method: [bollinger, keltner]
+      bb_k: [1.5, 2.0, 2.5]
+      kc_k: [1.5, 2.0]
+      role: [filter, trigger]
+    prior: med
+    test_notes: 15-minute NQ/ES re-entry as a system was unprofitable even gross. Only test as confirmation of a sweep reclaim.
+
+  - id: unicorn_overlap
+    name: Breaker and FVG overlap (Unicorn)
+    type: trigger
+    source_strategies:
+      - ICT Unicorn
+      - ICT Breaker Blocks
+      - ICT Order Blocks
+      - ICT Balanced Price Range
+    required_data: ohlc
+    instruments_notes: Stricter entry; will cut frequency. Judge on R/trade, not trade count.
+    rules: >
+      After a sweep and a displacement MSS, define the last opposite-close candle
+      before the displacement as the order block (body high-low). If that block is
+      traded through and then retested from the other side, it is a breaker.
+      Independently detect the FVG of the displacement leg. Trade only if the
+      breaker (or the order block, in the looser cell) and the FVG overlap in
+      price by at least min_overlap_ticks. Enter at the overlap near edge or
+      midpoint. Stop beyond the sweep extreme. A body close through the overlap
+      invalidates. BPR (overlap of opposing FVGs) is an alternate zone in a
+      separate cell, not mixed with Unicorn in the same run.
+    default_params:
+      block_type: breaker        # or order_block, or bpr
+      use_body_only: true
+      min_overlap_ticks: 1
+      entry: near_edge           # or midpoint
+    param_range:
+      block_type: [breaker, order_block, bpr]
+      use_body_only: [true, false]
+      entry: [near_edge, midpoint]
+    prior: med
+    test_notes: A 991-trade independent Unicorn system failed after costs. Use only as a stricter variant of the existing FVG entry.
+
+  - id: rsi_macd_divergence
+    name: Regular RSI or MACD divergence at the sweep
+    type: filter
+    source_strategies:
+      - RSI / MACD divergence at highs/lows
+    required_data: ohlc
+    instruments_notes: Prefer M15/H1 so M1 noise does not invent swings. Do not mix hidden divergence into this cell.
+    rules: >
+      On osc_timeframe, locate swings with swing_length bars left and right,
+      closed bars only (no lookahead). At a new price low that is also a level
+      sweep, require the oscillator at this swing to be higher than at the prior
+      swing low by at least min_div (0 means any higher value). At a swept new
+      high, require a lower oscillator high. Oscillator is RSI(14) or the MACD
+      line or histogram (12, 26, 9), frozen per cell. If no prior swing exists
+      in lookback_bars, the filter fails (skip).
+    default_params:
+      osc_timeframe: M15
+      oscillator: rsi14          # or macd_line, macd_hist
+      swing_length: 3
+      lookback_bars: 40
+      min_div: 0.0
+    param_range:
+      osc_timeframe: [M15, H1]
+      oscillator: [rsi14, macd_hist]
+      swing_length: [2, 3, 5]
+      lookback_bars: [20, 40, 80]
+    prior: low
+    test_notes: Noisy and easy to overfit. Run after the higher-prior filters, not before.
+
+  - id: volume_climax
+    name: Volume climax at the sweep
+    type: filter
+    source_strategies:
+      - Volume climax / selling climax
+      - Wyckoff spring / upthrust
+    required_data: true or tick volume
+    instruments_notes: >
+      BLOCKED on current FX, gold, and SPX M1 (volume is 0). Runnable on BTCUSD.
+      Re-enable FX/gold only if Dukascopy tick volume is ingested.
+    rules: >
+      On climax_timeframe, the sweep bar (or the bar that contains the sweep
+      extreme) must have volume >= vol_mult * median(volume of the prior
+      vol_lookback bars), range >= range_atr * ATR(14), and close in the
+      opposite half of the bar from the sweep (sell climax at a new low: close
+      in the top close_frac of the bar). Optional later test: a bar with volume
+      below the median that does not break the climax extreme. Skip if volume
+      data is all zeros.
+    default_params:
+      climax_timeframe: M5
+      vol_mult: 2.0
+      vol_lookback: 50
+      range_atr: 1.0
+      close_frac: 0.50
+      require_secondary_test: false
+    param_range:
+      vol_mult: [1.5, 2.0, 3.0]
+      vol_lookback: [20, 50]
+      range_atr: [0.8, 1.0, 1.5]
+      require_secondary_test: [false, true]
+    prior: low
+    test_notes: BTC-only until volume exists elsewhere. Distinguishing climax from continuation volume is the main risk.
+
+  - id: closer_first_target
+    name: Closer first target and 1R partial
+    type: exit
+    source_strategies:
+      - VWAP 2-SD fade
+      - Bollinger / Keltner band re-entry
+      - Candle Range Theory
+      - Session Sweep Round 1 failure mode (target too far)
+    required_data: ohlc; session mean if the VWAP/TWAP target is used
+    instruments_notes: >
+      Round 1's looser version reached the opposite extreme on only 12-17% of
+      FX/gold trades. This exit is likely more important than a new entry filter.
+    rules: >
+      Risk 1R = distance from entry to the stop (sweep wick + atr_stop_mult *
+      ATR(14)). At first_target, close partial_pct of the position; move the stop
+      on the remainder to break-even plus costs once +1R is seen, only if
+      move_to_be is true. Leave the remainder only if the breakout / continuation
+      bar after the first target is > 1.5 * ATR (written rule), or flatten the
+      remainder at session end / time_stop_minutes. first_target choices (one
+      per cell): 1R, opposite side of the swept range (written), other end of
+      the CRT C1 candle, session VWAP/TWAP, or mid Bollinger/Keltner band.
+    default_params:
+      atr_stop_mult: 0.5
+      first_target: "1R"
+      partial_pct: 0.50
+      move_to_be: true
+      runner_requires_1p5_atr: true
+      time_stop_minutes: null
+    param_range:
+      atr_stop_mult: [0.25, 0.5, 1.0]
+      first_target: ["1R", "0.5R", "range_opposite", "crt_c1", "session_mean"]
+      partial_pct: [0.50, 0.75, 1.00]
+      move_to_be: [true, false]
+      time_stop_minutes: [null, 60, 180]
+    prior: high
+    test_notes: >
+      Test 1R partial before adding more entries. A 70% WR at 0.4R with a 1R stop
+      can still lose money — always print expectancy and profit factor.
+
+  - id: eighty_twenty_prior_day
+    name: Street Smarts 80-20 prior-day shape
+    type: filter
+    source_strategies:
+      - Street Smarts 80-20s
+      - Previous-day high/low sweep fade
+    required_data: daily and M1 ohlc
+    instruments_notes: Rare. Quality over frequency. For SPX use the cash session range if tested as a separate cell.
+    rules: >
+      On the prior completed daily bar, let R = high - low. An 80-20 long day
+      has open in the top frac of the range (open >= high - frac*R) and close in
+      the bottom frac (close <= low + frac*R). Today, only allow a long fade of
+      PDL (price trades below PDL, then reclaims). Shorts require the mirror
+      80-20 day and a PDH sweep. frac default 0.20.
+    default_params:
+      frac: 0.20
+      use_cash_session_for_spx: false
+    param_range:
+      frac: [0.15, 0.20, 0.25]
+    prior: med
+    test_notes: Will print few trades. Use as a tagged subset / quality filter, not the only setup.
+
+  - id: spread_eats_risk_skip
+    name: Skip if spread eats the risk
+    type: filter
+    source_strategies:
+      - Session Sweep (written rules)
+      - Candle Range Theory (minimum stop vs costs)
+    required_data: bid/ask or spread model
+    instruments_notes: Already in the written rules. Keep it; it is not optional decoration.
+    rules: >
+      Stop distance = |entry - (sweep extreme ± atr_stop_mult * ATR(14))|.
+      Skip if round-trip cost (spread + commission + slippage, in price) /
+      stop_distance > max_cost_frac. CRT/TEJ found a minimum stop relative to
+      costs was one of the few changes that helped, even if it was not enough
+      to make CRT profitable.
+    default_params:
+      atr_stop_mult: 0.5
+      max_cost_frac: 0.25
+    param_range:
+      atr_stop_mult: [0.25, 0.5, 1.0]
+      max_cost_frac: [0.10, 0.25, 0.33]
+    prior: high
+    test_notes: Not a source of "edge," but it stops the backtest from taking untradeable 1-2 pip stops, especially on USDJPY and tight FVG entries.
+
+# Suggested first-pass test order (walk-forward on 2012-2021, hold-out locked):
+#   1. closer_first_target (1R partial)
+#   2. close_back_inside (already partly in the core; freeze params)
+#   3. htf_bias_agree
+#   4. killzone_window
+#   5. news_blackout
+#   6. ote_premium_discount
+#   7. meaningful_level_sweep
+#   8. spread_eats_risk_skip (keep on in every cell)
+#   9. rsi_extreme
+#  10. vwap_twap_extension
+# Then frequency tools: three_bar_reversal, pin_bar_at_level, failed_orb_reclaim.
+# Then EURUSD/GBPUSD smt_divergence, adr_exhaustion, unicorn_overlap.
+# Leave rsi_macd_divergence and volume_climax for later (volume is BTC-only today).

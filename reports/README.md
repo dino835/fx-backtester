@@ -1,6 +1,6 @@
 # Reports
 
-**Boss's Session Sweep Strategy: see [`session_sweep/round1.md`](session_sweep/round1.md)** (round 1, tuning window only).
+**Boss's Session Sweep Strategy: see [`session_sweep/round1.md`](session_sweep/round1.md)** (round 1, tuning window only) and [`session_sweep/round2.md`](session_sweep/round2.md) (round 2).
 
 Placeholder runs below:
 

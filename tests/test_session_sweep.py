@@ -132,3 +132,88 @@ def test_breakout_is_not_traded():
     j = pd.DataFrame(s.journal)
     assert j[j.session == "london"].iloc[0].reason == "breakout"
     assert len(res.trades) == 0
+
+
+# ---------------------------------------------------------------- round-2 switches
+def test_exit_modes_mid_and_fixed_r():
+    df = _session_day(True)
+    _, s = _run(df, exit_mode="mid")
+    lon = pd.DataFrame(s.journal).query("session == 'london'").iloc[0]
+    asian_hi, asian_lo = lon.ref_high, lon.ref_low
+    assert lon.tp == pytest.approx((asian_hi + asian_lo) / 2)
+    _, s = _run(df, exit_mode="r2")
+    lon = pd.DataFrame(s.journal).query("session == 'london'").iloc[0]
+    assert lon.tp == pytest.approx(lon.entry - 2 * (lon.sl - lon.entry))
+    assert lon.reason == "exit_r2"
+
+
+def test_fixed_r_exit_takes_partial_then_breakeven():
+    res, s = _run(_session_day(True), exit_mode="r1.5")
+    t = res.trades.iloc[0]
+    assert bool(t.partial_taken)
+    assert t.r > 0
+
+
+def test_ny_cash_open_is_dst_aware():
+    from fxbt.strategies.session_sweep import SessionSweep, NY
+    for day, utc_open in [("2020-01-07", 14.5), ("2020-07-07", 13.5)]:
+        idx = pd.date_range(f"{day} 00:00", f"{day} 21:00", freq="5min", tz="UTC", inclusive="left")
+        b = pd.DataFrame({"open": 1.0, "high": 1.0, "low": 1.0, "close": 1.0, "spread": 0.0}, index=idx)
+        s = SessionSweep(ny_open="cash"); s.ic = {}; s.rc = {}
+        s.prepare(b)
+        first_ny = idx[np.argmax(s.sess == NY)]
+        assert first_ny.hour + first_ny.minute / 60 == utc_open
+        s2 = SessionSweep(); s2.ic = {}; s2.rc = {}
+        s2.prepare(b)
+        assert idx[np.argmax(s2.sess == NY)].hour == 13        # boss clock: 14:00 UTC+1 all year
+
+
+def test_utc_clock_shifts_sessions():
+    from fxbt.strategies.session_sweep import SessionSweep, LONDON
+    idx = pd.date_range("2020-01-07", "2020-01-08", freq="5min", tz="UTC", inclusive="left")
+    b = pd.DataFrame({"open": 1.0, "high": 1.0, "low": 1.0, "close": 1.0, "spread": 0.0}, index=idx)
+    s = SessionSweep(clock="utc"); s.ic = {}; s.rc = {}
+    s.prepare(b)
+    assert idx[np.argmax(s.sess == LONDON)].hour == 9
+
+
+def test_confluence_registry_plugin_filter_and_errors():
+    from fxbt import confluence as CF
+
+    @CF.register_filter
+    class NoShorts(CF.Filter):
+        name = "test_no_shorts"
+        hook = "setup"
+        defaults = {}
+        def check(self, strat, i, S, info):
+            return "no_shorts" if info["side"] < 0 else None
+
+    res, s = _run(_session_day(True), filters=["test_no_shorts"])
+    lon = pd.DataFrame(s.journal).query("session == 'london'").iloc[0]
+    assert lon.reason == "no_shorts" and len(res.trades) == 0
+    with pytest.raises(KeyError):
+        CF.build("does_not_exist", CF.FILTERS)
+    with pytest.raises(ValueError):
+        CF.build({"name": "location", "bogus": 1}, CF.FILTERS)
+    assert "mss_fvg" in CF.TRIGGERS and {"location", "news_day"} <= set(CF.FILTERS)
+
+
+def test_catalog_consumption():
+    from fxbt import confluence as CF
+    from pathlib import Path
+    if not (Path(__file__).resolve().parents[1] / CF.DEFAULT_CATALOG).exists():
+        pytest.skip("no research catalog")
+    cat = CF.load_catalog()
+    st = {r["id"]: r["status"] for r in CF.catalog_status(cat)}
+    assert st["htf_bias_agree"] == "core" and len(cat) >= 20
+
+    @CF.register_filter
+    class RsiExtreme(CF.Filter):           # stand-in registered under a catalog id
+        name = "rsi_extreme"
+        defaults = {"rsi_length": 14, "rsi_oversold": 30, "rsi_overbought": 70}
+    f = CF.build({"catalog": "rsi_extreme", "rsi_oversold": 5}, CF.FILTERS)
+    assert f.p["rsi_oversold"] == 5
+    assert f.p["rsi_length"] == cat["rsi_extreme"]["default_params"].get("rsi_length", 14)
+    del CF.FILTERS["rsi_extreme"]
+    with pytest.raises(NotImplementedError):
+        CF.build({"catalog": "smt_divergence"}, CF.FILTERS)

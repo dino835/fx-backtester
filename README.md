@@ -87,7 +87,28 @@ Every hold-out run is logged to `reports/holdout_access_log.md`.
 .venv/bin/python scripts/plot_examples.py EURUSD --start 2016-01-01 --end 2018-01-01          # annotated M5 charts
 .venv/bin/python scripts/session_sweep_round1.py                                             # full round-1 study
 ```
-Every judgment call is a parameter in `SessionSweep.default_params` (documented inline and in round1.md). The strategy
+Every judgment call is a parameter in `SessionSweep.default_params` (documented inline and in round1.md).
+Round 2 (`scripts/session_sweep_round2.py`, report `reports/session_sweep/round2.md`) adds switchable exits
+(`exit_mode` spec|mid|r1.5|r2 with a 1R partial + break-even), NY-only, a news filter (engine +/-30 min blackout or the
+`news_day` filter), the S&P NY session at the 09:30 New York cash open (`ny_open: cash`) and BTC framings
+(`clock: utc`, `weekdays_only`, `d1_offset_h`).
+
+### Plug-in confluences (filters and triggers)
+`fxbt/confluence.py` holds a registry of named, switchable **filters** (hooks: `session` = once at the session open,
+`setup` = once an entry is proposed) and entry **triggers** (what to do after the sweep). Switch them on from params/YAML:
+```yaml
+strategy:
+  name: session_sweep
+  params:
+    trigger: mss_fvg                        # or {name: mss_fvg, entry_at: mid}
+    filters: [news_day, {name: location, range: ref}]
+```
+A new confluence is one small class with `@register_filter` / `@register_trigger`, a `defaults` dict, an optional
+causal `prepare(strat, bars)` and `check(...)` (returns a skip reason or None) / `step(...)`. Skips are journaled
+under the returned reason, so every confluence shows up in the per-session funnel automatically.
+The research catalog `research/confluences.yaml` plugs in directly: `filters: [{catalog: rsi_extreme, rsi_length: 2}]`
+builds the plug-in registered under that id with the catalog's `default_params` plus overrides;
+`confluence.catalog_status(confluence.load_catalog())` lists which ids are a plug-in, covered by the core, or pending. The strategy
 journals the outcome of every London/NY session (`*_journal.csv`: signal or skip reason) and the engine logs every limit-order
 event (placed / filled / expired / cancelled_target_first / blocked_*).
 

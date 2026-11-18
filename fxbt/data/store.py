@@ -4,6 +4,8 @@ All bars are UTC, bid prices, labelled by bar OPEN time (left-closed, left-label
 Columns: open high low close volume [ask_open ask_high ask_low ask_close] spread
 """
 from __future__ import annotations
+import os
+from pathlib import Path
 import pandas as pd
 import numpy as np
 from ..config import PARQUET, DATA
@@ -56,7 +58,8 @@ def attach_spread(df: pd.DataFrame, name: str, cfg: dict) -> pd.DataFrame:
     sp = pd.Series(np.nan, index=df.index)
     if "ask_open" in df and df["ask_open"].notna().any():
         sp = (df["ask_open"] - df["open"]).clip(lower=0)
-    model = DATA / "spread" / f"{name}.parquet"
+    # FXBT_SPREAD_DIR lets a study pin a frozen snapshot of the spread models (the downloader keeps adding files)
+    model = Path(os.environ.get("FXBT_SPREAD_DIR", DATA / "spread")) / f"{name}.parquet"
     if sp.isna().any() and model.exists():
         m = pd.read_parquet(model).set_index(["year", "month", "hour"])["spread"]
         key = pd.MultiIndex.from_arrays([df.index.year, df.index.month, df.index.hour])
