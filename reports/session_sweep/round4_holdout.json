@@ -1,0 +1,457 @@
+{
+ "frozen_commit": "e13d759",
+ "run_utc": "2026-11-18T18:48:59.075705+00:00",
+ "period": [
+  "2022-01-01",
+  "2026-11-18"
+ ],
+ "inst": {
+  "SPX500": {
+   "status": "live candidate",
+   "source": "round-3 carry-forward config (stepwise 2018-2021)",
+   "x1.0": {
+    "trades": 108,
+    "tpd": 0.0849,
+    "wr": 0.3981,
+    "pf": 0.7751,
+    "exp": -0.1488,
+    "sum_r": -16.073,
+    "maxdd_r": -29.9837,
+    "sr_trade": -0.1021
+   },
+   "x1.0_years": {
+    "2022": {
+     "trades": 25,
+     "tpd": 0.0962,
+     "wr": 0.2,
+     "pf": 0.1886,
+     "exp": -0.8339,
+     "sum_r": -20.8465,
+     "maxdd_r": -20.8465,
+     "sr_trade": -0.5782
+    },
+    "2023": {
+     "trades": 34,
+     "tpd": 0.1308,
+     "wr": 0.4118,
+     "pf": 0.7814,
+     "exp": -0.1348,
+     "sum_r": -4.582,
+     "maxdd_r": -9.7954,
+     "sr_trade": -0.1028
+    },
+    "2024": {
+     "trades": 17,
+     "tpd": 0.0649,
+     "wr": 0.4706,
+     "pf": 0.8664,
+     "exp": -0.0726,
+     "sum_r": -1.234,
+     "maxdd_r": -5.7663,
+     "sr_trade": -0.062
+    },
+    "2025": {
+     "trades": 19,
+     "tpd": 0.0728,
+     "wr": 0.5263,
+     "pf": 1.617,
+     "exp": 0.2744,
+     "sum_r": 5.2144,
+     "maxdd_r": -2.1847,
+     "sr_trade": 0.1873
+    },
+    "2026": {
+     "trades": 13,
+     "tpd": 0.0568,
+     "wr": 0.4615,
+     "pf": 1.755,
+     "exp": 0.4135,
+     "sum_r": 5.375,
+     "maxdd_r": -3.0502,
+     "sr_trade": 0.2247
+    }
+   },
+   "max_dd_pct": -0.14554251090720693,
+   "x1.5": {
+    "trades": 105,
+    "tpd": 0.0825,
+    "wr": 0.3714,
+    "pf": 0.7398,
+    "exp": -0.1682,
+    "sum_r": -17.6588,
+    "maxdd_r": -28.4293,
+    "sr_trade": -0.1274
+   },
+   "x1.5_years": {
+    "2022": {
+     "trades": 24,
+     "tpd": 0.0923,
+     "wr": 0.2083,
+     "pf": 0.2471,
+     "exp": -0.612,
+     "sum_r": -14.6884,
+     "maxdd_r": -14.6884,
+     "sr_trade": -0.6867
+    },
+    "2023": {
+     "trades": 33,
+     "tpd": 0.1269,
+     "wr": 0.3636,
+     "pf": 0.5924,
+     "exp": -0.2754,
+     "sum_r": -9.0869,
+     "maxdd_r": -14.1042,
+     "sr_trade": -0.22
+    },
+    "2024": {
+     "trades": 17,
+     "tpd": 0.0649,
+     "wr": 0.4706,
+     "pf": 0.8538,
+     "exp": -0.0805,
+     "sum_r": -1.3679,
+     "maxdd_r": -5.8651,
+     "sr_trade": -0.0685
+    },
+    "2025": {
+     "trades": 18,
+     "tpd": 0.069,
+     "wr": 0.4444,
+     "pf": 1.2297,
+     "exp": 0.1217,
+     "sum_r": 2.19,
+     "maxdd_r": -2.9292,
+     "sr_trade": 0.0803
+    },
+    "2026": {
+     "trades": 13,
+     "tpd": 0.0568,
+     "wr": 0.4615,
+     "pf": 1.7376,
+     "exp": 0.4073,
+     "sum_r": 5.2945,
+     "maxdd_r": -3.0753,
+     "sr_trade": 0.2208
+    }
+   },
+   "tuning_oos_x1.0": {
+    "trades": 61,
+    "tpd": 0.039,
+    "wr": 0.623,
+    "pf": 2.2716,
+    "exp": 0.4356,
+    "sum_r": 26.5702,
+    "maxdd_r": -3.0684,
+    "sr_trade": 0.3483
+   },
+   "tuning_oos_x1.5": {
+    "trades": 59,
+    "tpd": 0.0377,
+    "wr": 0.6102,
+    "pf": 2.1672,
+    "exp": 0.418,
+    "sum_r": 24.6626,
+    "maxdd_r": -3.2446,
+    "sr_trade": 0.3288
+   }
+  },
+  "XAUUSD": {
+   "status": "live candidate",
+   "source": "round-2 base (proposal-4 carry candidate: exit r2, stop r1, D1 hard bias, news +/-30m)",
+   "x1.0": {
+    "trades": 166,
+    "tpd": 0.1305,
+    "wr": 0.4398,
+    "pf": 0.8005,
+    "exp": -0.105,
+    "sum_r": -17.4283,
+    "maxdd_r": -24.2906,
+    "sr_trade": -0.1033
+   },
+   "x1.0_years": {
+    "2022": {
+     "trades": 34,
+     "tpd": 0.1308,
+     "wr": 0.4412,
+     "pf": 0.7344,
+     "exp": -0.145,
+     "sum_r": -4.9307,
+     "maxdd_r": -6.3018,
+     "sr_trade": -0.1444
+    },
+    "2023": {
+     "trades": 30,
+     "tpd": 0.1154,
+     "wr": 0.3667,
+     "pf": 0.6788,
+     "exp": -0.1879,
+     "sum_r": -5.638,
+     "maxdd_r": -7.5645,
+     "sr_trade": -0.1793
+    },
+    "2024": {
+     "trades": 38,
+     "tpd": 0.145,
+     "wr": 0.4737,
+     "pf": 0.9958,
+     "exp": -0.002,
+     "sum_r": -0.0745,
+     "maxdd_r": -9.5136,
+     "sr_trade": -0.0019
+    },
+    "2025": {
+     "trades": 32,
+     "tpd": 0.1226,
+     "wr": 0.375,
+     "pf": 0.5982,
+     "exp": -0.2383,
+     "sum_r": -7.6263,
+     "maxdd_r": -10.1998,
+     "sr_trade": -0.2372
+    },
+    "2026": {
+     "trades": 32,
+     "tpd": 0.1397,
+     "wr": 0.5312,
+     "pf": 1.0583,
+     "exp": 0.0263,
+     "sum_r": 0.8413,
+     "maxdd_r": -8.4454,
+     "sr_trade": 0.0254
+    }
+   },
+   "max_dd_pct": -0.1172937730280762,
+   "x1.5": {
+    "trades": 165,
+    "tpd": 0.1297,
+    "wr": 0.4364,
+    "pf": 0.7747,
+    "exp": -0.1208,
+    "sum_r": -19.9311,
+    "maxdd_r": -26.4626,
+    "sr_trade": -0.1187
+   },
+   "x1.5_years": {
+    "2022": {
+     "trades": 34,
+     "tpd": 0.1308,
+     "wr": 0.4412,
+     "pf": 0.7127,
+     "exp": -0.1593,
+     "sum_r": -5.4176,
+     "maxdd_r": -6.5772,
+     "sr_trade": -0.1583
+    },
+    "2023": {
+     "trades": 30,
+     "tpd": 0.1154,
+     "wr": 0.3667,
+     "pf": 0.6719,
+     "exp": -0.1915,
+     "sum_r": -5.7463,
+     "maxdd_r": -7.4522,
+     "sr_trade": -0.1848
+    },
+    "2024": {
+     "trades": 37,
+     "tpd": 0.1412,
+     "wr": 0.4595,
+     "pf": 0.942,
+     "exp": -0.0284,
+     "sum_r": -1.0514,
+     "maxdd_r": -10.2809,
+     "sr_trade": -0.0274
+    },
+    "2025": {
+     "trades": 32,
+     "tpd": 0.1226,
+     "wr": 0.375,
+     "pf": 0.5772,
+     "exp": -0.2558,
+     "sum_r": -8.1871,
+     "maxdd_r": -10.6666,
+     "sr_trade": -0.254
+    },
+    "2026": {
+     "trades": 32,
+     "tpd": 0.1397,
+     "wr": 0.5312,
+     "pf": 1.0323,
+     "exp": 0.0147,
+     "sum_r": 0.4714,
+     "maxdd_r": -8.6374,
+     "sr_trade": 0.0142
+    }
+   },
+   "tuning_oos_x1.0": {
+    "trades": 129,
+    "tpd": 0.0824,
+    "wr": 0.5504,
+    "pf": 1.1966,
+    "exp": 0.0775,
+    "sum_r": 9.9923,
+    "maxdd_r": -6.9355,
+    "sr_trade": 0.0802
+   },
+   "tuning_oos_x1.5": {
+    "trades": 123,
+    "tpd": 0.0785,
+    "wr": 0.5366,
+    "pf": 1.0874,
+    "exp": 0.0356,
+    "sum_r": 4.3805,
+    "maxdd_r": -7.3442,
+    "sr_trade": 0.0373
+   }
+  },
+  "BTCUSD": {
+   "status": "WATCH-ONLY (low sample)",
+   "source": "round-3 config (stepwise kept the base)",
+   "x1.0": {
+    "trades": 1,
+    "tpd": 0.0008,
+    "wr": 0.0,
+    "pf": 0.0,
+    "exp": -0.4046,
+    "sum_r": -0.4046,
+    "maxdd_r": -0.4046,
+    "sr_trade": null
+   },
+   "x1.0_years": {
+    "2022": {
+     "trades": 0,
+     "tpd": 0.0,
+     "wr": null,
+     "pf": null,
+     "exp": null,
+     "sum_r": 0.0,
+     "maxdd_r": 0.0,
+     "sr_trade": null
+    },
+    "2023": {
+     "trades": 1,
+     "tpd": 0.0038,
+     "wr": 0.0,
+     "pf": 0.0,
+     "exp": -0.4046,
+     "sum_r": -0.4046,
+     "maxdd_r": -0.4046,
+     "sr_trade": null
+    },
+    "2024": {
+     "trades": 0,
+     "tpd": 0.0,
+     "wr": null,
+     "pf": null,
+     "exp": null,
+     "sum_r": 0.0,
+     "maxdd_r": 0.0,
+     "sr_trade": null
+    },
+    "2025": {
+     "trades": 0,
+     "tpd": 0.0,
+     "wr": null,
+     "pf": null,
+     "exp": null,
+     "sum_r": 0.0,
+     "maxdd_r": 0.0,
+     "sr_trade": null
+    },
+    "2026": {
+     "trades": 0,
+     "tpd": 0.0,
+     "wr": null,
+     "pf": null,
+     "exp": null,
+     "sum_r": 0.0,
+     "maxdd_r": 0.0,
+     "sr_trade": null
+    }
+   },
+   "max_dd_pct": -0.0053354884320861995,
+   "x1.5": {
+    "trades": 1,
+    "tpd": 0.0008,
+    "wr": 0.0,
+    "pf": 0.0,
+    "exp": -0.4674,
+    "sum_r": -0.4674,
+    "maxdd_r": -0.4674,
+    "sr_trade": null
+   },
+   "x1.5_years": {
+    "2022": {
+     "trades": 0,
+     "tpd": 0.0,
+     "wr": null,
+     "pf": null,
+     "exp": null,
+     "sum_r": 0.0,
+     "maxdd_r": 0.0,
+     "sr_trade": null
+    },
+    "2023": {
+     "trades": 1,
+     "tpd": 0.0038,
+     "wr": 0.0,
+     "pf": 0.0,
+     "exp": -0.4674,
+     "sum_r": -0.4674,
+     "maxdd_r": -0.4674,
+     "sr_trade": null
+    },
+    "2024": {
+     "trades": 0,
+     "tpd": 0.0,
+     "wr": null,
+     "pf": null,
+     "exp": null,
+     "sum_r": 0.0,
+     "maxdd_r": 0.0,
+     "sr_trade": null
+    },
+    "2025": {
+     "trades": 0,
+     "tpd": 0.0,
+     "wr": null,
+     "pf": null,
+     "exp": null,
+     "sum_r": 0.0,
+     "maxdd_r": 0.0,
+     "sr_trade": null
+    },
+    "2026": {
+     "trades": 0,
+     "tpd": 0.0,
+     "wr": null,
+     "pf": null,
+     "exp": null,
+     "sum_r": 0.0,
+     "maxdd_r": 0.0,
+     "sr_trade": null
+    }
+   },
+   "tuning_oos_x1.0": {
+    "trades": 10,
+    "tpd": 0.0096,
+    "wr": 0.8,
+    "pf": 8.6112,
+    "exp": 0.9785,
+    "sum_r": 9.7846,
+    "maxdd_r": -1.0976,
+    "sr_trade": 0.7711
+   },
+   "tuning_oos_x1.5": {
+    "trades": 9,
+    "tpd": 0.0086,
+    "wr": 0.7778,
+    "pf": 7.5549,
+    "exp": 0.9819,
+    "sum_r": 8.8368,
+    "maxdd_r": -1.1465,
+    "sr_trade": 0.7357
+   }
+  }
+ }
+}
