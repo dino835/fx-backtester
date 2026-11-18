@@ -40,7 +40,7 @@ def resample(m1: pd.DataFrame, tf: str) -> pd.DataFrame:
     """Resample M1 to tf. D1 bars use 22:00 UTC rollover (FX convention, approx. NY 17:00)."""
     if tf == "M1":
         return m1.copy()
-    rule = TF[tf]
+    rule = "24h" if tf == "D1" else TF[tf]   # Hour-based rule: 'offset' is ignored for Day freq on tz-aware data
     agg = {"open": "first", "high": "max", "low": "min", "close": "last", "volume": "sum",
            "ask_open": "first", "ask_high": "max", "ask_low": "min", "ask_close": "last"}
     agg = {k: v for k, v in agg.items() if k in m1}

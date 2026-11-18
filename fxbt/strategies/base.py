@@ -35,5 +35,5 @@ def register(cls):
 
 
 def get(name: str):
-    from . import ema_cross  # noqa: F401  (import modules that register strategies)
+    from . import ema_cross, session_sweep  # noqa: F401  (import modules that register strategies)
     return REGISTRY[name]

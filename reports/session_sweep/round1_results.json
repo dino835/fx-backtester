@@ -1,0 +1,3610 @@
+{
+ "baseline": {
+  "EURUSD": {
+   "cost_x1.0": {
+    "trades": 7,
+    "trades_per_day": 0.002242870874719641,
+    "win_rate": 0.2857142857142857,
+    "profit_factor": 0.4702533243832111,
+    "expectancy_r": -0.405062012671721,
+    "max_drawdown": -0.020916339614819313,
+    "max_dd_duration_days": 2480,
+    "sharpe": -0.29198162671987204,
+    "sortino": -1.5674010833289922,
+    "total_return": -0.01418967441629515,
+    "net_pnl": -1418.9674416295256,
+    "total_costs": 197.39139027156054,
+    "skips": {
+     "no_bias": 3286,
+     "sweep_wrong_side": 665,
+     "breakout": 530,
+     "no_sweep": 513,
+     "location": 89,
+     "no_fvg": 41,
+     "no_mss": 24,
+     "runner": 9,
+     "low_rr": 9,
+     "cost": 8,
+     "no_ref_range": 4,
+     "target_only": 4
+    },
+    "orders": {
+     "placed": 13,
+     "filled": 7,
+     "cancelled_target_first": 4,
+     "expired": 2
+    },
+    "by_session": {
+     "london": {
+      "count": 4,
+      "mean": 0.096,
+      "sum": 0.382
+     },
+     "ny": {
+      "count": 3,
+      "mean": -1.073,
+      "sum": -3.218
+     }
+    },
+    "exit_reasons": {
+     "sl": 5,
+     "tp": 2
+    },
+    "gross_r_before_commission": -0.350364096730766,
+    "avg_commission_r": 0.056611004126815925,
+    "breakdowns": {
+     "year": [
+      {
+       "year": 2013,
+       "trades": 2,
+       "win_rate": 0.5,
+       "profit_factor": 1.44,
+       "expectancy_r": 0.237,
+       "net_pnl": 232.788,
+       "sum_r": 0.474
+      },
+      {
+       "year": 2015,
+       "trades": 1,
+       "win_rate": 0.0,
+       "profit_factor": 0.0,
+       "expectancy_r": -1.077,
+       "net_pnl": -539.663,
+       "sum_r": -1.077
+      },
+      {
+       "year": 2016,
+       "trades": 1,
+       "win_rate": 0.0,
+       "profit_factor": 0.0,
+       "expectancy_r": -1.077,
+       "net_pnl": -536.644,
+       "sum_r": -1.077
+      },
+      {
+       "year": 2017,
+       "trades": 1,
+       "win_rate": 1.0,
+       "profit_factor": Infinity,
+       "expectancy_r": 1.003,
+       "net_pnl": 497.386,
+       "sum_r": 1.003
+      },
+      {
+       "year": 2018,
+       "trades": 1,
+       "win_rate": 0.0,
+       "profit_factor": 0.0,
+       "expectancy_r": -1.089,
+       "net_pnl": -542.639,
+       "sum_r": -1.089
+      },
+      {
+       "year": 2020,
+       "trades": 1,
+       "win_rate": 0.0,
+       "profit_factor": 0.0,
+       "expectancy_r": -1.07,
+       "net_pnl": -530.196,
+       "sum_r": -1.07
+      }
+     ],
+     "session": [
+      {
+       "session": "london",
+       "trades": 4,
+       "win_rate": 0.5,
+       "profit_factor": 1.17,
+       "expectancy_r": 0.096,
+       "net_pnl": 183.304,
+       "sum_r": 0.382
+      },
+      {
+       "session": "ny",
+       "trades": 3,
+       "win_rate": 0.0,
+       "profit_factor": 0.0,
+       "expectancy_r": -1.073,
+       "net_pnl": -1602.271,
+       "sum_r": -3.218
+      }
+     ],
+     "trend_regime": [
+      {
+       "trend_regime": "range",
+       "trades": 3,
+       "win_rate": 0.0,
+       "profit_factor": 0.0,
+       "expectancy_r": -1.068,
+       "net_pnl": -1596.275,
+       "sum_r": -3.205
+      },
+      {
+       "trend_regime": "trend",
+       "trades": 4,
+       "win_rate": 0.5,
+       "profit_factor": 1.164,
+       "expectancy_r": 0.092,
+       "net_pnl": 177.308,
+       "sum_r": 0.37
+      }
+     ],
+     "vol_regime": [
+      {
+       "vol_regime": "high_vol",
+       "trades": 5,
+       "win_rate": 0.2,
+       "profit_factor": 0.231,
+       "expectancy_r": -0.662,
+       "net_pnl": -1651.755,
+       "sum_r": -3.309
+      },
+      {
+       "vol_regime": "low_vol",
+       "trades": 2,
+       "win_rate": 0.5,
+       "profit_factor": 1.44,
+       "expectancy_r": 0.237,
+       "net_pnl": 232.788,
+       "sum_r": 0.474
+      }
+     ],
+     "side_name": [
+      {
+       "side_name": "long",
+       "trades": 4,
+       "win_rate": 0.5,
+       "profit_factor": 1.175,
+       "expectancy_r": 0.097,
+       "net_pnl": 187.535,
+       "sum_r": 0.388
+      },
+      {
+       "side_name": "short",
+       "trades": 3,
+       "win_rate": 0.0,
+       "profit_factor": 0.0,
+       "expectancy_r": -1.074,
+       "net_pnl": -1606.502,
+       "sum_r": -3.223
+      }
+     ],
+     "exit_reason": [
+      {
+       "exit_reason": "sl",
+       "trades": 5,
+       "win_rate": 0.0,
+       "profit_factor": 0.0,
+       "expectancy_r": -1.074,
+       "net_pnl": -2678.577,
+       "sum_r": -5.371
+      },
+      {
+       "exit_reason": "tp",
+       "trades": 2,
+       "win_rate": 1.0,
+       "profit_factor": Infinity,
+       "expectancy_r": 1.268,
+       "net_pnl": 1259.61,
+       "sum_r": 2.536
+      }
+     ]
+    }
+   },
+   "cost_x1.5": {
+    "trades": 7,
+    "trades_per_day": 0.002242870874719641,
+    "win_rate": 0.2857142857142857,
+    "profit_factor": 0.4457784684757716,
+    "expectancy_r": -0.4386260735559458,
+    "max_drawdown": -0.021652958387524457,
+    "max_dd_duration_days": 2480,
+    "sharpe": -0.3113255547055108,
+    "sortino": -1.1315218249997154,
+    "total_return": -0.015350636445630172,
+    "net_pnl": -1535.063644563012,
+    "total_costs": 295.94062397891065,
+    "skips": {
+     "no_bias": 3286,
+     "sweep_wrong_side": 665,
+     "breakout": 530,
+     "no_sweep": 513,
+     "location": 89,
+     "no_fvg": 41,
+     "no_mss": 24,
+     "runner": 9,
+     "low_rr": 9,
+     "cost": 8,
+     "no_ref_range": 4,
+     "target_only": 4
+    },
+    "orders": {
+     "placed": 13,
+     "filled": 7,
+     "cancelled_target_first": 4,
+     "expired": 2
+    },
+    "by_session": {
+     "london": {
+      "count": 4,
+      "mean": 0.064,
+      "sum": 0.256
+     },
+     "ny": {
+      "count": 3,
+      "mean": -1.109,
+      "sum": -3.327
+     }
+    },
+    "exit_reasons": {
+     "sl": 5,
+     "tp": 2
+    },
+    "gross_r_before_commission": -0.35556179047215863,
+    "avg_commission_r": 0.08491657732444115
+   },
+   "cost_x0.0": {
+    "trades": 7,
+    "trades_per_day": 0.002242870874719641,
+    "win_rate": 0.2857142857142857,
+    "profit_factor": 0.52465302708925,
+    "expectancy_r": -0.3379340331718225,
+    "max_drawdown": -0.019441871530464838,
+    "max_dd_duration_days": 2480,
+    "sharpe": -0.2508980162538919,
+    "sortino": 0.0,
+    "total_return": -0.011864264221230103,
+    "net_pnl": -1186.4264221229973,
+    "total_costs": 0.0,
+    "skips": {
+     "no_bias": 3286,
+     "sweep_wrong_side": 665,
+     "breakout": 530,
+     "no_sweep": 513,
+     "location": 89,
+     "no_fvg": 41,
+     "no_mss": 24,
+     "runner": 9,
+     "low_rr": 9,
+     "cost": 8,
+     "no_ref_range": 4,
+     "target_only": 4
+    },
+    "orders": {
+     "placed": 13,
+     "filled": 7,
+     "cancelled_target_first": 4,
+     "expired": 2
+    },
+    "by_session": {
+     "london": {
+      "count": 4,
+      "mean": 0.159,
+      "sum": 0.634
+     },
+     "ny": {
+      "count": 3,
+      "mean": -1.0,
+      "sum": -3.0
+     }
+    },
+    "exit_reasons": {
+     "sl": 5,
+     "tp": 2
+    },
+    "gross_r_before_commission": -0.33996695416470685,
+    "avg_commission_r": 0.0
+   }
+  },
+  "GBPUSD": {
+   "cost_x1.0": {
+    "trades": 2,
+    "trades_per_day": 0.0006408202499198974,
+    "win_rate": 0.5,
+    "profit_factor": 1.3254419193795355,
+    "expectancy_r": 0.1744567390663233,
+    "max_drawdown": -0.006584970828906744,
+    "max_dd_duration_days": 1918,
+    "sharpe": 0.062414030638930806,
+    "sortino": 0.0,
+    "total_return": 0.001708298833469346,
+    "net_pnl": 170.82988334693027,
+    "total_costs": 39.83369505006716,
+    "skips": {
+     "no_bias": 3206,
+     "sweep_wrong_side": 686,
+     "no_sweep": 620,
+     "breakout": 509,
+     "location": 82,
+     "no_fvg": 29,
+     "cost": 20,
+     "no_mss": 20,
+     "no_ref_range": 4,
+     "low_rr": 4,
+     "runner": 2
+    },
+    "orders": {
+     "placed": 2,
+     "filled": 2
+    },
+    "by_session": {
+     "ny": {
+      "count": 2,
+      "mean": 0.174,
+      "sum": 0.349
+     }
+    },
+    "exit_reasons": {
+     "time_exit": 1,
+     "sl": 1
+    },
+    "gross_r_before_commission": 0.20993327664564249,
+    "avg_commission_r": 0.03972231554481054,
+    "breakdowns": {
+     "year": [
+      {
+       "year": 2013,
+       "trades": 1,
+       "win_rate": 1.0,
+       "profit_factor": Infinity,
+       "expectancy_r": 1.391,
+       "net_pnl": 695.747,
+       "sum_r": 1.391
+      },
+      {
+       "year": 2016,
+       "trades": 1,
+       "win_rate": 0.0,
+       "profit_factor": 0.0,
+       "expectancy_r": -1.043,
+       "net_pnl": -524.917,
+       "sum_r": -1.043
+      }
+     ],
+     "session": [
+      {
+       "session": "ny",
+       "trades": 2,
+       "win_rate": 0.5,
+       "profit_factor": 1.325,
+       "expectancy_r": 0.174,
+       "net_pnl": 170.83,
+       "sum_r": 0.349
+      }
+     ],
+     "trend_regime": [
+      {
+       "trend_regime": "range",
+       "trades": 2,
+       "win_rate": 0.5,
+       "profit_factor": 1.325,
+       "expectancy_r": 0.174,
+       "net_pnl": 170.83,
+       "sum_r": 0.349
+      }
+     ],
+     "vol_regime": [
+      {
+       "vol_regime": "low_vol",
+       "trades": 2,
+       "win_rate": 0.5,
+       "profit_factor": 1.325,
+       "expectancy_r": 0.174,
+       "net_pnl": 170.83,
+       "sum_r": 0.349
+      }
+     ],
+     "side_name": [
+      {
+       "side_name": "long",
+       "trades": 1,
+       "win_rate": 1.0,
+       "profit_factor": Infinity,
+       "expectancy_r": 1.391,
+       "net_pnl": 695.747,
+       "sum_r": 1.391
+      },
+      {
+       "side_name": "short",
+       "trades": 1,
+       "win_rate": 0.0,
+       "profit_factor": 0.0,
+       "expectancy_r": -1.043,
+       "net_pnl": -524.917,
+       "sum_r": -1.043
+      }
+     ],
+     "exit_reason": [
+      {
+       "exit_reason": "sl",
+       "trades": 1,
+       "win_rate": 0.0,
+       "profit_factor": 0.0,
+       "expectancy_r": -1.043,
+       "net_pnl": -524.917,
+       "sum_r": -1.043
+      },
+      {
+       "exit_reason": "time_exit",
+       "trades": 1,
+       "win_rate": 1.0,
+       "profit_factor": Infinity,
+       "expectancy_r": 1.391,
+       "net_pnl": 695.747,
+       "sum_r": 1.391
+      }
+     ]
+    }
+   },
+   "cost_x1.5": {
+    "trades": 2,
+    "trades_per_day": 0.0006408202499198974,
+    "win_rate": 0.5,
+    "profit_factor": 1.2740521116743773,
+    "expectancy_r": 0.15040214944822405,
+    "max_drawdown": -0.006597117297464483,
+    "max_dd_duration_days": 2949,
+    "sharpe": 0.05406869483529358,
+    "sortino": 0.0,
+    "total_return": 0.0014677256132562544,
+    "net_pnl": 146.77256132561183,
+    "total_costs": 59.74738060125888,
+    "skips": {
+     "no_bias": 3206,
+     "sweep_wrong_side": 686,
+     "no_sweep": 620,
+     "breakout": 509,
+     "location": 82,
+     "no_fvg": 29,
+     "cost": 20,
+     "no_mss": 20,
+     "no_ref_range": 4,
+     "low_rr": 4,
+     "runner": 2
+    },
+    "orders": {
+     "placed": 2,
+     "filled": 2
+    },
+    "by_session": {
+     "ny": {
+      "count": 2,
+      "mean": 0.15,
+      "sum": 0.301
+     }
+    },
+    "exit_reasons": {
+     "time_exit": 1,
+     "sl": 1
+    },
+    "gross_r_before_commission": 0.20581775658911805,
+    "avg_commission_r": 0.05958353042624599
+   },
+   "cost_x0.0": {
+    "trades": 2,
+    "trades_per_day": 0.0006408202499198974,
+    "win_rate": 0.5,
+    "profit_factor": 1.4347644905906445,
+    "expectancy_r": 0.2225658040843992,
+    "max_drawdown": -0.006696142759200718,
+    "max_dd_duration_days": 1918,
+    "sharpe": 0.07878127579511977,
+    "sortino": 0.0,
+    "total_return": 0.002189529750639796,
+    "net_pnl": 218.95297506397714,
+    "total_costs": 0.0,
+    "skips": {
+     "no_bias": 3206,
+     "sweep_wrong_side": 686,
+     "no_sweep": 620,
+     "breakout": 509,
+     "location": 82,
+     "no_fvg": 29,
+     "cost": 20,
+     "no_mss": 20,
+     "no_ref_range": 4,
+     "low_rr": 4,
+     "runner": 2
+    },
+    "orders": {
+     "placed": 2,
+     "filled": 2
+    },
+    "by_session": {
+     "ny": {
+      "count": 2,
+      "mean": 0.223,
+      "sum": 0.445
+     }
+    },
+    "exit_reasons": {
+     "time_exit": 1,
+     "sl": 1
+    },
+    "gross_r_before_commission": 0.21816478300470368,
+    "avg_commission_r": 0.0
+   }
+  },
+  "USDJPY": {
+   "cost_x1.0": {
+    "trades": 1,
+    "trades_per_day": 0.0003204101249599487,
+    "win_rate": 0.0,
+    "profit_factor": 0.0,
+    "expectancy_r": -1.038051315113087,
+    "max_drawdown": -0.015785322709209404,
+    "max_dd_duration_days": 1093,
+    "sharpe": -0.31108550841912763,
+    "sortino": 0.0,
+    "total_return": -0.005190256575565488,
+    "net_pnl": -519.0256575565435,
+    "total_costs": 14.49347360951147,
+    "skips": {
+     "no_bias": 3512,
+     "no_sweep": 680,
+     "sweep_wrong_side": 509,
+     "breakout": 350,
+     "location": 74,
+     "no_mss": 20,
+     "no_fvg": 19,
+     "cost": 11,
+     "no_ref_range": 4,
+     "runner": 2,
+     "target_only": 1
+    },
+    "orders": {
+     "placed": 3,
+     "expired": 2,
+     "filled": 1
+    },
+    "by_session": {
+     "london": {
+      "count": 1,
+      "mean": -1.038,
+      "sum": -1.038
+     }
+    },
+    "exit_reasons": {
+     "sl": 1
+    },
+    "gross_r_before_commission": -1.009064367894064,
+    "avg_commission_r": 0.02898694721902294,
+    "breakdowns": {
+     "year": [
+      {
+       "year": 2019,
+       "trades": 1,
+       "win_rate": 0.0,
+       "profit_factor": 0.0,
+       "expectancy_r": -1.038,
+       "net_pnl": -519.026,
+       "sum_r": -1.038
+      }
+     ],
+     "session": [
+      {
+       "session": "london",
+       "trades": 1,
+       "win_rate": 0.0,
+       "profit_factor": 0.0,
+       "expectancy_r": -1.038,
+       "net_pnl": -519.026,
+       "sum_r": -1.038
+      }
+     ],
+     "trend_regime": [
+      {
+       "trend_regime": "trend",
+       "trades": 1,
+       "win_rate": 0.0,
+       "profit_factor": 0.0,
+       "expectancy_r": -1.038,
+       "net_pnl": -519.026,
+       "sum_r": -1.038
+      }
+     ],
+     "vol_regime": [
+      {
+       "vol_regime": "high_vol",
+       "trades": 1,
+       "win_rate": 0.0,
+       "profit_factor": 0.0,
+       "expectancy_r": -1.038,
+       "net_pnl": -519.026,
+       "sum_r": -1.038
+      }
+     ],
+     "side_name": [
+      {
+       "side_name": "short",
+       "trades": 1,
+       "win_rate": 0.0,
+       "profit_factor": 0.0,
+       "expectancy_r": -1.038,
+       "net_pnl": -519.026,
+       "sum_r": -1.038
+      }
+     ],
+     "exit_reason": [
+      {
+       "exit_reason": "sl",
+       "trades": 1,
+       "win_rate": 0.0,
+       "profit_factor": 0.0,
+       "expectancy_r": -1.038,
+       "net_pnl": -519.026,
+       "sum_r": -1.038
+      }
+     ]
+    }
+   },
+   "cost_x1.5": {
+    "trades": 1,
+    "trades_per_day": 0.0003204101249599487,
+    "win_rate": 0.0,
+    "profit_factor": 0.0,
+    "expectancy_r": -1.0582812648939148,
+    "max_drawdown": -0.009342647910151713,
+    "max_dd_duration_days": 1093,
+    "sharpe": -0.3110855084191276,
+    "sortino": 0.0,
+    "total_return": -0.005291406324469561,
+    "net_pnl": -529.1406324469574,
+    "total_costs": 21.740210414267207,
+    "skips": {
+     "no_bias": 3512,
+     "no_sweep": 680,
+     "sweep_wrong_side": 509,
+     "breakout": 350,
+     "location": 74,
+     "no_mss": 20,
+     "no_fvg": 19,
+     "cost": 11,
+     "no_ref_range": 4,
+     "runner": 2,
+     "target_only": 1
+    },
+    "orders": {
+     "placed": 3,
+     "expired": 2,
+     "filled": 1
+    },
+    "by_session": {
+     "london": {
+      "count": 1,
+      "mean": -1.058,
+      "sum": -1.058
+     }
+    },
+    "exit_reasons": {
+     "sl": 1
+    },
+    "gross_r_before_commission": -1.0148008440653804,
+    "avg_commission_r": 0.043480420828534413
+   },
+   "cost_x0.0": {
+    "trades": 1,
+    "trades_per_day": 0.0003204101249599487,
+    "win_rate": 0.0,
+    "profit_factor": 0.0,
+    "expectancy_r": -0.9975909375657269,
+    "max_drawdown": -0.01588143840312206,
+    "max_dd_duration_days": 1093,
+    "sharpe": -0.3110855084191276,
+    "sortino": 0.0,
+    "total_return": -0.004987954687828644,
+    "net_pnl": -498.79546878286345,
+    "total_costs": 0.0,
+    "skips": {
+     "no_bias": 3512,
+     "no_sweep": 680,
+     "sweep_wrong_side": 509,
+     "breakout": 350,
+     "location": 74,
+     "no_mss": 20,
+     "no_fvg": 19,
+     "cost": 11,
+     "no_ref_range": 4,
+     "runner": 2,
+     "target_only": 1
+    },
+    "orders": {
+     "placed": 3,
+     "expired": 2,
+     "filled": 1
+    },
+    "by_session": {
+     "london": {
+      "count": 1,
+      "mean": -0.998,
+      "sum": -0.998
+     }
+    },
+    "exit_reasons": {
+     "sl": 1
+    },
+    "gross_r_before_commission": -0.9975909375657269,
+    "avg_commission_r": 0.0
+   }
+  },
+  "XAUUSD": {
+   "cost_x1.0": {
+    "trades": 3,
+    "trades_per_day": 0.0009646302250803858,
+    "win_rate": 1.0,
+    "profit_factor": Infinity,
+    "expectancy_r": 1.799741367982523,
+    "max_drawdown": -0.00481885948372851,
+    "max_dd_duration_days": 1350,
+    "sharpe": 0.5397304431974768,
+    "sortino": 0.0,
+    "total_return": 0.027239676277357017,
+    "net_pnl": 2723.967627735684,
+    "total_costs": 36.55345527901839,
+    "skips": {
+     "no_bias": 3397,
+     "sweep_wrong_side": 590,
+     "no_sweep": 567,
+     "breakout": 421,
+     "location": 89,
+     "no_mss": 36,
+     "no_fvg": 32,
+     "cost": 12,
+     "no_ref_range": 6,
+     "low_rr": 5,
+     "runner": 3,
+     "target_only": 2
+    },
+    "orders": {
+     "placed": 5,
+     "filled": 3,
+     "cancelled_target_first": 2
+    },
+    "by_session": {
+     "london": {
+      "count": 2,
+      "mean": 1.784,
+      "sum": 3.568
+     },
+     "ny": {
+      "count": 1,
+      "mean": 1.831,
+      "sum": 1.831
+     }
+    },
+    "exit_reasons": {
+     "trail_or_be": 2,
+     "tp": 1
+    },
+    "gross_r_before_commission": 1.8242018104406417,
+    "avg_commission_r": 0.024149637854975453,
+    "breakdowns": {
+     "year": [
+      {
+       "year": 2016,
+       "trades": 2,
+       "win_rate": 1.0,
+       "profit_factor": Infinity,
+       "expectancy_r": 1.784,
+       "net_pnl": 1792.124,
+       "sum_r": 3.568
+      },
+      {
+       "year": 2020,
+       "trades": 1,
+       "win_rate": 1.0,
+       "profit_factor": Infinity,
+       "expectancy_r": 1.831,
+       "net_pnl": 931.844,
+       "sum_r": 1.831
+      }
+     ],
+     "session": [
+      {
+       "session": "london",
+       "trades": 2,
+       "win_rate": 1.0,
+       "profit_factor": Infinity,
+       "expectancy_r": 1.784,
+       "net_pnl": 1792.124,
+       "sum_r": 3.568
+      },
+      {
+       "session": "ny",
+       "trades": 1,
+       "win_rate": 1.0,
+       "profit_factor": Infinity,
+       "expectancy_r": 1.831,
+       "net_pnl": 931.844,
+       "sum_r": 1.831
+      }
+     ],
+     "trend_regime": [
+      {
+       "trend_regime": "range",
+       "trades": 1,
+       "win_rate": 1.0,
+       "profit_factor": Infinity,
+       "expectancy_r": 1.842,
+       "net_pnl": 929.019,
+       "sum_r": 1.842
+      },
+      {
+       "trend_regime": "trend",
+       "trades": 2,
+       "win_rate": 1.0,
+       "profit_factor": Infinity,
+       "expectancy_r": 1.779,
+       "net_pnl": 1794.949,
+       "sum_r": 3.557
+      }
+     ],
+     "vol_regime": [
+      {
+       "vol_regime": "high_vol",
+       "trades": 2,
+       "win_rate": 1.0,
+       "profit_factor": Infinity,
+       "expectancy_r": 1.784,
+       "net_pnl": 1792.124,
+       "sum_r": 3.568
+      },
+      {
+       "vol_regime": "low_vol",
+       "trades": 1,
+       "win_rate": 1.0,
+       "profit_factor": Infinity,
+       "expectancy_r": 1.831,
+       "net_pnl": 931.844,
+       "sum_r": 1.831
+      }
+     ],
+     "side_name": [
+      {
+       "side_name": "long",
+       "trades": 2,
+       "win_rate": 1.0,
+       "profit_factor": Infinity,
+       "expectancy_r": 1.779,
+       "net_pnl": 1794.949,
+       "sum_r": 3.557
+      },
+      {
+       "side_name": "short",
+       "trades": 1,
+       "win_rate": 1.0,
+       "profit_factor": Infinity,
+       "expectancy_r": 1.842,
+       "net_pnl": 929.019,
+       "sum_r": 1.842
+      }
+     ],
+     "exit_reason": [
+      {
+       "exit_reason": "tp",
+       "trades": 1,
+       "win_rate": 1.0,
+       "profit_factor": Infinity,
+       "expectancy_r": 1.831,
+       "net_pnl": 931.844,
+       "sum_r": 1.831
+      },
+      {
+       "exit_reason": "trail_or_be",
+       "trades": 2,
+       "win_rate": 1.0,
+       "profit_factor": Infinity,
+       "expectancy_r": 1.784,
+       "net_pnl": 1792.124,
+       "sum_r": 3.568
+      }
+     ]
+    }
+   },
+   "cost_x1.5": {
+    "trades": 3,
+    "trades_per_day": 0.0009646302250803858,
+    "win_rate": 1.0,
+    "profit_factor": Infinity,
+    "expectancy_r": 1.7782574611123063,
+    "max_drawdown": -0.004819008900177946,
+    "max_dd_duration_days": 1350,
+    "sharpe": 0.5397629255641232,
+    "sortino": 0.0,
+    "total_return": 0.02691164353917941,
+    "net_pnl": 2691.164353917951,
+    "total_costs": 54.824460653246945,
+    "skips": {
+     "no_bias": 3397,
+     "sweep_wrong_side": 590,
+     "no_sweep": 567,
+     "breakout": 421,
+     "location": 89,
+     "no_mss": 36,
+     "no_fvg": 32,
+     "cost": 12,
+     "no_ref_range": 6,
+     "low_rr": 5,
+     "runner": 3,
+     "target_only": 2
+    },
+    "orders": {
+     "placed": 5,
+     "filled": 3,
+     "cancelled_target_first": 2
+    },
+    "by_session": {
+     "london": {
+      "count": 2,
+      "mean": 1.758,
+      "sum": 3.516
+     },
+     "ny": {
+      "count": 1,
+      "mean": 1.818,
+      "sum": 1.818
+     }
+    },
+    "exit_reasons": {
+     "trail_or_be": 2,
+     "tp": 1
+    },
+    "gross_r_before_commission": 1.8148008139488734,
+    "avg_commission_r": 0.03622482929954752
+   },
+   "cost_x0.0": {
+    "trades": 3,
+    "trades_per_day": 0.0009646302250803858,
+    "win_rate": 1.0,
+    "profit_factor": Infinity,
+    "expectancy_r": 1.842708436688756,
+    "max_drawdown": -0.004818560678624517,
+    "max_dd_duration_days": 1350,
+    "sharpe": 0.539613059527733,
+    "sortino": 0.0,
+    "total_return": 0.02789591275811465,
+    "net_pnl": 2789.591275811451,
+    "total_costs": 0.0,
+    "skips": {
+     "no_bias": 3397,
+     "sweep_wrong_side": 590,
+     "no_sweep": 567,
+     "breakout": 421,
+     "location": 89,
+     "no_mss": 36,
+     "no_fvg": 32,
+     "cost": 12,
+     "no_ref_range": 6,
+     "low_rr": 5,
+     "runner": 3,
+     "target_only": 2
+    },
+    "orders": {
+     "placed": 5,
+     "filled": 3,
+     "cancelled_target_first": 2
+    },
+    "by_session": {
+     "london": {
+      "count": 2,
+      "mean": 1.836,
+      "sum": 3.672
+     },
+     "ny": {
+      "count": 1,
+      "mean": 1.856,
+      "sum": 1.856
+     }
+    },
+    "exit_reasons": {
+     "trail_or_be": 2,
+     "tp": 1
+    },
+    "gross_r_before_commission": 1.8430012123915362,
+    "avg_commission_r": 0.0
+   }
+  },
+  "SPX500": {
+   "cost_x1.0": {
+    "trades": 0,
+    "trades_per_day": 0.0,
+    "win_rate": null,
+    "profit_factor": null,
+    "expectancy_r": null,
+    "max_drawdown": 0.0,
+    "max_dd_duration_days": 0,
+    "sharpe": 0.0,
+    "sortino": 0.0,
+    "total_return": 0.0,
+    "net_pnl": null,
+    "total_costs": null,
+    "skips": {
+     "no_bias": 3055,
+     "no_sweep": 786,
+     "sweep_wrong_side": 685,
+     "breakout": 464,
+     "location": 83,
+     "no_fvg": 30,
+     "cost": 19,
+     "no_mss": 13,
+     "no_ref_range": 10,
+     "low_rr": 2,
+     "runner": 1
+    },
+    "orders": {
+     "placed": 1,
+     "expired": 1
+    }
+   },
+   "cost_x1.5": {
+    "trades": 0,
+    "trades_per_day": 0.0,
+    "win_rate": null,
+    "profit_factor": null,
+    "expectancy_r": null,
+    "max_drawdown": 0.0,
+    "max_dd_duration_days": 0,
+    "sharpe": 0.0,
+    "sortino": 0.0,
+    "total_return": 0.0,
+    "net_pnl": null,
+    "total_costs": null,
+    "skips": {
+     "no_bias": 3055,
+     "no_sweep": 786,
+     "sweep_wrong_side": 685,
+     "breakout": 464,
+     "location": 83,
+     "no_fvg": 30,
+     "cost": 19,
+     "no_mss": 13,
+     "no_ref_range": 10,
+     "low_rr": 2,
+     "runner": 1
+    },
+    "orders": {
+     "placed": 1,
+     "expired": 1
+    }
+   },
+   "cost_x0.0": {
+    "trades": 0,
+    "trades_per_day": 0.0,
+    "win_rate": null,
+    "profit_factor": null,
+    "expectancy_r": null,
+    "max_drawdown": 0.0,
+    "max_dd_duration_days": 0,
+    "sharpe": 0.0,
+    "sortino": 0.0,
+    "total_return": 0.0,
+    "net_pnl": null,
+    "total_costs": null,
+    "skips": {
+     "no_bias": 3055,
+     "no_sweep": 786,
+     "sweep_wrong_side": 685,
+     "breakout": 464,
+     "location": 83,
+     "no_fvg": 30,
+     "cost": 19,
+     "no_mss": 13,
+     "no_ref_range": 10,
+     "low_rr": 2,
+     "runner": 1
+    },
+    "orders": {
+     "placed": 1,
+     "expired": 1
+    }
+   }
+  },
+  "BTCUSD": {
+   "cost_x1.0": {
+    "trades": 0,
+    "trades_per_day": 0.0,
+    "win_rate": null,
+    "profit_factor": null,
+    "expectancy_r": null,
+    "max_drawdown": 0.0,
+    "max_dd_duration_days": 0,
+    "sharpe": 0.0,
+    "sortino": 0.0,
+    "total_return": 0.0,
+    "net_pnl": null,
+    "total_costs": null,
+    "skips": {
+     "no_bias": 2568,
+     "no_sweep": 843,
+     "sweep_wrong_side": 432,
+     "breakout": 234,
+     "location": 41,
+     "no_mss": 21,
+     "no_fvg": 19,
+     "cost": 9
+    },
+    "orders": {}
+   },
+   "cost_x1.5": {
+    "trades": 0,
+    "trades_per_day": 0.0,
+    "win_rate": null,
+    "profit_factor": null,
+    "expectancy_r": null,
+    "max_drawdown": 0.0,
+    "max_dd_duration_days": 0,
+    "sharpe": 0.0,
+    "sortino": 0.0,
+    "total_return": 0.0,
+    "net_pnl": null,
+    "total_costs": null,
+    "skips": {
+     "no_bias": 2568,
+     "no_sweep": 843,
+     "sweep_wrong_side": 432,
+     "breakout": 234,
+     "location": 41,
+     "no_mss": 21,
+     "no_fvg": 19,
+     "cost": 9
+    },
+    "orders": {}
+   },
+   "cost_x0.0": {
+    "trades": 0,
+    "trades_per_day": 0.0,
+    "win_rate": null,
+    "profit_factor": null,
+    "expectancy_r": null,
+    "max_drawdown": 0.0,
+    "max_dd_duration_days": 0,
+    "sharpe": 0.0,
+    "sortino": 0.0,
+    "total_return": 0.0,
+    "net_pnl": null,
+    "total_costs": null,
+    "skips": {
+     "no_bias": 2568,
+     "no_sweep": 843,
+     "sweep_wrong_side": 432,
+     "breakout": 234,
+     "location": 41,
+     "no_mss": 21,
+     "no_fvg": 19,
+     "cost": 9
+    },
+    "orders": {}
+   }
+  }
+ },
+ "relaxed": {
+  "EURUSD": {
+   "cost_x1.0": {
+    "trades": 308,
+    "trades_per_day": 0.09868631848766421,
+    "win_rate": 0.35714285714285715,
+    "profit_factor": 0.5150534792743433,
+    "expectancy_r": -0.298730117459442,
+    "max_drawdown": -0.37584546896690674,
+    "max_dd_duration_days": 3612,
+    "sharpe": -1.5354275186981408,
+    "sortino": -1.727837027326612,
+    "total_return": -0.3713923933149753,
+    "net_pnl": -37139.23933149755,
+    "total_costs": 5503.286445821495,
+    "skips": {
+     "sweep_wrong_side": 1695,
+     "no_sweep": 1410,
+     "no_mss": 717,
+     "breakout": 418,
+     "target_only": 309,
+     "runner": 263,
+     "cost": 169,
+     "no_fvg": 156,
+     "no_bias": 28,
+     "target_behind": 13,
+     "no_ref_range": 4
+    },
+    "orders": {
+     "placed": 572,
+     "filled": 308,
+     "cancelled_target_first": 154,
+     "expired": 110
+    },
+    "by_session": {
+     "london": {
+      "count": 146,
+      "mean": -0.355,
+      "sum": -51.841
+     },
+     "ny": {
+      "count": 162,
+      "mean": -0.248,
+      "sum": -40.168
+     }
+    },
+    "exit_reasons": {
+     "sl": 174,
+     "time_exit": 55,
+     "tp": 38,
+     "trail_or_be": 28,
+     "friday_flat": 13
+    },
+    "gross_r_before_commission": -0.2613327692614492,
+    "avg_commission_r": 0.04572314188632198,
+    "breakdowns": {
+     "year": [
+      {
+       "year": 2012,
+       "trades": 27,
+       "win_rate": 0.333,
+       "profit_factor": 0.457,
+       "expectancy_r": -0.365,
+       "net_pnl": -4841.472,
+       "sum_r": -9.847
+      },
+      {
+       "year": 2013,
+       "trades": 34,
+       "win_rate": 0.412,
+       "profit_factor": 0.597,
+       "expectancy_r": -0.241,
+       "net_pnl": -3867.301,
+       "sum_r": -8.209
+      },
+      {
+       "year": 2014,
+       "trades": 29,
+       "win_rate": 0.379,
+       "profit_factor": 0.578,
+       "expectancy_r": -0.255,
+       "net_pnl": -3348.871,
+       "sum_r": -7.393
+      },
+      {
+       "year": 2015,
+       "trades": 35,
+       "win_rate": 0.229,
+       "profit_factor": 0.338,
+       "expectancy_r": -0.483,
+       "net_pnl": -7173.459,
+       "sum_r": -16.92
+      },
+      {
+       "year": 2016,
+       "trades": 31,
+       "win_rate": 0.258,
+       "profit_factor": 0.286,
+       "expectancy_r": -0.533,
+       "net_pnl": -6434.523,
+       "sum_r": -16.523
+      },
+      {
+       "year": 2017,
+       "trades": 31,
+       "win_rate": 0.355,
+       "profit_factor": 0.398,
+       "expectancy_r": -0.36,
+       "net_pnl": -4056.497,
+       "sum_r": -11.16
+      },
+      {
+       "year": 2018,
+       "trades": 37,
+       "win_rate": 0.459,
+       "profit_factor": 0.973,
+       "expectancy_r": -0.011,
+       "net_pnl": -184.846,
+       "sum_r": -0.398
+      },
+      {
+       "year": 2019,
+       "trades": 27,
+       "win_rate": 0.37,
+       "profit_factor": 0.495,
+       "expectancy_r": -0.309,
+       "net_pnl": -2888.11,
+       "sum_r": -8.349
+      },
+      {
+       "year": 2020,
+       "trades": 30,
+       "win_rate": 0.333,
+       "profit_factor": 0.543,
+       "expectancy_r": -0.301,
+       "net_pnl": -2992.146,
+       "sum_r": -9.015
+      },
+      {
+       "year": 2021,
+       "trades": 27,
+       "win_rate": 0.444,
+       "profit_factor": 0.693,
+       "expectancy_r": -0.155,
+       "net_pnl": -1352.014,
+       "sum_r": -4.194
+      }
+     ],
+     "session": [
+      {
+       "session": "london",
+       "trades": 146,
+       "win_rate": 0.336,
+       "profit_factor": 0.49,
+       "expectancy_r": -0.355,
+       "net_pnl": -20648.395,
+       "sum_r": -51.841
+      },
+      {
+       "session": "ny",
+       "trades": 162,
+       "win_rate": 0.377,
+       "profit_factor": 0.543,
+       "expectancy_r": -0.248,
+       "net_pnl": -16490.844,
+       "sum_r": -40.168
+      }
+     ],
+     "trend_regime": [
+      {
+       "trend_regime": "range",
+       "trades": 169,
+       "win_rate": 0.355,
+       "profit_factor": 0.497,
+       "expectancy_r": -0.313,
+       "net_pnl": -20677.805,
+       "sum_r": -52.815
+      },
+      {
+       "trend_regime": "trend",
+       "trades": 139,
+       "win_rate": 0.36,
+       "profit_factor": 0.536,
+       "expectancy_r": -0.282,
+       "net_pnl": -16461.435,
+       "sum_r": -39.194
+      }
+     ],
+     "vol_regime": [
+      {
+       "vol_regime": "high_vol",
+       "trades": 140,
+       "win_rate": 0.336,
+       "profit_factor": 0.436,
+       "expectancy_r": -0.344,
+       "net_pnl": -20251.51,
+       "sum_r": -48.211
+      },
+      {
+       "vol_regime": "low_vol",
+       "trades": 168,
+       "win_rate": 0.375,
+       "profit_factor": 0.585,
+       "expectancy_r": -0.261,
+       "net_pnl": -16887.729,
+       "sum_r": -43.798
+      }
+     ],
+     "side_name": [
+      {
+       "side_name": "long",
+       "trades": 157,
+       "win_rate": 0.369,
+       "profit_factor": 0.54,
+       "expectancy_r": -0.276,
+       "net_pnl": -17509.915,
+       "sum_r": -43.28
+      },
+      {
+       "side_name": "short",
+       "trades": 151,
+       "win_rate": 0.344,
+       "profit_factor": 0.491,
+       "expectancy_r": -0.323,
+       "net_pnl": -19629.324,
+       "sum_r": -48.729
+      }
+     ],
+     "exit_reason": [
+      {
+       "exit_reason": "friday_flat",
+       "trades": 13,
+       "win_rate": 0.538,
+       "profit_factor": 1.252,
+       "expectancy_r": 0.046,
+       "net_pnl": 287.288,
+       "sum_r": 0.604
+      },
+      {
+       "exit_reason": "sl",
+       "trades": 174,
+       "win_rate": 0.0,
+       "profit_factor": 0.0,
+       "expectancy_r": -1.058,
+       "net_pnl": -72859.849,
+       "sum_r": -184.172
+      },
+      {
+       "exit_reason": "time_exit",
+       "trades": 55,
+       "win_rate": 0.673,
+       "profit_factor": 4.271,
+       "expectancy_r": 0.393,
+       "net_pnl": 8452.538,
+       "sum_r": 21.62
+      },
+      {
+       "exit_reason": "tp",
+       "trades": 38,
+       "win_rate": 1.0,
+       "profit_factor": Infinity,
+       "expectancy_r": 1.067,
+       "net_pnl": 15288.191,
+       "sum_r": 40.552
+      },
+      {
+       "exit_reason": "trail_or_be",
+       "trades": 28,
+       "win_rate": 1.0,
+       "profit_factor": Infinity,
+       "expectancy_r": 1.05,
+       "net_pnl": 11692.594,
+       "sum_r": 29.387
+      }
+     ]
+    }
+   },
+   "cost_x1.5": {
+    "trades": 306,
+    "trades_per_day": 0.09804549823774432,
+    "win_rate": 0.3431372549019608,
+    "profit_factor": 0.4759336059576353,
+    "expectancy_r": -0.33240433266698377,
+    "max_drawdown": -0.40533223372166327,
+    "max_dd_duration_days": 3612,
+    "sharpe": -1.7071815659408234,
+    "sortino": -1.7373378954977996,
+    "total_return": -0.40119113984664156,
+    "net_pnl": -40119.11398466402,
+    "total_costs": 7976.083581618795,
+    "skips": {
+     "sweep_wrong_side": 1695,
+     "no_sweep": 1410,
+     "no_mss": 717,
+     "breakout": 418,
+     "target_only": 309,
+     "runner": 263,
+     "cost": 169,
+     "no_fvg": 156,
+     "no_bias": 28,
+     "target_behind": 13,
+     "no_ref_range": 4
+    },
+    "orders": {
+     "placed": 572,
+     "filled": 306,
+     "cancelled_target_first": 156,
+     "expired": 110
+    },
+    "by_session": {
+     "london": {
+      "count": 145,
+      "mean": -0.396,
+      "sum": -57.461
+     },
+     "ny": {
+      "count": 161,
+      "mean": -0.275,
+      "sum": -44.255
+     }
+    },
+    "exit_reasons": {
+     "sl": 173,
+     "time_exit": 55,
+     "tp": 38,
+     "trail_or_be": 27,
+     "friday_flat": 13
+    },
+    "gross_r_before_commission": -0.27467639311843145,
+    "avg_commission_r": 0.06857073732950125
+   },
+   "cost_x0.0": {
+    "trades": 320,
+    "trades_per_day": 0.1025312399871836,
+    "win_rate": 0.38125,
+    "profit_factor": 0.6328167425226486,
+    "expectancy_r": -0.20514569767822038,
+    "max_drawdown": -0.2938921171983703,
+    "max_dd_duration_days": 3489,
+    "sharpe": -1.0838717117677232,
+    "sortino": -1.3218406011872146,
+    "total_return": -0.28288943945966083,
+    "net_pnl": -28288.943945966043,
+    "total_costs": 0.0,
+    "skips": {
+     "sweep_wrong_side": 1695,
+     "no_sweep": 1410,
+     "no_mss": 717,
+     "breakout": 418,
+     "target_only": 309,
+     "runner": 263,
+     "cost": 169,
+     "no_fvg": 156,
+     "no_bias": 28,
+     "target_behind": 13,
+     "no_ref_range": 4
+    },
+    "orders": {
+     "placed": 572,
+     "filled": 320,
+     "cancelled_target_first": 149,
+     "expired": 103
+    },
+    "by_session": {
+     "london": {
+      "count": 152,
+      "mean": -0.26,
+      "sum": -39.555
+     },
+     "ny": {
+      "count": 168,
+      "mean": -0.155,
+      "sum": -26.091
+     }
+    },
+    "exit_reasons": {
+     "sl": 176,
+     "time_exit": 56,
+     "tp": 42,
+     "trail_or_be": 33,
+     "friday_flat": 13
+    },
+    "gross_r_before_commission": -0.21207335681882514,
+    "avg_commission_r": 0.0
+   }
+  },
+  "GBPUSD": {
+   "cost_x1.0": {
+    "trades": 231,
+    "trades_per_day": 0.07401473886574816,
+    "win_rate": 0.45454545454545453,
+    "profit_factor": 0.7091549791128271,
+    "expectancy_r": -0.14324721528916537,
+    "max_drawdown": -0.173290606236704,
+    "max_dd_duration_days": 3635,
+    "sharpe": -0.6830874532248408,
+    "sortino": -0.6842531340215184,
+    "total_return": -0.1549269791258414,
+    "net_pnl": -15492.697912584114,
+    "total_costs": 3677.2143048336784,
+    "skips": {
+     "sweep_wrong_side": 1620,
+     "no_sweep": 1533,
+     "no_mss": 698,
+     "breakout": 397,
+     "cost": 340,
+     "runner": 212,
+     "target_only": 209,
+     "no_fvg": 145,
+     "no_bias": 16,
+     "target_behind": 8,
+     "no_ref_range": 4
+    },
+    "orders": {
+     "placed": 421,
+     "filled": 231,
+     "cancelled_target_first": 120,
+     "expired": 70
+    },
+    "by_session": {
+     "london": {
+      "count": 108,
+      "mean": -0.154,
+      "sum": -16.651
+     },
+     "ny": {
+      "count": 123,
+      "mean": -0.134,
+      "sum": -16.44
+     }
+    },
+    "exit_reasons": {
+     "sl": 104,
+     "time_exit": 54,
+     "tp": 32,
+     "trail_or_be": 29,
+     "friday_flat": 12
+    },
+    "gross_r_before_commission": -0.1130615700504441,
+    "avg_commission_r": 0.035128953661743095,
+    "breakdowns": {
+     "year": [
+      {
+       "year": 2012,
+       "trades": 30,
+       "win_rate": 0.3,
+       "profit_factor": 0.155,
+       "expectancy_r": -0.56,
+       "net_pnl": -8085.983,
+       "sum_r": -16.809
+      },
+      {
+       "year": 2013,
+       "trades": 23,
+       "win_rate": 0.565,
+       "profit_factor": 1.685,
+       "expectancy_r": 0.241,
+       "net_pnl": 2544.599,
+       "sum_r": 5.541
+      },
+      {
+       "year": 2014,
+       "trades": 17,
+       "win_rate": 0.294,
+       "profit_factor": 0.331,
+       "expectancy_r": -0.433,
+       "net_pnl": -3426.951,
+       "sum_r": -7.355
+      },
+      {
+       "year": 2015,
+       "trades": 30,
+       "win_rate": 0.6,
+       "profit_factor": 1.05,
+       "expectancy_r": 0.021,
+       "net_pnl": 255.295,
+       "sum_r": 0.618
+      },
+      {
+       "year": 2016,
+       "trades": 29,
+       "win_rate": 0.483,
+       "profit_factor": 0.918,
+       "expectancy_r": -0.039,
+       "net_pnl": -553.573,
+       "sum_r": -1.136
+      },
+      {
+       "year": 2017,
+       "trades": 19,
+       "win_rate": 0.526,
+       "profit_factor": 0.699,
+       "expectancy_r": -0.138,
+       "net_pnl": -1198.953,
+       "sum_r": -2.619
+      },
+      {
+       "year": 2018,
+       "trades": 16,
+       "win_rate": 0.5,
+       "profit_factor": 1.037,
+       "expectancy_r": 0.019,
+       "net_pnl": 115.399,
+       "sum_r": 0.298
+      },
+      {
+       "year": 2019,
+       "trades": 19,
+       "win_rate": 0.474,
+       "profit_factor": 0.949,
+       "expectancy_r": -0.02,
+       "net_pnl": -193.811,
+       "sum_r": -0.386
+      },
+      {
+       "year": 2020,
+       "trades": 28,
+       "win_rate": 0.321,
+       "profit_factor": 0.313,
+       "expectancy_r": -0.465,
+       "net_pnl": -5665.276,
+       "sum_r": -13.02
+      },
+      {
+       "year": 2021,
+       "trades": 20,
+       "win_rate": 0.5,
+       "profit_factor": 1.188,
+       "expectancy_r": 0.089,
+       "net_pnl": 716.557,
+       "sum_r": 1.777
+      }
+     ],
+     "session": [
+      {
+       "session": "london",
+       "trades": 108,
+       "win_rate": 0.463,
+       "profit_factor": 0.717,
+       "expectancy_r": -0.154,
+       "net_pnl": -7832.098,
+       "sum_r": -16.651
+      },
+      {
+       "session": "ny",
+       "trades": 123,
+       "win_rate": 0.447,
+       "profit_factor": 0.701,
+       "expectancy_r": -0.134,
+       "net_pnl": -7660.6,
+       "sum_r": -16.44
+      }
+     ],
+     "trend_regime": [
+      {
+       "trend_regime": "range",
+       "trades": 152,
+       "win_rate": 0.467,
+       "profit_factor": 0.739,
+       "expectancy_r": -0.123,
+       "net_pnl": -8846.215,
+       "sum_r": -18.638
+      },
+      {
+       "trend_regime": "trend",
+       "trades": 79,
+       "win_rate": 0.43,
+       "profit_factor": 0.656,
+       "expectancy_r": -0.183,
+       "net_pnl": -6646.482,
+       "sum_r": -14.452
+      }
+     ],
+     "vol_regime": [
+      {
+       "vol_regime": "high_vol",
+       "trades": 122,
+       "win_rate": 0.451,
+       "profit_factor": 0.615,
+       "expectancy_r": -0.201,
+       "net_pnl": -11247.498,
+       "sum_r": -24.524
+      },
+      {
+       "vol_regime": "low_vol",
+       "trades": 109,
+       "win_rate": 0.459,
+       "profit_factor": 0.824,
+       "expectancy_r": -0.079,
+       "net_pnl": -4245.2,
+       "sum_r": -8.566
+      }
+     ],
+     "side_name": [
+      {
+       "side_name": "long",
+       "trades": 114,
+       "win_rate": 0.482,
+       "profit_factor": 0.752,
+       "expectancy_r": -0.117,
+       "net_pnl": -6006.566,
+       "sum_r": -13.353
+      },
+      {
+       "side_name": "short",
+       "trades": 117,
+       "win_rate": 0.427,
+       "profit_factor": 0.673,
+       "expectancy_r": -0.169,
+       "net_pnl": -9486.132,
+       "sum_r": -19.737
+      }
+     ],
+     "exit_reason": [
+      {
+       "exit_reason": "friday_flat",
+       "trades": 12,
+       "win_rate": 0.667,
+       "profit_factor": 4.472,
+       "expectancy_r": 0.308,
+       "net_pnl": 1607.76,
+       "sum_r": 3.691
+      },
+      {
+       "exit_reason": "sl",
+       "trades": 104,
+       "win_rate": 0.0,
+       "profit_factor": 0.0,
+       "expectancy_r": -1.048,
+       "net_pnl": -49491.113,
+       "sum_r": -109.022
+      },
+      {
+       "exit_reason": "time_exit",
+       "trades": 54,
+       "win_rate": 0.667,
+       "profit_factor": 3.434,
+       "expectancy_r": 0.334,
+       "net_pnl": 8066.258,
+       "sum_r": 18.052
+      },
+      {
+       "exit_reason": "tp",
+       "trades": 32,
+       "win_rate": 1.0,
+       "profit_factor": Infinity,
+       "expectancy_r": 1.06,
+       "net_pnl": 15098.097,
+       "sum_r": 33.913
+      },
+      {
+       "exit_reason": "trail_or_be",
+       "trades": 29,
+       "win_rate": 1.0,
+       "profit_factor": Infinity,
+       "expectancy_r": 0.699,
+       "net_pnl": 9226.301,
+       "sum_r": 20.275
+      }
+     ]
+    }
+   },
+   "cost_x1.5": {
+    "trades": 226,
+    "trades_per_day": 0.07241268824094842,
+    "win_rate": 0.45132743362831856,
+    "profit_factor": 0.6525386320256169,
+    "expectancy_r": -0.17821761632073316,
+    "max_drawdown": -0.20413515016717954,
+    "max_dd_duration_days": 3635,
+    "sharpe": -0.8381362599996679,
+    "sortino": -0.8500251190623623,
+    "total_return": -0.18472024429022127,
+    "net_pnl": -18472.024429022214,
+    "total_costs": 5307.888169065747,
+    "skips": {
+     "sweep_wrong_side": 1620,
+     "no_sweep": 1533,
+     "no_mss": 698,
+     "breakout": 397,
+     "cost": 340,
+     "runner": 212,
+     "target_only": 209,
+     "no_fvg": 145,
+     "no_bias": 16,
+     "target_behind": 8,
+     "no_ref_range": 4
+    },
+    "orders": {
+     "placed": 421,
+     "filled": 226,
+     "cancelled_target_first": 124,
+     "expired": 71
+    },
+    "by_session": {
+     "london": {
+      "count": 104,
+      "mean": -0.173,
+      "sum": -17.957
+     },
+     "ny": {
+      "count": 122,
+      "mean": -0.183,
+      "sum": -22.321
+     }
+    },
+    "exit_reasons": {
+     "sl": 104,
+     "time_exit": 52,
+     "tp": 31,
+     "trail_or_be": 27,
+     "friday_flat": 12
+    },
+    "gross_r_before_commission": -0.13128696073995078,
+    "avg_commission_r": 0.05281048374192733
+   },
+   "cost_x0.0": {
+    "trades": 249,
+    "trades_per_day": 0.07978212111502724,
+    "win_rate": 0.46586345381526106,
+    "profit_factor": 0.8330105376293776,
+    "expectancy_r": -0.07501321440566949,
+    "max_drawdown": -0.11775149194287993,
+    "max_dd_duration_days": 3635,
+    "sharpe": -0.3715168212650479,
+    "sortino": -0.37692483986449316,
+    "total_return": -0.09198572207258593,
+    "net_pnl": -9198.572207258629,
+    "total_costs": 0.0,
+    "skips": {
+     "sweep_wrong_side": 1620,
+     "no_sweep": 1533,
+     "no_mss": 698,
+     "breakout": 397,
+     "cost": 340,
+     "runner": 212,
+     "target_only": 209,
+     "no_fvg": 145,
+     "no_bias": 16,
+     "target_behind": 8,
+     "no_ref_range": 4
+    },
+    "orders": {
+     "placed": 421,
+     "filled": 249,
+     "cancelled_target_first": 110,
+     "expired": 62
+    },
+    "by_session": {
+     "london": {
+      "count": 121,
+      "mean": -0.085,
+      "sum": -10.34
+     },
+     "ny": {
+      "count": 128,
+      "mean": -0.065,
+      "sum": -8.338
+     }
+    },
+    "exit_reasons": {
+     "sl": 110,
+     "time_exit": 55,
+     "trail_or_be": 36,
+     "tp": 36,
+     "friday_flat": 12
+    },
+    "gross_r_before_commission": -0.07860682724965842,
+    "avg_commission_r": 0.0
+   }
+  },
+  "USDJPY": {
+   "cost_x1.0": {
+    "trades": 84,
+    "trades_per_day": 0.026914450496635694,
+    "win_rate": 0.35714285714285715,
+    "profit_factor": 0.6301607923995411,
+    "expectancy_r": -0.2003648850419399,
+    "max_drawdown": -0.08780630210981377,
+    "max_dd_duration_days": 3119,
+    "sharpe": -0.5321381170953141,
+    "sortino": -0.2631900828229753,
+    "total_return": -0.08179646403122354,
+    "net_pnl": -8179.646403122348,
+    "total_costs": 1264.6029624201997,
+    "skips": {
+     "no_sweep": 2043,
+     "sweep_wrong_side": 1488,
+     "no_mss": 565,
+     "cost": 379,
+     "breakout": 352,
+     "no_fvg": 118,
+     "target_only": 92,
+     "runner": 88,
+     "no_bias": 28,
+     "target_behind": 25,
+     "no_ref_range": 4
+    },
+    "orders": {
+     "placed": 180,
+     "filled": 84,
+     "cancelled_target_first": 54,
+     "expired": 42
+    },
+    "by_session": {
+     "london": {
+      "count": 27,
+      "mean": -0.085,
+      "sum": -2.296
+     },
+     "ny": {
+      "count": 57,
+      "mean": -0.255,
+      "sum": -14.535
+     }
+    },
+    "exit_reasons": {
+     "sl": 40,
+     "time_exit": 18,
+     "tp": 14,
+     "trail_or_be": 8,
+     "friday_flat": 4
+    },
+    "gross_r_before_commission": -0.17178635034877351,
+    "avg_commission_r": 0.0314584950091298,
+    "breakdowns": {
+     "year": [
+      {
+       "year": 2012,
+       "trades": 3,
+       "win_rate": 0.667,
+       "profit_factor": 1.011,
+       "expectancy_r": 0.005,
+       "net_pnl": 5.524,
+       "sum_r": 0.015
+      },
+      {
+       "year": 2013,
+       "trades": 14,
+       "win_rate": 0.214,
+       "profit_factor": 0.416,
+       "expectancy_r": -0.326,
+       "net_pnl": -2269.836,
+       "sum_r": -4.563
+      },
+      {
+       "year": 2014,
+       "trades": 8,
+       "win_rate": 0.5,
+       "profit_factor": 0.711,
+       "expectancy_r": -0.126,
+       "net_pnl": -499.339,
+       "sum_r": -1.011
+      },
+      {
+       "year": 2015,
+       "trades": 11,
+       "win_rate": 0.273,
+       "profit_factor": 0.228,
+       "expectancy_r": -0.515,
+       "net_pnl": -2728.344,
+       "sum_r": -5.67
+      },
+      {
+       "year": 2016,
+       "trades": 14,
+       "win_rate": 0.5,
+       "profit_factor": 1.433,
+       "expectancy_r": 0.207,
+       "net_pnl": 1347.978,
+       "sum_r": 2.899
+      },
+      {
+       "year": 2017,
+       "trades": 14,
+       "win_rate": 0.286,
+       "profit_factor": 0.286,
+       "expectancy_r": -0.532,
+       "net_pnl": -3518.466,
+       "sum_r": -7.445
+      },
+      {
+       "year": 2018,
+       "trades": 8,
+       "win_rate": 0.375,
+       "profit_factor": 1.144,
+       "expectancy_r": 0.091,
+       "net_pnl": 316.214,
+       "sum_r": 0.732
+      },
+      {
+       "year": 2019,
+       "trades": 6,
+       "win_rate": 0.333,
+       "profit_factor": 0.797,
+       "expectancy_r": -0.043,
+       "net_pnl": -121.96,
+       "sum_r": -0.259
+      },
+      {
+       "year": 2020,
+       "trades": 5,
+       "win_rate": 0.4,
+       "profit_factor": 0.626,
+       "expectancy_r": -0.231,
+       "net_pnl": -539.007,
+       "sum_r": -1.154
+      },
+      {
+       "year": 2021,
+       "trades": 1,
+       "win_rate": 0.0,
+       "profit_factor": 0.0,
+       "expectancy_r": -0.375,
+       "net_pnl": -172.411,
+       "sum_r": -0.375
+      }
+     ],
+     "session": [
+      {
+       "session": "london",
+       "trades": 27,
+       "win_rate": 0.333,
+       "profit_factor": 0.845,
+       "expectancy_r": -0.085,
+       "net_pnl": -1216.877,
+       "sum_r": -2.296
+      },
+      {
+       "session": "ny",
+       "trades": 57,
+       "win_rate": 0.368,
+       "profit_factor": 0.512,
+       "expectancy_r": -0.255,
+       "net_pnl": -6962.769,
+       "sum_r": -14.535
+      }
+     ],
+     "trend_regime": [
+      {
+       "trend_regime": "range",
+       "trades": 37,
+       "win_rate": 0.351,
+       "profit_factor": 0.384,
+       "expectancy_r": -0.358,
+       "net_pnl": -6320.668,
+       "sum_r": -13.237
+      },
+      {
+       "trend_regime": "trend",
+       "trades": 47,
+       "win_rate": 0.362,
+       "profit_factor": 0.843,
+       "expectancy_r": -0.076,
+       "net_pnl": -1858.978,
+       "sum_r": -3.594
+      }
+     ],
+     "vol_regime": [
+      {
+       "vol_regime": "high_vol",
+       "trades": 51,
+       "win_rate": 0.294,
+       "profit_factor": 0.505,
+       "expectancy_r": -0.311,
+       "net_pnl": -7691.881,
+       "sum_r": -15.874
+      },
+      {
+       "vol_regime": "low_vol",
+       "trades": 33,
+       "win_rate": 0.455,
+       "profit_factor": 0.926,
+       "expectancy_r": -0.029,
+       "net_pnl": -487.765,
+       "sum_r": -0.956
+      }
+     ],
+     "side_name": [
+      {
+       "side_name": "long",
+       "trades": 39,
+       "win_rate": 0.333,
+       "profit_factor": 0.434,
+       "expectancy_r": -0.269,
+       "net_pnl": -5046.488,
+       "sum_r": -10.489
+      },
+      {
+       "side_name": "short",
+       "trades": 45,
+       "win_rate": 0.378,
+       "profit_factor": 0.763,
+       "expectancy_r": -0.141,
+       "net_pnl": -3133.159,
+       "sum_r": -6.341
+      }
+     ],
+     "exit_reason": [
+      {
+       "exit_reason": "friday_flat",
+       "trades": 4,
+       "win_rate": 0.25,
+       "profit_factor": 0.547,
+       "expectancy_r": -0.085,
+       "net_pnl": -169.362,
+       "sum_r": -0.342
+      },
+      {
+       "exit_reason": "sl",
+       "trades": 40,
+       "win_rate": 0.0,
+       "profit_factor": 0.0,
+       "expectancy_r": -1.044,
+       "net_pnl": -20045.283,
+       "sum_r": -41.771
+      },
+      {
+       "exit_reason": "time_exit",
+       "trades": 18,
+       "win_rate": 0.389,
+       "profit_factor": 1.162,
+       "expectancy_r": 0.035,
+       "net_pnl": 274.884,
+       "sum_r": 0.633
+      },
+      {
+       "exit_reason": "tp",
+       "trades": 14,
+       "win_rate": 1.0,
+       "profit_factor": Infinity,
+       "expectancy_r": 1.35,
+       "net_pnl": 9013.161,
+       "sum_r": 18.893
+      },
+      {
+       "exit_reason": "trail_or_be",
+       "trades": 8,
+       "win_rate": 1.0,
+       "profit_factor": Infinity,
+       "expectancy_r": 0.719,
+       "net_pnl": 2746.954,
+       "sum_r": 5.756
+      }
+     ]
+    }
+   },
+   "cost_x1.5": {
+    "trades": 80,
+    "trades_per_day": 0.0256328099967959,
+    "win_rate": 0.3625,
+    "profit_factor": 0.6097520296540939,
+    "expectancy_r": -0.21504480960128453,
+    "max_drawdown": -0.09672028008473366,
+    "max_dd_duration_days": 3119,
+    "sharpe": -0.5506416597710483,
+    "sortino": -0.26485775500465564,
+    "total_return": -0.08347843807232735,
+    "net_pnl": -8347.843807232744,
+    "total_costs": 1774.9485805443273,
+    "skips": {
+     "no_sweep": 2043,
+     "sweep_wrong_side": 1488,
+     "no_mss": 565,
+     "cost": 379,
+     "breakout": 352,
+     "no_fvg": 118,
+     "target_only": 92,
+     "runner": 88,
+     "no_bias": 28,
+     "target_behind": 25,
+     "no_ref_range": 4
+    },
+    "orders": {
+     "placed": 180,
+     "filled": 80,
+     "cancelled_target_first": 59,
+     "expired": 41
+    },
+    "by_session": {
+     "london": {
+      "count": 25,
+      "mean": -0.11,
+      "sum": -2.762
+     },
+     "ny": {
+      "count": 55,
+      "mean": -0.263,
+      "sum": -14.441
+     }
+    },
+    "exit_reasons": {
+     "sl": 38,
+     "time_exit": 17,
+     "tp": 13,
+     "trail_or_be": 8,
+     "friday_flat": 4
+    },
+    "gross_r_before_commission": -0.1724076421321905,
+    "avg_commission_r": 0.04661962928312399
+   },
+   "cost_x0.0": {
+    "trades": 89,
+    "trades_per_day": 0.028516501121435438,
+    "win_rate": 0.4044943820224719,
+    "profit_factor": 0.8276586778818308,
+    "expectancy_r": -0.08014947647430143,
+    "max_drawdown": -0.04348457550812568,
+    "max_dd_duration_days": 3119,
+    "sharpe": -0.22119599124490794,
+    "sortino": -0.11378258287272204,
+    "total_return": -0.03622612242291512,
+    "net_pnl": -3622.6122422914623,
+    "total_costs": 0.0,
+    "skips": {
+     "no_sweep": 2043,
+     "sweep_wrong_side": 1488,
+     "no_mss": 565,
+     "cost": 379,
+     "breakout": 352,
+     "no_fvg": 118,
+     "target_only": 92,
+     "runner": 88,
+     "no_bias": 28,
+     "target_behind": 25,
+     "no_ref_range": 4
+    },
+    "orders": {
+     "placed": 180,
+     "filled": 89,
+     "cancelled_target_first": 53,
+     "expired": 38
+    },
+    "by_session": {
+     "london": {
+      "count": 28,
+      "mean": -0.079,
+      "sum": -2.225
+     },
+     "ny": {
+      "count": 61,
+      "mean": -0.08,
+      "sum": -4.909
+     }
+    },
+    "exit_reasons": {
+     "sl": 39,
+     "time_exit": 22,
+     "tp": 15,
+     "trail_or_be": 8,
+     "friday_flat": 5
+    },
+    "gross_r_before_commission": -0.08288492274754766,
+    "avg_commission_r": 0.0
+   }
+  },
+  "XAUUSD": {
+   "cost_x1.0": {
+    "trades": 180,
+    "trades_per_day": 0.05787781350482315,
+    "win_rate": 0.46111111111111114,
+    "profit_factor": 0.7571935660550997,
+    "expectancy_r": -0.11099052183506684,
+    "max_drawdown": -0.10227160612581954,
+    "max_dd_duration_days": 3628,
+    "sharpe": -0.48673378276621587,
+    "sortino": -0.3233744639429533,
+    "total_return": -0.09692223540648981,
+    "net_pnl": -9692.22354064893,
+    "total_costs": 1673.9050433052644,
+    "skips": {
+     "sweep_wrong_side": 1627,
+     "no_sweep": 1585,
+     "no_mss": 715,
+     "breakout": 360,
+     "cost": 308,
+     "runner": 201,
+     "target_only": 168,
+     "no_fvg": 140,
+     "no_bias": 28,
+     "target_behind": 22,
+     "no_ref_range": 6
+    },
+    "orders": {
+     "placed": 369,
+     "filled": 180,
+     "cancelled_target_first": 133,
+     "expired": 56
+    },
+    "by_session": {
+     "london": {
+      "count": 51,
+      "mean": -0.245,
+      "sum": -12.478
+     },
+     "ny": {
+      "count": 129,
+      "mean": -0.058,
+      "sum": -7.5
+     }
+    },
+    "exit_reasons": {
+     "sl": 79,
+     "time_exit": 37,
+     "tp": 31,
+     "trail_or_be": 28,
+     "friday_flat": 5
+    },
+    "gross_r_before_commission": -0.0957111931519681,
+    "avg_commission_r": 0.01996975594776258,
+    "breakdowns": {
+     "year": [
+      {
+       "year": 2012,
+       "trades": 16,
+       "win_rate": 0.25,
+       "profit_factor": 0.42,
+       "expectancy_r": -0.391,
+       "net_pnl": -3098.784,
+       "sum_r": -6.254
+      },
+      {
+       "year": 2013,
+       "trades": 20,
+       "win_rate": 0.35,
+       "profit_factor": 0.348,
+       "expectancy_r": -0.384,
+       "net_pnl": -3667.854,
+       "sum_r": -7.681
+      },
+      {
+       "year": 2014,
+       "trades": 17,
+       "win_rate": 0.353,
+       "profit_factor": 0.462,
+       "expectancy_r": -0.277,
+       "net_pnl": -2183.045,
+       "sum_r": -4.707
+      },
+      {
+       "year": 2015,
+       "trades": 16,
+       "win_rate": 0.562,
+       "profit_factor": 1.046,
+       "expectancy_r": 0.019,
+       "net_pnl": 122.084,
+       "sum_r": 0.306
+      },
+      {
+       "year": 2016,
+       "trades": 16,
+       "win_rate": 0.562,
+       "profit_factor": 1.291,
+       "expectancy_r": 0.125,
+       "net_pnl": 896.799,
+       "sum_r": 2.007
+      },
+      {
+       "year": 2017,
+       "trades": 9,
+       "win_rate": 0.556,
+       "profit_factor": 0.745,
+       "expectancy_r": -0.115,
+       "net_pnl": -483.607,
+       "sum_r": -1.037
+      },
+      {
+       "year": 2018,
+       "trades": 7,
+       "win_rate": 0.714,
+       "profit_factor": 1.795,
+       "expectancy_r": 0.241,
+       "net_pnl": 767.385,
+       "sum_r": 1.686
+      },
+      {
+       "year": 2019,
+       "trades": 12,
+       "win_rate": 0.667,
+       "profit_factor": 2.005,
+       "expectancy_r": 0.265,
+       "net_pnl": 1469.243,
+       "sum_r": 3.182
+      },
+      {
+       "year": 2020,
+       "trades": 37,
+       "win_rate": 0.378,
+       "profit_factor": 0.631,
+       "expectancy_r": -0.194,
+       "net_pnl": -3354.672,
+       "sum_r": -7.196
+      },
+      {
+       "year": 2021,
+       "trades": 30,
+       "win_rate": 0.533,
+       "profit_factor": 0.972,
+       "expectancy_r": -0.01,
+       "net_pnl": -159.772,
+       "sum_r": -0.286
+      }
+     ],
+     "session": [
+      {
+       "session": "london",
+       "trades": 51,
+       "win_rate": 0.353,
+       "profit_factor": 0.584,
+       "expectancy_r": -0.245,
+       "net_pnl": -5998.352,
+       "sum_r": -12.478
+      },
+      {
+       "session": "ny",
+       "trades": 129,
+       "win_rate": 0.504,
+       "profit_factor": 0.855,
+       "expectancy_r": -0.058,
+       "net_pnl": -3693.872,
+       "sum_r": -7.5
+      }
+     ],
+     "trend_regime": [
+      {
+       "trend_regime": "range",
+       "trades": 93,
+       "win_rate": 0.419,
+       "profit_factor": 0.628,
+       "expectancy_r": -0.186,
+       "net_pnl": -8158.845,
+       "sum_r": -17.259
+      },
+      {
+       "trend_regime": "trend",
+       "trades": 87,
+       "win_rate": 0.506,
+       "profit_factor": 0.915,
+       "expectancy_r": -0.031,
+       "net_pnl": -1533.379,
+       "sum_r": -2.72
+      }
+     ],
+     "vol_regime": [
+      {
+       "vol_regime": "high_vol",
+       "trades": 85,
+       "win_rate": 0.506,
+       "profit_factor": 0.947,
+       "expectancy_r": -0.017,
+       "net_pnl": -906.715,
+       "sum_r": -1.421
+      },
+      {
+       "vol_regime": "low_vol",
+       "trades": 95,
+       "win_rate": 0.421,
+       "profit_factor": 0.613,
+       "expectancy_r": -0.195,
+       "net_pnl": -8785.509,
+       "sum_r": -18.557
+      }
+     ],
+     "side_name": [
+      {
+       "side_name": "long",
+       "trades": 93,
+       "win_rate": 0.43,
+       "profit_factor": 0.751,
+       "expectancy_r": -0.111,
+       "net_pnl": -5149.643,
+       "sum_r": -10.324
+      },
+      {
+       "side_name": "short",
+       "trades": 87,
+       "win_rate": 0.494,
+       "profit_factor": 0.764,
+       "expectancy_r": -0.111,
+       "net_pnl": -4542.581,
+       "sum_r": -9.654
+      }
+     ],
+     "exit_reason": [
+      {
+       "exit_reason": "friday_flat",
+       "trades": 5,
+       "win_rate": 0.8,
+       "profit_factor": 28.389,
+       "expectancy_r": 0.359,
+       "net_pnl": 852.496,
+       "sum_r": 1.797
+      },
+      {
+       "exit_reason": "sl",
+       "trades": 79,
+       "win_rate": 0.0,
+       "profit_factor": 0.0,
+       "expectancy_r": -1.032,
+       "net_pnl": -38161.003,
+       "sum_r": -81.522
+      },
+      {
+       "exit_reason": "time_exit",
+       "trades": 37,
+       "win_rate": 0.541,
+       "profit_factor": 3.443,
+       "expectancy_r": 0.248,
+       "net_pnl": 4215.889,
+       "sum_r": 9.192
+      },
+      {
+       "exit_reason": "tp",
+       "trades": 31,
+       "win_rate": 1.0,
+       "profit_factor": Infinity,
+       "expectancy_r": 0.998,
+       "net_pnl": 14342.677,
+       "sum_r": 30.934
+      },
+      {
+       "exit_reason": "trail_or_be",
+       "trades": 28,
+       "win_rate": 1.0,
+       "profit_factor": Infinity,
+       "expectancy_r": 0.701,
+       "net_pnl": 9057.718,
+       "sum_r": 19.619
+      }
+     ]
+    }
+   },
+   "cost_x1.5": {
+    "trades": 174,
+    "trades_per_day": 0.05594855305466238,
+    "win_rate": 0.4425287356321839,
+    "profit_factor": 0.6635122360772187,
+    "expectancy_r": -0.16267069454845798,
+    "max_drawdown": -0.13910692589877505,
+    "max_dd_duration_days": 3628,
+    "sharpe": -0.7081276577476764,
+    "sortino": -0.4552174903331198,
+    "total_return": -0.13365598733136042,
+    "net_pnl": -13365.598733136072,
+    "total_costs": 2371.864556266155,
+    "skips": {
+     "sweep_wrong_side": 1627,
+     "no_sweep": 1585,
+     "no_mss": 715,
+     "breakout": 360,
+     "cost": 308,
+     "runner": 201,
+     "target_only": 168,
+     "no_fvg": 140,
+     "no_bias": 28,
+     "target_behind": 22,
+     "no_ref_range": 6
+    },
+    "orders": {
+     "placed": 369,
+     "filled": 174,
+     "cancelled_target_first": 135,
+     "expired": 60
+    },
+    "by_session": {
+     "london": {
+      "count": 50,
+      "mean": -0.307,
+      "sum": -15.336
+     },
+     "ny": {
+      "count": 124,
+      "mean": -0.105,
+      "sum": -12.969
+     }
+    },
+    "exit_reasons": {
+     "sl": 79,
+     "time_exit": 35,
+     "tp": 30,
+     "trail_or_be": 25,
+     "friday_flat": 5
+    },
+    "gross_r_before_commission": -0.1392188088145756,
+    "avg_commission_r": 0.030019719348611192
+   },
+   "cost_x0.0": {
+    "trades": 194,
+    "trades_per_day": 0.062379421221864954,
+    "win_rate": 0.5,
+    "profit_factor": 0.9155814354759532,
+    "expectancy_r": -0.0335215769081195,
+    "max_drawdown": -0.07475997300525405,
+    "max_dd_duration_days": 2900,
+    "sharpe": -0.15554697793159095,
+    "sortino": -0.11068848834447591,
+    "total_return": -0.03405809263499049,
+    "net_pnl": -3405.809263499006,
+    "total_costs": 0.0,
+    "skips": {
+     "sweep_wrong_side": 1627,
+     "no_sweep": 1585,
+     "no_mss": 715,
+     "breakout": 360,
+     "cost": 308,
+     "runner": 201,
+     "target_only": 168,
+     "no_fvg": 140,
+     "no_bias": 28,
+     "target_behind": 22,
+     "no_ref_range": 6
+    },
+    "orders": {
+     "placed": 369,
+     "filled": 194,
+     "cancelled_target_first": 123,
+     "expired": 52
+    },
+    "by_session": {
+     "london": {
+      "count": 56,
+      "mean": -0.151,
+      "sum": -8.474
+     },
+     "ny": {
+      "count": 138,
+      "mean": 0.014,
+      "sum": 1.971
+     }
+    },
+    "exit_reasons": {
+     "sl": 79,
+     "time_exit": 44,
+     "tp": 33,
+     "trail_or_be": 31,
+     "friday_flat": 7
+    },
+    "gross_r_before_commission": -0.03614471831232118,
+    "avg_commission_r": 0.0
+   }
+  },
+  "SPX500": {
+   "cost_x1.0": {
+    "trades": 89,
+    "trades_per_day": 0.02868192072188205,
+    "win_rate": 0.4943820224719101,
+    "profit_factor": 1.3609049584529853,
+    "expectancy_r": 0.18823161880272682,
+    "max_drawdown": -0.03914884687861597,
+    "max_dd_duration_days": 653,
+    "sharpe": 0.39860750923603067,
+    "sortino": 0.32872568401919267,
+    "total_return": 0.08506103797445119,
+    "net_pnl": 8506.103797445068,
+    "total_costs": 0.0,
+    "skips": {
+     "no_sweep": 1914,
+     "sweep_wrong_side": 1569,
+     "no_mss": 465,
+     "cost": 444,
+     "breakout": 433,
+     "no_fvg": 131,
+     "runner": 84,
+     "target_only": 69,
+     "no_bias": 23,
+     "no_ref_range": 10,
+     "target_behind": 6
+    },
+    "orders": {
+     "placed": 153,
+     "filled": 89,
+     "cancelled_target_first": 36,
+     "expired": 28
+    },
+    "by_session": {
+     "london": {
+      "count": 31,
+      "mean": 0.239,
+      "sum": 7.398
+     },
+     "ny": {
+      "count": 58,
+      "mean": 0.161,
+      "sum": 9.354
+     }
+    },
+    "exit_reasons": {
+     "sl": 42,
+     "trail_or_be": 23,
+     "tp": 15,
+     "time_exit": 8,
+     "friday_flat": 1
+    },
+    "gross_r_before_commission": 0.18376607370193793,
+    "avg_commission_r": 0.0,
+    "breakdowns": {
+     "year": [
+      {
+       "year": 2012,
+       "trades": 1,
+       "win_rate": 0.0,
+       "profit_factor": 0.0,
+       "expectancy_r": -0.486,
+       "net_pnl": -243.217,
+       "sum_r": -0.486
+      },
+      {
+       "year": 2014,
+       "trades": 2,
+       "win_rate": 0.5,
+       "profit_factor": 1.076,
+       "expectancy_r": 0.042,
+       "net_pnl": 39.252,
+       "sum_r": 0.084
+      },
+      {
+       "year": 2015,
+       "trades": 4,
+       "win_rate": 1.0,
+       "profit_factor": Infinity,
+       "expectancy_r": 1.314,
+       "net_pnl": 2647.691,
+       "sum_r": 5.256
+      },
+      {
+       "year": 2016,
+       "trades": 6,
+       "win_rate": 0.833,
+       "profit_factor": 3.439,
+       "expectancy_r": 0.425,
+       "net_pnl": 1308.026,
+       "sum_r": 2.548
+      },
+      {
+       "year": 2018,
+       "trades": 15,
+       "win_rate": 0.4,
+       "profit_factor": 1.043,
+       "expectancy_r": 0.03,
+       "net_pnl": 193.075,
+       "sum_r": 0.445
+      },
+      {
+       "year": 2019,
+       "trades": 5,
+       "win_rate": 0.6,
+       "profit_factor": 0.516,
+       "expectancy_r": -0.198,
+       "net_pnl": -515.77,
+       "sum_r": -0.988
+      },
+      {
+       "year": 2020,
+       "trades": 22,
+       "win_rate": 0.409,
+       "profit_factor": 1.287,
+       "expectancy_r": 0.192,
+       "net_pnl": 2121.612,
+       "sum_r": 4.222
+      },
+      {
+       "year": 2021,
+       "trades": 34,
+       "win_rate": 0.471,
+       "profit_factor": 1.319,
+       "expectancy_r": 0.167,
+       "net_pnl": 2955.435,
+       "sum_r": 5.673
+      }
+     ],
+     "session": [
+      {
+       "session": "london",
+       "trades": 31,
+       "win_rate": 0.484,
+       "profit_factor": 1.426,
+       "expectancy_r": 0.239,
+       "net_pnl": 3868.116,
+       "sum_r": 7.398
+      },
+      {
+       "session": "ny",
+       "trades": 58,
+       "win_rate": 0.5,
+       "profit_factor": 1.32,
+       "expectancy_r": 0.161,
+       "net_pnl": 4637.988,
+       "sum_r": 9.354
+      }
+     ],
+     "trend_regime": [
+      {
+       "trend_regime": "range",
+       "trades": 50,
+       "win_rate": 0.52,
+       "profit_factor": 1.664,
+       "expectancy_r": 0.314,
+       "net_pnl": 8029.034,
+       "sum_r": 15.681
+      },
+      {
+       "trend_regime": "trend",
+       "trades": 39,
+       "win_rate": 0.462,
+       "profit_factor": 1.042,
+       "expectancy_r": 0.027,
+       "net_pnl": 477.07,
+       "sum_r": 1.071
+      }
+     ],
+     "vol_regime": [
+      {
+       "vol_regime": "high_vol",
+       "trades": 50,
+       "win_rate": 0.56,
+       "profit_factor": 1.56,
+       "expectancy_r": 0.262,
+       "net_pnl": 6717.006,
+       "sum_r": 13.086
+      },
+      {
+       "vol_regime": "low_vol",
+       "trades": 39,
+       "win_rate": 0.41,
+       "profit_factor": 1.155,
+       "expectancy_r": 0.094,
+       "net_pnl": 1789.098,
+       "sum_r": 3.666
+      }
+     ],
+     "side_name": [
+      {
+       "side_name": "long",
+       "trades": 51,
+       "win_rate": 0.451,
+       "profit_factor": 1.11,
+       "expectancy_r": 0.061,
+       "net_pnl": 1542.725,
+       "sum_r": 3.122
+      },
+      {
+       "side_name": "short",
+       "trades": 38,
+       "win_rate": 0.553,
+       "profit_factor": 1.73,
+       "expectancy_r": 0.359,
+       "net_pnl": 6963.378,
+       "sum_r": 13.63
+      }
+     ],
+     "exit_reason": [
+      {
+       "exit_reason": "friday_flat",
+       "trades": 1,
+       "win_rate": 0.0,
+       "profit_factor": 0.0,
+       "expectancy_r": -0.486,
+       "net_pnl": -243.217,
+       "sum_r": -0.486
+      },
+      {
+       "exit_reason": "sl",
+       "trades": 42,
+       "win_rate": 0.0,
+       "profit_factor": 0.0,
+       "expectancy_r": -1.048,
+       "net_pnl": -22967.456,
+       "sum_r": -43.996
+      },
+      {
+       "exit_reason": "time_exit",
+       "trades": 8,
+       "win_rate": 0.75,
+       "profit_factor": 11.981,
+       "expectancy_r": 0.941,
+       "net_pnl": 3932.842,
+       "sum_r": 7.529
+      },
+      {
+       "exit_reason": "tp",
+       "trades": 15,
+       "win_rate": 1.0,
+       "profit_factor": Infinity,
+       "expectancy_r": 1.486,
+       "net_pnl": 11570.633,
+       "sum_r": 22.296
+      },
+      {
+       "exit_reason": "trail_or_be",
+       "trades": 23,
+       "win_rate": 1.0,
+       "profit_factor": Infinity,
+       "expectancy_r": 1.366,
+       "net_pnl": 16213.302,
+       "sum_r": 31.41
+      }
+     ]
+    }
+   },
+   "cost_x1.5": {
+    "trades": 86,
+    "trades_per_day": 0.027715114405414115,
+    "win_rate": 0.47674418604651164,
+    "profit_factor": 1.2903316142981178,
+    "expectancy_r": 0.15916270818543887,
+    "max_drawdown": -0.04275447633601892,
+    "max_dd_duration_days": 653,
+    "sharpe": 0.3271969741384796,
+    "sortino": 0.2668123212905628,
+    "total_return": 0.06858334002904098,
+    "net_pnl": 6858.334002904138,
+    "total_costs": 0.0,
+    "skips": {
+     "no_sweep": 1914,
+     "sweep_wrong_side": 1569,
+     "no_mss": 465,
+     "cost": 444,
+     "breakout": 433,
+     "no_fvg": 131,
+     "runner": 84,
+     "target_only": 69,
+     "no_bias": 23,
+     "no_ref_range": 10,
+     "target_behind": 6
+    },
+    "orders": {
+     "placed": 153,
+     "filled": 86,
+     "cancelled_target_first": 38,
+     "expired": 29
+    },
+    "by_session": {
+     "london": {
+      "count": 30,
+      "mean": 0.214,
+      "sum": 6.434
+     },
+     "ny": {
+      "count": 56,
+      "mean": 0.13,
+      "sum": 7.254
+     }
+    },
+    "exit_reasons": {
+     "sl": 42,
+     "trail_or_be": 22,
+     "tp": 14,
+     "time_exit": 7,
+     "friday_flat": 1
+    },
+    "gross_r_before_commission": 0.154627087034627,
+    "avg_commission_r": 0.0
+   },
+   "cost_x0.0": {
+    "trades": 96,
+    "trades_per_day": 0.030937802126973897,
+    "win_rate": 0.53125,
+    "profit_factor": 1.5337122239459418,
+    "expectancy_r": 0.25061577364868,
+    "max_drawdown": -0.03818772765886491,
+    "max_dd_duration_days": 653,
+    "sharpe": 0.5611690726288052,
+    "sortino": 0.47820458462945137,
+    "total_return": 0.12533337443626857,
+    "net_pnl": 12533.337443626824,
+    "total_costs": 0.0,
+    "skips": {
+     "no_sweep": 1914,
+     "sweep_wrong_side": 1569,
+     "no_mss": 465,
+     "cost": 444,
+     "breakout": 433,
+     "no_fvg": 131,
+     "runner": 84,
+     "target_only": 69,
+     "no_bias": 23,
+     "no_ref_range": 10,
+     "target_behind": 6
+    },
+    "orders": {
+     "placed": 153,
+     "filled": 96,
+     "cancelled_target_first": 31,
+     "expired": 26
+    },
+    "by_session": {
+     "london": {
+      "count": 33,
+      "mean": 0.284,
+      "sum": 9.387
+     },
+     "ny": {
+      "count": 63,
+      "mean": 0.233,
+      "sum": 14.672
+     }
+    },
+    "exit_reasons": {
+     "sl": 42,
+     "trail_or_be": 24,
+     "tp": 21,
+     "time_exit": 8,
+     "friday_flat": 1
+    },
+    "gross_r_before_commission": 0.2464665700885268,
+    "avg_commission_r": 0.0
+   }
+  },
+  "BTCUSD": {
+   "cost_x1.0": {
+    "trades": 27,
+    "trades_per_day": 0.009249743062692703,
+    "win_rate": 0.5925925925925926,
+    "profit_factor": 1.7275150428894746,
+    "expectancy_r": 0.23688861356709548,
+    "max_drawdown": -0.030852149418669983,
+    "max_dd_duration_days": 2579,
+    "sharpe": 0.3866245431986487,
+    "sortino": 0.10082564313374935,
+    "total_return": 0.032057018190283726,
+    "net_pnl": 3205.7018190283534,
+    "total_costs": 862.2802371093227,
+    "skips": {
+     "no_sweep": 2164,
+     "sweep_wrong_side": 977,
+     "no_mss": 402,
+     "cost": 217,
+     "breakout": 202,
+     "no_fvg": 97,
+     "no_bias": 56,
+     "target_only": 31,
+     "runner": 20,
+     "target_behind": 1
+    },
+    "orders": {
+     "placed": 51,
+     "filled": 27,
+     "cancelled_target_first": 14,
+     "expired": 10
+    },
+    "by_session": {
+     "london": {
+      "count": 11,
+      "mean": 0.086,
+      "sum": 0.941
+     },
+     "ny": {
+      "count": 16,
+      "mean": 0.341,
+      "sum": 5.455
+     }
+    },
+    "exit_reasons": {
+     "time_exit": 11,
+     "sl": 7,
+     "friday_flat": 5,
+     "tp": 4
+    },
+    "gross_r_before_commission": 0.30218177757378756,
+    "avg_commission_r": 0.0640145502171451,
+    "breakdowns": {
+     "year": [
+      {
+       "year": 2014,
+       "trades": 6,
+       "win_rate": 0.5,
+       "profit_factor": 1.197,
+       "expectancy_r": 0.037,
+       "net_pnl": 109.295,
+       "sum_r": 0.222
+      },
+      {
+       "year": 2015,
+       "trades": 3,
+       "win_rate": 0.667,
+       "profit_factor": 1.249,
+       "expectancy_r": 0.093,
+       "net_pnl": 137.391,
+       "sum_r": 0.28
+      },
+      {
+       "year": 2016,
+       "trades": 1,
+       "win_rate": 0.0,
+       "profit_factor": 0.0,
+       "expectancy_r": -1.044,
+       "net_pnl": -523.042,
+       "sum_r": -1.044
+      },
+      {
+       "year": 2017,
+       "trades": 7,
+       "win_rate": 0.429,
+       "profit_factor": 0.339,
+       "expectancy_r": -0.407,
+       "net_pnl": -1416.192,
+       "sum_r": -2.847
+      },
+      {
+       "year": 2018,
+       "trades": 2,
+       "win_rate": 0.5,
+       "profit_factor": 0.239,
+       "expectancy_r": -0.417,
+       "net_pnl": -410.911,
+       "sum_r": -0.835
+      },
+      {
+       "year": 2021,
+       "trades": 8,
+       "win_rate": 0.875,
+       "profit_factor": 57.845,
+       "expectancy_r": 1.327,
+       "net_pnl": 5309.16,
+       "sum_r": 10.619
+      }
+     ],
+     "session": [
+      {
+       "session": "london",
+       "trades": 11,
+       "win_rate": 0.455,
+       "profit_factor": 1.221,
+       "expectancy_r": 0.086,
+       "net_pnl": 499.382,
+       "sum_r": 0.941
+      },
+      {
+       "session": "ny",
+       "trades": 16,
+       "win_rate": 0.688,
+       "profit_factor": 2.263,
+       "expectancy_r": 0.341,
+       "net_pnl": 2706.319,
+       "sum_r": 5.455
+      }
+     ],
+     "trend_regime": [
+      {
+       "trend_regime": "range",
+       "trades": 4,
+       "win_rate": 1.0,
+       "profit_factor": Infinity,
+       "expectancy_r": 1.21,
+       "net_pnl": 2404.427,
+       "sum_r": 4.841
+      },
+      {
+       "trend_regime": "trend",
+       "trades": 23,
+       "win_rate": 0.522,
+       "profit_factor": 1.182,
+       "expectancy_r": 0.068,
+       "net_pnl": 801.274,
+       "sum_r": 1.555
+      }
+     ],
+     "vol_regime": [
+      {
+       "vol_regime": "high_vol",
+       "trades": 22,
+       "win_rate": 0.682,
+       "profit_factor": 2.649,
+       "expectancy_r": 0.407,
+       "net_pnl": 4462.832,
+       "sum_r": 8.945
+      },
+      {
+       "vol_regime": "low_vol",
+       "trades": 5,
+       "win_rate": 0.2,
+       "profit_factor": 0.261,
+       "expectancy_r": -0.51,
+       "net_pnl": -1257.13,
+       "sum_r": -2.549
+      }
+     ],
+     "side_name": [
+      {
+       "side_name": "long",
+       "trades": 14,
+       "win_rate": 0.5,
+       "profit_factor": 1.004,
+       "expectancy_r": 0.002,
+       "net_pnl": 11.924,
+       "sum_r": 0.03
+      },
+      {
+       "side_name": "short",
+       "trades": 13,
+       "win_rate": 0.692,
+       "profit_factor": 3.21,
+       "expectancy_r": 0.49,
+       "net_pnl": 3193.778,
+       "sum_r": 6.366
+      }
+     ],
+     "exit_reason": [
+      {
+       "exit_reason": "friday_flat",
+       "trades": 5,
+       "win_rate": 0.8,
+       "profit_factor": 8.255,
+       "expectancy_r": 1.021,
+       "net_pnl": 2517.754,
+       "sum_r": 5.103
+      },
+      {
+       "exit_reason": "sl",
+       "trades": 7,
+       "win_rate": 0.0,
+       "profit_factor": 0.0,
+       "expectancy_r": -1.081,
+       "net_pnl": -3759.146,
+       "sum_r": -7.569
+      },
+      {
+       "exit_reason": "time_exit",
+       "trades": 11,
+       "win_rate": 0.727,
+       "profit_factor": 8.879,
+       "expectancy_r": 0.429,
+       "net_pnl": 2365.459,
+       "sum_r": 4.718
+      },
+      {
+       "exit_reason": "tp",
+       "trades": 4,
+       "win_rate": 1.0,
+       "profit_factor": Infinity,
+       "expectancy_r": 1.036,
+       "net_pnl": 2081.634,
+       "sum_r": 4.144
+      }
+     ]
+    }
+   },
+   "cost_x1.5": {
+    "trades": 26,
+    "trades_per_day": 0.008907159986296678,
+    "win_rate": 0.5769230769230769,
+    "profit_factor": 1.5215560222165896,
+    "expectancy_r": 0.1861107145054411,
+    "max_drawdown": -0.033185863042370034,
+    "max_dd_duration_days": 2606,
+    "sharpe": 0.29561205334559754,
+    "sortino": 0.07503163122538446,
+    "total_return": 0.024062127566324865,
+    "net_pnl": 2406.212756632486,
+    "total_costs": 1238.6318054228373,
+    "skips": {
+     "no_sweep": 2164,
+     "sweep_wrong_side": 977,
+     "no_mss": 402,
+     "cost": 217,
+     "breakout": 202,
+     "no_fvg": 97,
+     "no_bias": 56,
+     "target_only": 31,
+     "runner": 20,
+     "target_behind": 1
+    },
+    "orders": {
+     "placed": 51,
+     "filled": 26,
+     "cancelled_target_first": 14,
+     "expired": 11
+    },
+    "by_session": {
+     "london": {
+      "count": 11,
+      "mean": 0.047,
+      "sum": 0.518
+     },
+     "ny": {
+      "count": 15,
+      "mean": 0.288,
+      "sum": 4.321
+     }
+    },
+    "exit_reasons": {
+     "time_exit": 10,
+     "sl": 7,
+     "friday_flat": 5,
+     "tp": 4
+    },
+    "gross_r_before_commission": 0.281944354350795,
+    "avg_commission_r": 0.09576829369952602
+   },
+   "cost_x0.0": {
+    "trades": 28,
+    "trades_per_day": 0.009592326139088728,
+    "win_rate": 0.6428571428571429,
+    "profit_factor": 2.0778459365643545,
+    "expectancy_r": 0.30520846689549336,
+    "max_drawdown": -0.026173188631499977,
+    "max_dd_duration_days": 2067,
+    "sharpe": 0.5084950340028538,
+    "sortino": 0.16846891779903586,
+    "total_return": 0.04319659895070038,
+    "net_pnl": 4319.65989507001,
+    "total_costs": 0.0,
+    "skips": {
+     "no_sweep": 2164,
+     "sweep_wrong_side": 977,
+     "no_mss": 402,
+     "cost": 217,
+     "breakout": 202,
+     "no_fvg": 97,
+     "no_bias": 56,
+     "target_only": 31,
+     "runner": 20,
+     "target_behind": 1
+    },
+    "orders": {
+     "placed": 51,
+     "filled": 28,
+     "cancelled_target_first": 13,
+     "expired": 10
+    },
+    "by_session": {
+     "london": {
+      "count": 11,
+      "mean": 0.162,
+      "sum": 1.786
+     },
+     "ny": {
+      "count": 17,
+      "mean": 0.398,
+      "sum": 6.76
+     }
+    },
+    "exit_reasons": {
+     "time_exit": 11,
+     "sl": 7,
+     "friday_flat": 5,
+     "tp": 4,
+     "trail_or_be": 1
+    },
+    "gross_r_before_commission": 0.3076992264478303,
+    "avg_commission_r": 0.0
+   }
+  }
+ },
+ "walkforward": {
+  "EURUSD": {
+   "oos": {
+    "trades": 95,
+    "win_rate": 0.37894736842105264,
+    "profit_factor": 0.5544881316604728,
+    "expectancy_r": -0.27681589578651034,
+    "expectancy_usd": -137.7130381662104,
+    "avg_win_r": 0.9167799299270255,
+    "avg_loss_r": -1.0051116538490068,
+    "net_pnl": -13082.738625789987,
+    "total_costs": 2324.825298303868,
+    "sum_r": -26.29751009971848
+   },
+   "windows": [
+    {
+     "train": "2012-01-01..2016-01-01",
+     "test": "2016-01-01..2017-01-01",
+     "best_params": "{'max_closes_outside': 99, 'fib_range': 'session', 'entry_at': 'mid'}",
+     "train_expectancy_r": "-0.17493522317703936",
+     "train_trades": "32",
+     "test_expectancy_r": "-0.507128926034551",
+     "test_trades": "12",
+     "test_win_rate": "0.3333333333333333",
+     "test_max_dd": "-0.03613541859654856"
+    },
+    {
+     "train": "2013-01-01..2017-01-01",
+     "test": "2017-01-01..2018-01-01",
+     "best_params": "{'max_closes_outside': 2, 'fib_range': 'session', 'entry_at': 'mid'}",
+     "train_expectancy_r": "0.03348363091503463",
+     "train_trades": "10",
+     "test_expectancy_r": "-1.0798039674916216",
+     "test_trades": "1",
+     "test_win_rate": "0.0",
+     "test_max_dd": "-0.010100718517251472"
+    },
+    {
+     "train": "2014-01-01..2018-01-01",
+     "test": "2018-01-01..2019-01-01",
+     "best_params": "{'max_closes_outside': 2, 'fib_range': 'none', 'entry_at': 'edge'}",
+     "train_expectancy_r": "-0.35489795000183644",
+     "train_trades": "47",
+     "test_expectancy_r": "-0.08922384538229654",
+     "test_trades": "14",
+     "test_win_rate": "0.42857142857142855",
+     "test_max_dd": "-0.03129998340725282"
+    },
+    {
+     "train": "2015-01-01..2019-01-01",
+     "test": "2019-01-01..2020-01-01",
+     "best_params": "{'max_closes_outside': 2, 'fib_range': 'none', 'entry_at': 'edge'}",
+     "train_expectancy_r": "-0.3170589691546132",
+     "train_trades": "50",
+     "test_expectancy_r": "-0.4248688731723773",
+     "test_trades": "11",
+     "test_win_rate": "0.36363636363636365",
+     "test_max_dd": "-0.03047275794623394"
+    },
+    {
+     "train": "2016-01-01..2020-01-01",
+     "test": "2020-01-01..2021-01-01",
+     "best_params": "{'max_closes_outside': 99, 'fib_range': 'none', 'entry_at': 'edge'}",
+     "train_expectancy_r": "-0.2891269794350561",
+     "train_trades": "126",
+     "test_expectancy_r": "-0.3005163549031448",
+     "test_trades": "30",
+     "test_win_rate": "0.3333333333333333",
+     "test_max_dd": "-0.046599340140537016"
+    },
+    {
+     "train": "2017-01-01..2021-01-01",
+     "test": "2021-01-01..2022-01-01",
+     "best_params": "{'max_closes_outside': 99, 'fib_range': 'none', 'entry_at': 'edge'}",
+     "train_expectancy_r": "-0.23137728094142432",
+     "train_trades": "125",
+     "test_expectancy_r": "-0.15533247898035565",
+     "test_trades": "27",
+     "test_win_rate": "0.4444444444444444",
+     "test_max_dd": "-0.03424513313848321"
+    }
+   ]
+  },
+  "XAUUSD": {
+   "oos": {
+    "trades": 71,
+    "win_rate": 0.5211267605633803,
+    "profit_factor": 0.973804222557412,
+    "expectancy_r": -0.011389796947383266,
+    "expectancy_usd": -5.664462588989579,
+    "avg_win_r": 0.8081541825019365,
+    "avg_loss_r": -0.9032464804657607,
+    "net_pnl": -402.1768438182601,
+    "total_costs": 714.8988150163141,
+    "sum_r": -0.808675583264212
+   },
+   "windows": [
+    {
+     "train": "2012-01-01..2016-01-01",
+     "test": "2016-01-01..2017-01-01",
+     "best_params": "{'max_closes_outside': 2, 'fib_range': 'none', 'entry_at': 'edge'}",
+     "train_expectancy_r": "-0.13934193737028833",
+     "train_trades": "37",
+     "test_expectancy_r": "0.7247388185096204",
+     "test_trades": "6",
+     "test_win_rate": "0.8333333333333334",
+     "test_max_dd": "-0.008363660805513429"
+    },
+    {
+     "train": "2013-01-01..2017-01-01",
+     "test": "2017-01-01..2018-01-01",
+     "best_params": "{'max_closes_outside': 2, 'fib_range': 'none', 'entry_at': 'edge'}",
+     "train_expectancy_r": "0.04736979957548371",
+     "train_trades": "38",
+     "test_expectancy_r": "0.6707810105888574",
+     "test_trades": "2",
+     "test_win_rate": "1.0",
+     "test_max_dd": "-0.0028576661676502635"
+    },
+    {
+     "train": "2014-01-01..2018-01-01",
+     "test": "2018-01-01..2019-01-01",
+     "best_params": "{'max_closes_outside': 2, 'fib_range': 'none', 'entry_at': 'edge'}",
+     "train_expectancy_r": "0.2528891263350804",
+     "train_trades": "27",
+     "test_expectancy_r": "-0.3793025070273251",
+     "test_trades": "4",
+     "test_win_rate": "0.5",
+     "test_max_dd": "-0.011339682885329827"
+    },
+    {
+     "train": "2015-01-01..2019-01-01",
+     "test": "2019-01-01..2020-01-01",
+     "best_params": "{'max_closes_outside': 2, 'fib_range': 'none', 'entry_at': 'edge'}",
+     "train_expectancy_r": "0.27741098095900535",
+     "train_trades": "22",
+     "test_expectancy_r": "0.2595032191811035",
+     "test_trades": "7",
+     "test_win_rate": "0.7142857142857143",
+     "test_max_dd": "-0.006024148814996688"
+    },
+    {
+     "train": "2016-01-01..2020-01-01",
+     "test": "2020-01-01..2021-01-01",
+     "best_params": "{'max_closes_outside': 2, 'fib_range': 'none', 'entry_at': 'edge'}",
+     "train_expectancy_r": "0.33323658873615286",
+     "train_trades": "20",
+     "test_expectancy_r": "-0.29600632778057334",
+     "test_trades": "22",
+     "test_win_rate": "0.3181818181818182",
+     "test_max_dd": "-0.0419054226027743"
+    },
+    {
+     "train": "2017-01-01..2021-01-01",
+     "test": "2021-01-01..2022-01-01",
+     "best_params": "{'max_closes_outside': 99, 'fib_range': 'none', 'entry_at': 'edge'}",
+     "train_expectancy_r": "-0.04591207244523434",
+     "train_trades": "61",
+     "test_expectancy_r": "-0.009528127016182008",
+     "test_trades": "30",
+     "test_win_rate": "0.5333333333333333",
+     "test_max_dd": "-0.0207174320497725"
+    }
+   ]
+  }
+ }
+}

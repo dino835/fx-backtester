@@ -1,5 +1,9 @@
 # Reports
 
+**Boss's Session Sweep Strategy: see [`session_sweep/round1.md`](session_sweep/round1.md)** (round 1, tuning window only).
+
+Placeholder runs below:
+
 > All `ema_cross` results are a **PLACEHOLDER strategy** (EMA 20/50 cross + EMA200 trend filter, 1.5×ATR stop, 2R target, M15,
 > 0.5% risk, London+NY entries, max 3 trades/day). They exist only to prove the pipeline end to end and are **not boss's strategy**.
 > Every run is on the tuning window (2012-2021, BTC 2014-2021); the 2022+ hold-out is locked and untouched.

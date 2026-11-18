@@ -3,8 +3,8 @@
 Strategy-agnostic, event-driven backtester for FX / multi-asset intraday strategies.
 Instruments: **EURUSD, GBPUSD, USDJPY, XAUUSD, SPX500 (S&P 500 CFD), BTCUSD**, 2012 → today (BTC from 2014-01-01).
 
-> The only strategy included (`ema_cross`) is a **placeholder** used to prove the pipeline end to end.
-> It is not the strategy that will be researched.
+> Strategies: `session_sweep` - boss's **Session Sweep Strategy** (spec in `/workspace/shared/session-sweep-strategy.md`,
+> round-1 results in `reports/session_sweep/round1.md`); `ema_cross` - a placeholder used only to prove the pipeline.
 
 ## Layout
 
@@ -18,6 +18,8 @@ fxbt/
   data/bitstamp.py   Bitstamp public API M1 downloader (BTCUSD)
   data/dukascopy.py  Dukascopy M1 bid/ask downloader (optional) + hourly bid/ask spread model -> data/spread/<NAME>.parquet
   data/store.py      load M1, resample (M5/M15/M30/H1/H4/D1, D1 rolls at 22:00 UTC), attach spread
+  structure.py       fractal swings, swing-structure bias, FVG detection
+  plotting.py        annotated candlestick charts of setups
   data/quality.py    gap / missing-day / bad-tick report
   engine/backtester.py  bar-by-bar engine (Signal, Position, Backtester)
   strategies/        base.py (interface + registry), ema_cross.py (placeholder)
@@ -68,13 +70,26 @@ Every hold-out run is logged to `reports/holdout_access_log.md`.
   so long stops trigger on bid lows and short stops on ask highs.
 * If stop and target are both touched in one bar, the **stop is assumed first**. Gaps through a level fill at the open.
 * Trailing stop / break-even updates use the closed bar and apply from the next bar.
-* Supported per signal: absolute or distance stop, absolute or R-multiple target, trailing stop
-  (optionally after X R), break-even at X R, partial take-profits `[(r, fraction), ...]`, time stop.
-* Run-level: risk-%-of-equity sizing with leverage cap, max trades/day, max open positions,
+* Supported per signal: market or resting **limit** entry (expiry, cancel-if-target-first; limit fills get no slippage,
+  and a stop inside the fill bar's range counts as hit while the target is never credited on the fill bar), absolute or distance stop,
+  absolute or R-multiple target, trailing stop (optionally after X R or after a partial), break-even at X R or after a partial,
+  partial take-profits at R multiples or prices, time stop (bars) and hard exit time.
+* Run-level: risk-%-of-equity sizing with leverage cap, max trades/day, daily loss limit, max open positions,
   entry session windows (UTC), optional close outside session, Friday flat hour, news blackout filter.
 * Costs: spread (real/modelled per year-month-hour, else default), commission per $1M notional per side,
   slippage per fill (market orders and stops; limit targets get no slippage). Stress them with
   `spread_mult`, `slippage_mult`, `commission_mult`. JPY-quoted P&L is converted to USD.
+
+## Session Sweep Strategy (boss's)
+```bash
+.venv/bin/python scripts/run_backtest.py EURUSD --config config/session_sweep.yaml          # spec baseline, tuning window
+.venv/bin/python scripts/run_backtest.py XAUUSD --config config/session_sweep.yaml --params '{"atr_mult":1.0}'
+.venv/bin/python scripts/plot_examples.py EURUSD --start 2016-01-01 --end 2018-01-01          # annotated M5 charts
+.venv/bin/python scripts/session_sweep_round1.py                                             # full round-1 study
+```
+Every judgment call is a parameter in `SessionSweep.default_params` (documented inline and in round1.md). The strategy
+journals the outcome of every London/NY session (`*_journal.csv`: signal or skip reason) and the engine logs every limit-order
+event (placed / filled / expired / cancelled_target_first / blocked_*).
 
 ## Adding a strategy
 Create `fxbt/strategies/my_strategy.py`:

@@ -83,16 +83,29 @@ def regime_labels(bars: pd.DataFrame, adx_n=14, adx_trend=25, atr_n=14, vol_wind
     }, index=bars.index)
 
 
-def enrich(res) -> pd.DataFrame:
+def enrich(res, regime_tf: str | None = None) -> pd.DataFrame:
+    """Add year/session/regime/weekday/direction labels to trades. regime_tf='D1' computes the
+    trend/vol regime on daily bars (value of the last COMPLETED day at signal time)."""
     tr = res.trades.copy()
     if tr.empty:
         return tr
-    reg = regime_labels(res.bars)
-    st = pd.DatetimeIndex(tr.signal_time)
+    st = pd.DatetimeIndex(tr.signal_time).as_unit("ns")
+    if regime_tf:
+        from .data.store import resample, TF
+        hb = resample(res.bars, regime_tf)
+        reg_h = regime_labels(hb, vol_window_bars=60 if regime_tf == "D1" else None)
+        known = (hb.index + pd.Timedelta(TF[regime_tf])).as_unit("ns").asi8
+        pos = np.searchsorted(known, st.asi8, side="right") - 1
+        reg = reg_h.iloc[np.clip(pos, 0, None)].set_axis(st)
+        reg.loc[pos < 0] = np.nan
+    else:
+        reg = regime_labels(res.bars).reindex(st)
     tr["year"] = pd.DatetimeIndex(tr.entry_time).year
     tr["session"] = [S.bucket(h) for h in pd.DatetimeIndex(tr.entry_time).hour]
-    tr["trend_regime"] = reg["trend"].reindex(st).values
-    tr["vol_regime"] = reg["vol"].reindex(st).values
+    if "tag" in tr and tr["tag"].isin(["london", "ny"]).all():
+        tr["session"] = tr["tag"]
+    tr["trend_regime"] = reg["trend"].values
+    tr["vol_regime"] = reg["vol"].values
     tr["weekday"] = pd.DatetimeIndex(tr.entry_time).day_name()
     tr["side_name"] = np.where(tr.side > 0, "long", "short")
     return tr

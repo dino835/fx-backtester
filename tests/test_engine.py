@@ -70,3 +70,46 @@ def test_holdout_locked():
     with pytest.raises(V.HoldoutLockedError):
         V.guard("2021-01-01", "2023-01-01")
     V.guard("2015-01-01", "2022-01-01")  # tuning window is fine
+
+
+class LimitShot(Strategy):
+    def __init__(self, sig):
+        super().__init__(); self.sig = sig
+    def on_bar(self, i, f, ctx):
+        return self.sig if i == 0 else None
+
+
+def test_limit_fill_expiry_and_cancel():
+    # short limit at 1.010: bar1 doesn't reach, bar2 touches -> fill at limit, bar3 hits tp 1.000
+    b = bars([[1.0] * 4, [1.0, 1.005, 0.999, 1.004], [1.004, 1.012, 1.003, 1.008], [1.008, 1.008, 0.995, 0.996]])
+    sig = Signal(-1, sl=1.020, tp=1.000, entry_limit=1.010)
+    r = Backtester(b, LimitShot(sig), IC, RC).run()
+    t = r.trades.iloc[0]
+    assert t.entry == pytest.approx(1.010) and t.exit_reason == "tp" and t.r == pytest.approx(1.0)
+    # expiry before the touch -> no trade
+    sig2 = Signal(-1, sl=1.020, tp=1.000, entry_limit=1.010, expire_at=b.index[2])
+    r2 = Backtester(b, LimitShot(sig2), IC, RC).run()
+    assert len(r2.trades) == 0 and "expired" in set(r2.order_log.event)
+    # price reaches the target first -> cancelled
+    b3 = bars([[1.0] * 4, [1.0, 1.001, 0.998, 0.999], [0.999, 1.012, 0.999, 1.01]])
+    sig3 = Signal(-1, sl=1.020, tp=0.9985, entry_limit=1.010, cancel_if=0.9985)
+    r3 = Backtester(b3, LimitShot(sig3), IC, RC).run()
+    assert len(r3.trades) == 0 and "cancelled_target_first" in set(r3.order_log.event)
+
+
+def test_partial_price_then_breakeven_runner():
+    b = bars([[1.0] * 4, [1.0, 1.0, 1.0, 1.0], [1.0, 1.0, 0.989, 0.99], [0.99, 1.0005, 0.99, 1.0]])
+    sig = Signal(-1, sl_dist=0.01, partial_prices=[(0.99, 0.5)], be_after_partial=True)
+    r = Backtester(b, OneShot(0, sig), IC, RC).run()
+    t = r.trades.iloc[0]
+    assert t.r == pytest.approx(0.5) and t.exit_reason == "trail_or_be"
+
+
+def test_daily_loss_limit_blocks():
+    rc = {**RC, "daily_loss_limit_pct": 0.5}
+    class Two(Strategy):
+        def on_bar(self, i, f, ctx):
+            return Signal(1, sl_dist=0.01, tp_r=5) if i in (0, 2) else None
+    b = bars([[1.0] * 4, [1.0, 1.0, 0.98, 0.98], [0.98] * 4, [0.98] * 4, [0.98] * 4])
+    r = Backtester(b, Two(), IC, rc).run()
+    assert len(r.trades) == 1 and "blocked_daily_loss_limit" in set(r.order_log.event)

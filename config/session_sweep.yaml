@@ -1,0 +1,28 @@
+# Boss's Session Sweep Strategy - round 1 baseline (spec defaults; judgment calls documented in
+# fxbt/strategies/session_sweep.py and reports/session_sweep/round1.md)
+initial_equity: 100000
+risk_pct: 0.5                 # spec: 0.5-1%; baseline uses the low end
+max_leverage: 30
+max_trades_per_day: 2         # one setup per traded session (London, NY)
+max_open: 1
+daily_loss_limit_pct: 1.0     # no new entries after -1% on the day (= 2 full losses at 0.5%)
+sessions: null                # the strategy handles its own session clock
+session_defs: {}
+close_outside_session: false
+flat_on_friday_utc_hour: 20
+spread_mult: 1.0
+slippage_mult: 1.0
+commission_mult: 1.0
+regime_tf: D1
+
+strategy:
+  name: session_sweep
+  timeframe: M5
+  params: {}
+
+news_filter:
+  enabled: false
+  categories: [NFP, CPI, FOMC, ECB, BOE, BOJ]
+  impacts: []
+  before_min: 30
+  after_min: 30

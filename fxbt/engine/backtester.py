@@ -34,6 +34,15 @@ class Signal:
     partials: list = field(default_factory=list)  # [(r_multiple, fraction_of_initial), ...]
     max_bars: int | None = None    # time stop
     tag: str = ""
+    # --- limit-order entries (None = market order at next open) ---
+    entry_limit: float | None = None   # resting limit price; fills when touched (bid for sells, ask for buys)
+    expire_at: pd.Timestamp | None = None   # unfilled limit is cancelled at the first bar opening >= this time
+    cancel_if: float | None = None     # cancel unfilled limit if price trades to this level first (e.g. the target)
+    partial_prices: list = field(default_factory=list)  # [(price, fraction_of_initial), ...]
+    be_after_partial: bool = False     # move stop to entry once any partial is taken
+    trail_after_partial: bool = False  # trailing stop only starts after a partial
+    exit_at: pd.Timestamp | None = None  # hard time exit (at the open of the first bar >= this time)
+    meta: dict = field(default_factory=dict)  # free-form info copied into the trade record
 
 
 @dataclass
@@ -106,16 +115,31 @@ class Backtester:
         trades = []
         eq_curve = np.empty(len(b))
         trades_today, cur_day = 0, None
+        day_start_eq = equity
+        dll = self.rc.get("daily_loss_limit_pct")   # block new entries after losing this % of day-start equity
+        limits: list[tuple[Signal, int]] = []        # resting limit orders
+        self.order_log = []
         n = len(b)
+
+        def blocked():
+            if len(positions) >= max_open:
+                return "max_open"
+            if max_tpd and trades_today >= max_tpd:
+                return "max_trades_per_day"
+            if dll is not None and (equity - day_start_eq) <= -dll / 100 * day_start_eq:
+                return "daily_loss_limit"
+            return None
 
         for i in range(n):
             if days[i] != cur_day:
-                cur_day, trades_today = days[i], 0
-            # 1) fill pending entries at this bar's open
+                cur_day, trades_today, day_start_eq = days[i], 0, equity
+            # 1) fill pending market entries at this bar's open
             for sig, si in pending:
-                if len(positions) >= max_open or (max_tpd and trades_today >= max_tpd):
+                if blocked():
+                    self.order_log.append({"time": idx[i], "tag": sig.tag, "event": "blocked_" + blocked(), **sig.meta})
                     continue
-                pos = self._open(sig, i, si, o[i], sp[i], equity)
+                fill = (o[i] + sp[i] if sig.side > 0 else o[i]) + sig.side * self._slip(o[i])
+                pos = self._open(sig, i, si, fill, equity)
                 if pos is not None:
                     positions.append(pos)
                     trades_today += 1
@@ -130,7 +154,46 @@ class Backtester:
                 else:
                     still.append(p)
             positions = still
-            # 3) forced exits on close (session end / friday)
+            # 3) resting limit orders
+            keep = []
+            for sig, si in limits:
+                side = sig.side
+                ev = None
+                if sig.expire_at is not None and idx[i] >= sig.expire_at:
+                    ev = "expired"
+                elif sig.cancel_if is not None and ((side < 0 and o[i] <= sig.cancel_if) or (side > 0 and o[i] + sp[i] >= sig.cancel_if)):
+                    ev = "cancelled_target_first"
+                else:
+                    touched = (h[i] >= sig.entry_limit) if side < 0 else (l[i] + sp[i] <= sig.entry_limit)
+                    if touched:
+                        why = blocked() or ("filter" if any(f(idx[i]) for f in self.entry_filters) else None)
+                        if why:
+                            ev = "blocked_" + why
+                        else:
+                            fill = max(o[i], sig.entry_limit) if side < 0 else min(o[i] + sp[i], sig.entry_limit)
+                            pos = self._open(sig, i, si, fill, equity)
+                            if pos is None:
+                                ev = "rejected"
+                            else:
+                                trades_today += 1
+                                ev = "filled"
+                                # conservative: stop may be hit on the fill bar; target is not credited on it
+                                stop_hit = (l[i] <= pos.sl) if side > 0 else (h[i] + sp[i] >= pos.sl)
+                                if stop_hit:
+                                    self._exit(pos, idx[i], o[i], sp[i], pos.units_open, "sl", exact_price=pos.sl - side * self._slip(o[i]))
+                                    equity += pos.realized - pos.costs
+                                    trades.append(self._record(pos, (idx[i], "sl"), feats))
+                                else:
+                                    pos.bars_held = 0
+                                    positions.append(pos)
+                    elif sig.cancel_if is not None and ((side < 0 and l[i] <= sig.cancel_if) or (side > 0 and h[i] + sp[i] >= sig.cancel_if)):
+                        ev = "cancelled_target_first"
+                if ev is None:
+                    keep.append((sig, si))
+                else:
+                    self.order_log.append({"time": idx[i], "tag": sig.tag, "event": ev, **sig.meta})
+            limits = keep
+            # 4) forced exits on close (session end / friday)
             force = None
             if close_out and self.windows and not any(S.in_window(hours[i], w) for w in self.windows):
                 force = "session_end"
@@ -144,32 +207,47 @@ class Backtester:
                     equity += p.realized - p.costs
                     trades.append(self._record(p, (idx[i], force), feats))
                 positions = []
-            # 4) mark-to-market equity at close
+            if force and limits:
+                for sig, si in limits:
+                    self.order_log.append({"time": idx[i], "tag": sig.tag, "event": "cancelled_" + force, **sig.meta})
+                limits = []
+            # 5) mark-to-market equity at close
             mtm = sum(self._to_account(p.side * p.units_open * ((c[i] if p.side > 0 else c[i] + sp[i]) - p.entry), c[i])
                       + p.realized - p.costs for p in positions)
             eq_curve[i] = equity + mtm
-            # 5) strategy decision on closed bar i -> fills at bar i+1 open
-            if i < n - 1 and not force:
+            # 6) strategy decision on closed bar i (always called so stateful strategies see every bar)
+            if i < n - 1:
+                ctx = {"positions": positions, "equity": equity, "trades_today": trades_today, "limits": limits}
+                sigs = self.strategy.on_bar(i, feats, ctx) or []
+                if isinstance(sigs, Signal):
+                    sigs = [sigs]
+                if not sigs or force:
+                    continue
                 if self.windows and not any(S.in_window(hours[i + 1], w) for w in self.windows):
                     continue
                 if max_tpd and trades_today >= max_tpd and days[i + 1] == cur_day:
                     continue
                 if any(f(idx[i + 1]) for f in self.entry_filters):
+                    for s_ in sigs:
+                        self.order_log.append({"time": idx[i], "tag": s_.tag, "event": "blocked_filter", **s_.meta})
                     continue
-                ctx = {"positions": positions, "equity": equity, "trades_today": trades_today}
-                sigs = self.strategy.on_bar(i, feats, ctx) or []
-                if isinstance(sigs, Signal):
-                    sigs = [sigs]
-                pending = [(s_, i) for s_ in sigs]
+                for s_ in sigs:
+                    if s_.entry_limit is not None:
+                        limits.append((s_, i))
+                        self.order_log.append({"time": idx[i], "tag": s_.tag, "event": "placed", **s_.meta})
+                    else:
+                        pending.append((s_, i))
 
         eq = pd.Series(eq_curve, index=idx, name="equity")
         tr = pd.DataFrame(trades)
-        return BacktestResult(tr, eq, float(self.rc.get("initial_equity", 100_000.0)), self.bars, self.rc, self.ic)
+        res = BacktestResult(tr, eq, float(self.rc.get("initial_equity", 100_000.0)), self.bars, self.rc, self.ic)
+        res.order_log = pd.DataFrame(self.order_log)
+        res.journal = pd.DataFrame(getattr(self.strategy, "journal", []))
+        return res
 
     # ---- order handling --------------------------------------------------------------------
-    def _open(self, sig: Signal, i, si, open_bid, spread, equity):
+    def _open(self, sig: Signal, i, si, fill, equity):
         side = sig.side
-        fill = (open_bid + spread if side > 0 else open_bid) + side * self._slip(open_bid)
         if sig.sl is not None:
             sl = sig.sl
         elif sig.sl_dist:
@@ -209,6 +287,9 @@ class Backtester:
         t = self.bars.index[i]
         # note: on the entry bar itself levels can be hit too (the fill was at that bar's open)
         side = p.side
+        if p.sig.exit_at is not None and t >= p.sig.exit_at:
+            self._exit(p, t, o, sp, p.units_open, "time_exit")
+            return (t, "time_exit")
         # executable prices for the exit side
         ex_o, ex_h, ex_l = (o, h, l) if side > 0 else (o + sp, h + sp, l + sp)
         slip = self._slip(o)
@@ -218,15 +299,18 @@ class Backtester:
             self._exit(p, t, o, sp, p.units_open, "sl" if abs(p.sl - (p.entry - side * p.risk_per_unit)) < 1e-12 else "trail_or_be", exact_price=px)
             return (t, p.fills[-1][0])
         # partial take-profits (limit orders: no slippage, gap gives better price)
-        for k, (r, frac) in enumerate(p.sig.partials):
+        plist = [(p.entry + side * r * p.risk_per_unit, frac, f"partial_{r}R") for r, frac in p.sig.partials] + \
+                [(lvl, frac, "partial_target") for lvl, frac in p.sig.partial_prices]
+        for k, (lvl, frac, name) in enumerate(plist):
             if k in p.partials_done:
                 continue
-            lvl = p.entry + side * r * p.risk_per_unit
             if side > 0 and ex_h >= lvl or side < 0 and ex_l <= lvl:
                 px = max(ex_o, lvl) if side > 0 else min(ex_o, lvl)
                 u = min(p.units * frac, p.units_open)
-                self._exit(p, t, o, sp, u, f"partial_{r}R", exact_price=px)
+                self._exit(p, t, o, sp, u, name, exact_price=px)
                 p.partials_done.add(k)
+                if p.sig.be_after_partial:
+                    p.sl = max(p.sl, p.entry) if side > 0 else min(p.sl, p.entry)
                 if p.units_open <= 1e-12:
                     return (t, "partials")
         # final target
@@ -242,7 +326,8 @@ class Backtester:
         best_r = p.best / p.risk_per_unit
         if p.sig.breakeven_r is not None and best_r >= p.sig.breakeven_r:
             p.sl = max(p.sl, p.entry) if side > 0 else min(p.sl, p.entry)
-        if p.sig.trail_dist and (p.sig.trail_after_r is None or best_r >= p.sig.trail_after_r):
+        if p.sig.trail_dist and (p.sig.trail_after_r is None or best_r >= p.sig.trail_after_r) \
+                and (not p.sig.trail_after_partial or p.partials_done):
             ext = (h if side > 0 else l + sp)
             new = ext - side * p.sig.trail_dist
             p.sl = max(p.sl, new) if side > 0 else min(p.sl, new)
@@ -261,6 +346,7 @@ class Backtester:
             "units": p.units, "risk_amount": p.risk_amount, "gross_pnl": p.realized, "costs": p.costs,
             "pnl": net, "r": net / p.risk_amount if p.risk_amount else np.nan,
             "exit_reason": reason, "bars_held": p.bars_held, "tag": p.sig.tag,
+            "partial_taken": bool(p.partials_done), **{f"m_{k}": v for k, v in p.sig.meta.items()},
         }
 
 
