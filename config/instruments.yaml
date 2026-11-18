@@ -1,0 +1,77 @@
+# Instrument definitions. point = Dukascopy price divisor; pip = size of 1 pip/point used for cost config.
+# Costs: spread_default (price units) is used only if no ask data; commission is per side per 1 unit notional
+# expressed as fraction of notional (commission_rate) or fixed per lot; slippage in price units per fill.
+start_default: "2012-01-01"
+instruments:
+  EURUSD:
+    source: histdata               # M1 bid; Dukascopy M1 is throttled from this box
+    histdata_symbol: EURUSD
+    spread_source: dukascopy_h1     # hourly bid/ask -> spread by year/month/hour
+    symbol: EURUSD
+    point: 100000
+    pip: 0.0001
+    start: "2012-01-01"
+    spread_default: 0.00010
+    commission_per_million: 35.0     # USD per 1M notional per side (typical ECN ~$3.5/lot/side)
+    slippage: 0.00002
+    quote_ccy: USD
+  GBPUSD:
+    source: histdata               # M1 bid; Dukascopy M1 is throttled from this box
+    histdata_symbol: GBPUSD
+    spread_source: dukascopy_h1     # hourly bid/ask -> spread by year/month/hour
+    symbol: GBPUSD
+    point: 100000
+    pip: 0.0001
+    start: "2012-01-01"
+    spread_default: 0.00014
+    commission_per_million: 35.0
+    slippage: 0.00003
+    quote_ccy: USD
+  USDJPY:
+    source: histdata               # M1 bid; Dukascopy M1 is throttled from this box
+    histdata_symbol: USDJPY
+    spread_source: dukascopy_h1     # hourly bid/ask -> spread by year/month/hour
+    symbol: USDJPY
+    point: 1000
+    pip: 0.01
+    start: "2012-01-01"
+    spread_default: 0.012
+    commission_per_million: 35.0
+    slippage: 0.003
+    quote_ccy: JPY
+  XAUUSD:
+    source: histdata               # M1 bid; Dukascopy M1 is throttled from this box
+    histdata_symbol: XAUUSD
+    spread_source: dukascopy_h1     # hourly bid/ask -> spread by year/month/hour
+    symbol: XAUUSD
+    point: 1000
+    pip: 0.1
+    start: "2012-01-01"
+    spread_default: 0.30
+    commission_per_million: 35.0
+    slippage: 0.05
+    quote_ccy: USD
+  SPX500:
+    source: histdata               # M1 bid; Dukascopy M1 is throttled from this box
+    histdata_symbol: SPXUSD
+    spread_source: dukascopy_h1     # hourly bid/ask -> spread by year/month/hour
+    symbol: USA500IDXUSD
+    point: 1000
+    pip: 1.0
+    start: "2012-01-01"
+    spread_default: 0.5
+    commission_per_million: 0.0      # CFD index: cost is in the spread
+    slippage: 0.25
+    quote_ccy: USD
+  BTCUSD:
+    source: bitstamp               # Dukascopy BTCUSD M1 only from ~mid-2017; Bitstamp has M1 back to 2011
+    symbol: btcusd
+    point: 1
+    pip: 1.0
+    start: "2014-01-01"            # pre-2014 liquidity too thin to trust
+    spread_default_pct: 0.0005     # 5 bps (Bitstamp data has no bid/ask -> spread is modelled)
+    spread_default: 0.0
+    commission_per_million: 1000.0 # 10 bps per side (typical spot taker / CFD-equivalent)
+    slippage_pct: 0.0002
+    slippage: 0.0
+    quote_ccy: USD
