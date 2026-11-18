@@ -1,0 +1,16 @@
+{"iterations": [
+ {"tag": "it1", "why": "Costs cause about 70% of the loss (-101R of -143R). Trades whose entry cost is 20%+ of risk lose even before costs. Entry-TF ATR stops are tight, so the spread is a large share of R.",
+  "cands": [
+   {"name": "skip if entry cost > 15% of risk", "P": {"maxcost": 0.15}},
+   {"name": "skip if entry cost > 10% of risk", "P": {"maxcost": 0.10}},
+   {"name": "stop floor/buffer on STRUCTURE-TF ATR (wider stop, same R targets)", "P": {"atr": "struct"}}]},
+ {"tag": "it2", "why": "By zone: FVG entries are about break-even before costs (-0.002R), while IFVG/OB entries ('any') lose -0.26/-0.18R before costs. Entering at the zone edge also gives the worst price.",
+  "cands": [
+   {"name": "FVG entries only (drop IFVG/OB 'any')", "P": {"eks": ["fvg"]}},
+   {"name": "limit at zone midpoint (consequent encroachment)", "P": {"entry": "ce"}}]},
+ {"tag": "it3", "why": "46% of trades die before reaching +1R (-490R), but trades that reach +1R make money. The 50% partial plus break-even at 1R caps the winners that fund the losers.",
+  "cands": [
+   {"name": "break-even later (at +1.5R), partial at 1R kept", "P": {"be_at": 1.5}},
+   {"name": "no partial; break-even at +1R; targets 2R/3R/liq", "P": {"part": 0.0, "tgts": ["2R", "3R", "liq"]}},
+   {"name": "trail stop 1R behind the best price after +1R", "P": {"trail": 1.0}}]}
+]}

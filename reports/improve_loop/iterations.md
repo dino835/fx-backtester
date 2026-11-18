@@ -1,0 +1,23 @@
+# Improvement loop: iteration ledger (discovery 2012-2021 only, walk-forward 4y train / 1y test, OOS 2016-2021)
+
+Family: ICT trend continuation, variants A/B/C, 48 configs per market. Each test year, each market picks its best train config. Results are pooled over XAUUSD, EURUSD, GBPUSD, USDJPY and SPX500.
+Keep rule: pooled OOS avg R at 1x must improve, AND the yearly avg R must be no more than 0.01R worse than the reference in at least 4 of 6 years.
+Candidates were pre-registered before the run (reports/improve_loop/loop_part1.json), and the keep rule picked the winners automatically.
+Multiple testing: 9 candidates in total (plus the baseline), which is 2,002 config Sharpes in the registry (trials.json). The deflated Sharpe is checked against all of them, with BH-FDR at q=0.10 across candidates.
+No 2022+ data was loaded: bars are clipped to before 2022-01-01, and the hold-out guard stayed locked.
+
+| # | why it failed | what changed | avg R 1x | avg R 1.5x | trades/wk/mkt | PF 1x | max DD (R) | years + | kept? |
+|---|---|---|---|---|---|---|---|---|---|
+| 0 | baseline | (none) | -0.145 | -0.198 | 0.63 | 0.73 | -152 | 0/6 | reference |
+| 1 | costs are ~70% of the loss (-101R of -143R); trades whose entry cost is 20%+ of risk lose even before costs | **skip a trade if its entry cost is more than 15% of risk** (decided at 1x) | **-0.086** | -0.120 | 0.45 | 0.83 | -75 | 2/6 | **yes** (holds 6/6 yrs) |
+| 1b | same | skip if cost > 10% of risk | -0.049 | -0.079 | 0.36 | 0.89 | -42 | 2/6 | no: better on average, but only 3/6 yrs held |
+| 1c | same | stop floor/buffer on structure-TF ATR (wider stop) | -0.149 | -0.202 | 0.66 | 0.72 | -162 | 0/6 | no |
+| 2 | IFVG/OB entries lose before costs (-0.26/-0.18R); FVG ~0 | FVG entries only | -0.087 | -0.122 | 0.47 | 0.82 | -80 | 2/6 | no (3/6 yrs) |
+| 2b | edge entry = worst price | limit at zone midpoint (CE) | -0.092 | -0.129 | 0.49 | 0.82 | -82 | 1/6 | no |
+| 3 | 46% of trades die before +1R (-490R); the partial plus break-even at 1R caps the winners | **move to break-even at +1.5R instead of +1R** (50% partial at 1R kept) | **-0.050** | -0.088 | 0.43 | 0.89 | -45 | 2/6 | **yes** (5/6 yrs) |
+| 3b | same | no partial, break-even at 1R, targets 2R/3R/liq | -0.093 | -0.123 | 0.45 | 0.81 | -84 | 2/6 | no |
+| 3c | same | trail 1R behind best price after +1R | -0.089 | -0.125 | 0.46 | 0.82 | -78 | 2/6 | no |
+
+**Current best (after iteration 3):** -0.050R at 1x, -0.088R at 1.5x, +0.009R before costs. Win rate 44%, PF 0.89, max DD -45R, 0.43 trades/week per market, cost 8.4% of risk.
+Yearly avg R at 1x: 2016 +0.006, 2017 -0.181, 2018 +0.090, 2019 -0.282, 2020 -0.020, 2021 -0.058.
+Deflated Sharpe 0.00; no candidate is significant under BH-FDR. **Still not profitable.** Overall, -0.145R improved to -0.050R, a gain of about 0.10R per trade, mostly from cutting costs.
