@@ -34,3 +34,11 @@ Markets XAUUSD, EURUSD, GBPUSD, USDJPY, SPX500 (no BTC). Discovery only: walk-fo
 - **Correlation:** daily R correlation between the two sleeves is 0.04. All sleeves: `daily_r_corr.md`.
 
 **Diagnosis headline:** only momentum ignition has a gross edge. Limit entries on breakout and fade families get filled mainly when the move fails, so they turn negative even before costs. The 10% cost cap removes almost every M5 signal outside the liquid hours. Frequency rose from 1.25 to 2.2 trades/week at an unchanged avg R. The target needs about 20 trades/week, roughly 9× more.
+
+**Proposed next iterations (5-8)**, one change each, all pre-registered:
+5. **M30 momentum sleeve with the same WF gate.** M15 only worked once gated; on M30, costs are a smaller share of risk, so the 10% cap rejects fewer signals.
+6. **Re-entry.** Allow a second signal per market per day per sleeve, only after the first trade is closed. Today it's one position at a time, and later ignitions are skipped.
+7. **A cost cap scaled to timeframe.** Keep the 10% cap on M5, but test 12.5% on M15/M30, because their limit fills pay the same spread on a bigger R. This tests whether the cap or the edge is what limits frequency.
+8. **More liquid markets for momentum only, if data can be added at no cost:** AUDUSD, USDCAD, EURJPY, plus an index such as GER40 or NAS100. Same gate. Momentum is the only family with a gross edge, so more markets is the cleanest way to get more trades.
+
+**Honest outlook:** each step so far added about 0.5-1 trade a week. 10 winners a week from momentum alone is unlikely without many more markets.
