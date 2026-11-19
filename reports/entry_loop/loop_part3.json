@@ -1,0 +1,6 @@
+{"fam": "mom", "iterations": [
+ {"tag": "it7", "why": "Limit-only MOM is positive (+0.039R) but has only 103 OOS trades (0.07/wk/pair): too rare to judge or trade. The 50% pullback entry has the best gross edge (+0.077R), so try to get more of those trades without changing the idea: a lower ignition threshold (k x 0.75, i.e. 1.5/2.25 ATR), or a shallower pullback (38% instead of 50%) that fills more often.",
+  "cands": [
+   {"name": "lower ignition threshold (k x 0.75), limit-only", "P": {"kscale": 0.75}},
+   {"name": "shallower pullback limit (38% retrace), limit-only", "P": {"pull": 0.382}}]}
+]}

@@ -1,0 +1,589 @@
+[
+ {
+  "name": "reference (current best)",
+  "fam": "mom",
+  "P": {
+   "maxcost": 0.1,
+   "part": 0.5,
+   "part_at": 1.0,
+   "be_at": 1.5,
+   "align": null,
+   "stop_mult": 1.0,
+   "tR": null,
+   "win": null,
+   "maxday": null,
+   "limonly": true
+  },
+  "filters": [],
+  "is_ref": true,
+  "metrics": {
+   "n": 103,
+   "per_week_per_pair": 0.06577266922094509,
+   "wr": 0.47572815533980584,
+   "exp0": 0.0771773035347184,
+   "exp1": 0.03860088305051036,
+   "exp15": 0.019092634865591002,
+   "pf1": 1.0843573868505423,
+   "maxdd": -8.009220676100268,
+   "years_pos": 3,
+   "n_years": 6,
+   "yearly_exp1": {
+    "2016": -0.16012237901395876,
+    "2017": 0.08748647906790201,
+    "2018": 0.20384094623349883,
+    "2019": -0.19002684094050765,
+    "2020": 0.17216280288639474,
+    "2021": -0.008626263550419825
+   },
+   "cost_pct": 6.799852929795337,
+   "p_one_sided": 0.35672608396602035,
+   "per_mkt": {
+    "XAUUSD": {
+     "n": 0,
+     "exp1": null
+    },
+    "EURUSD": {
+     "n": 56,
+     "exp1": -0.0002633973564021246
+    },
+    "GBPUSD": {
+     "n": 32,
+     "exp1": 0.019073057362160653
+    },
+    "USDJPY": {
+     "n": 6,
+     "exp1": 0.5850283165629154
+    },
+    "SPX500": {
+     "n": 9,
+     "exp1": -0.01442961431172766
+    }
+   },
+   "dsr": 5.808684346297888e-07,
+   "n_trials_total": 766,
+   "n_candidates_total": 21,
+   "bh_sig_total": 0
+  },
+  "picks": [
+   [
+    "XAUUSD",
+    2016,
+    null
+   ],
+   [
+    "XAUUSD",
+    2017,
+    null
+   ],
+   [
+    "XAUUSD",
+    2018,
+    null
+   ],
+   [
+    "XAUUSD",
+    2019,
+    null
+   ],
+   [
+    "XAUUSD",
+    2020,
+    null
+   ],
+   [
+    "XAUUSD",
+    2021,
+    null
+   ],
+   [
+    "EURUSD",
+    2016,
+    "2.0|lim|2.0"
+   ],
+   [
+    "EURUSD",
+    2017,
+    "2.0|lim|3.0"
+   ],
+   [
+    "EURUSD",
+    2018,
+    "2.0|lim|2.0"
+   ],
+   [
+    "EURUSD",
+    2019,
+    "2.0|lim|2.0"
+   ],
+   [
+    "EURUSD",
+    2020,
+    "2.0|lim|3.0"
+   ],
+   [
+    "EURUSD",
+    2021,
+    "2.0|lim|2.0"
+   ],
+   [
+    "GBPUSD",
+    2016,
+    null
+   ],
+   [
+    "GBPUSD",
+    2017,
+    "3.0|lim|2.0"
+   ],
+   [
+    "GBPUSD",
+    2018,
+    "3.0|lim|2.0"
+   ],
+   [
+    "GBPUSD",
+    2019,
+    "3.0|lim|2.0"
+   ],
+   [
+    "GBPUSD",
+    2020,
+    "3.0|lim|3.0"
+   ],
+   [
+    "GBPUSD",
+    2021,
+    "2.0|lim|3.0"
+   ],
+   [
+    "USDJPY",
+    2016,
+    null
+   ],
+   [
+    "USDJPY",
+    2017,
+    "2.0|lim|3.0"
+   ],
+   [
+    "USDJPY",
+    2018,
+    null
+   ],
+   [
+    "USDJPY",
+    2019,
+    null
+   ],
+   [
+    "USDJPY",
+    2020,
+    null
+   ],
+   [
+    "USDJPY",
+    2021,
+    null
+   ],
+   [
+    "SPX500",
+    2016,
+    null
+   ],
+   [
+    "SPX500",
+    2017,
+    null
+   ],
+   [
+    "SPX500",
+    2018,
+    null
+   ],
+   [
+    "SPX500",
+    2019,
+    null
+   ],
+   [
+    "SPX500",
+    2020,
+    null
+   ],
+   [
+    "SPX500",
+    2021,
+    "2.0|lim|3.0"
+   ]
+  ]
+ },
+ {
+  "name": "portfolio MOM + ORB (each selected on its own, same management)",
+  "fam": "mom+orb",
+  "P": {
+   "maxcost": 0.1,
+   "part": 0.5,
+   "part_at": 1.0,
+   "be_at": 1.5,
+   "align": null,
+   "stop_mult": 1.0,
+   "tR": null,
+   "win": null,
+   "maxday": null,
+   "limonly": true
+  },
+  "filters": [],
+  "metrics": {
+   "n": 1234,
+   "per_week_per_pair": 0.7879948914431674,
+   "wr": 0.45948136142625606,
+   "exp0": 0.02695198719784494,
+   "exp1": -0.03189280207622204,
+   "exp15": -0.0616732921088822,
+   "pf1": 0.9265162996995044,
+   "maxdd": -61.470022471377995,
+   "years_pos": 3,
+   "n_years": 6,
+   "yearly_exp1": {
+    "2016": -0.16216190444142795,
+    "2017": -0.05293998606919733,
+    "2018": 0.025354637575904,
+    "2019": -0.03218787045568576,
+    "2020": 0.003994226578704761,
+    "2021": 0.01854749204439108
+   },
+   "cost_pct": 5.465870038716377,
+   "p_one_sided": 0.88235168931351,
+   "per_mkt": {
+    "XAUUSD": {
+     "n": 203,
+     "exp1": -0.009840347885949296
+    },
+    "EURUSD": {
+     "n": 148,
+     "exp1": -0.0023051142701122867
+    },
+    "GBPUSD": {
+     "n": 217,
+     "exp1": -0.15734050552339837
+    },
+    "USDJPY": {
+     "n": 76,
+     "exp1": 0.0033674212010387635
+    },
+    "SPX500": {
+     "n": 590,
+     "exp1": -0.005305092443957927
+    }
+   },
+   "dsr": 0.0,
+   "n_trials_total": 766,
+   "n_candidates_total": 21,
+   "bh_sig_total": 0
+  },
+  "picks": [
+   [
+    "XAUUSD",
+    2016,
+    null
+   ],
+   [
+    "XAUUSD",
+    2017,
+    null
+   ],
+   [
+    "XAUUSD",
+    2018,
+    null
+   ],
+   [
+    "XAUUSD",
+    2019,
+    null
+   ],
+   [
+    "XAUUSD",
+    2020,
+    null
+   ],
+   [
+    "XAUUSD",
+    2021,
+    null
+   ],
+   [
+    "EURUSD",
+    2016,
+    "2.0|lim|2.0"
+   ],
+   [
+    "EURUSD",
+    2017,
+    "2.0|lim|3.0"
+   ],
+   [
+    "EURUSD",
+    2018,
+    "2.0|lim|2.0"
+   ],
+   [
+    "EURUSD",
+    2019,
+    "2.0|lim|2.0"
+   ],
+   [
+    "EURUSD",
+    2020,
+    "2.0|lim|3.0"
+   ],
+   [
+    "EURUSD",
+    2021,
+    "2.0|lim|2.0"
+   ],
+   [
+    "GBPUSD",
+    2016,
+    null
+   ],
+   [
+    "GBPUSD",
+    2017,
+    "3.0|lim|2.0"
+   ],
+   [
+    "GBPUSD",
+    2018,
+    "3.0|lim|2.0"
+   ],
+   [
+    "GBPUSD",
+    2019,
+    "3.0|lim|2.0"
+   ],
+   [
+    "GBPUSD",
+    2020,
+    "3.0|lim|3.0"
+   ],
+   [
+    "GBPUSD",
+    2021,
+    "2.0|lim|3.0"
+   ],
+   [
+    "USDJPY",
+    2016,
+    null
+   ],
+   [
+    "USDJPY",
+    2017,
+    "2.0|lim|3.0"
+   ],
+   [
+    "USDJPY",
+    2018,
+    null
+   ],
+   [
+    "USDJPY",
+    2019,
+    null
+   ],
+   [
+    "USDJPY",
+    2020,
+    null
+   ],
+   [
+    "USDJPY",
+    2021,
+    null
+   ],
+   [
+    "SPX500",
+    2016,
+    null
+   ],
+   [
+    "SPX500",
+    2017,
+    null
+   ],
+   [
+    "SPX500",
+    2018,
+    null
+   ],
+   [
+    "SPX500",
+    2019,
+    null
+   ],
+   [
+    "SPX500",
+    2020,
+    null
+   ],
+   [
+    "SPX500",
+    2021,
+    "2.0|lim|3.0"
+   ],
+   [
+    "XAUUSD",
+    2016,
+    "60|False|opp"
+   ],
+   [
+    "XAUUSD",
+    2017,
+    "60|False|opp"
+   ],
+   [
+    "XAUUSD",
+    2018,
+    "60|False|opp"
+   ],
+   [
+    "XAUUSD",
+    2019,
+    "60|False|opp"
+   ],
+   [
+    "XAUUSD",
+    2020,
+    "60|False|opp"
+   ],
+   [
+    "XAUUSD",
+    2021,
+    "30|False|opp"
+   ],
+   [
+    "EURUSD",
+    2016,
+    "30|False|mid"
+   ],
+   [
+    "EURUSD",
+    2017,
+    "30|False|mid"
+   ],
+   [
+    "EURUSD",
+    2018,
+    "30|False|mid"
+   ],
+   [
+    "EURUSD",
+    2019,
+    "60|True|opp"
+   ],
+   [
+    "EURUSD",
+    2020,
+    "60|True|opp"
+   ],
+   [
+    "EURUSD",
+    2021,
+    "60|False|opp"
+   ],
+   [
+    "GBPUSD",
+    2016,
+    "60|False|opp"
+   ],
+   [
+    "GBPUSD",
+    2017,
+    "60|True|opp"
+   ],
+   [
+    "GBPUSD",
+    2018,
+    "60|True|opp"
+   ],
+   [
+    "GBPUSD",
+    2019,
+    "60|False|mid"
+   ],
+   [
+    "GBPUSD",
+    2020,
+    "60|False|mid"
+   ],
+   [
+    "GBPUSD",
+    2021,
+    "60|False|mid"
+   ],
+   [
+    "USDJPY",
+    2016,
+    "60|True|opp"
+   ],
+   [
+    "USDJPY",
+    2017,
+    "30|False|mid"
+   ],
+   [
+    "USDJPY",
+    2018,
+    "30|False|mid"
+   ],
+   [
+    "USDJPY",
+    2019,
+    "30|False|mid"
+   ],
+   [
+    "USDJPY",
+    2020,
+    "30|False|mid"
+   ],
+   [
+    "USDJPY",
+    2021,
+    "60|False|opp"
+   ],
+   [
+    "SPX500",
+    2016,
+    "60|False|opp"
+   ],
+   [
+    "SPX500",
+    2017,
+    "60|False|opp"
+   ],
+   [
+    "SPX500",
+    2018,
+    "60|False|opp"
+   ],
+   [
+    "SPX500",
+    2019,
+    "60|False|opp"
+   ],
+   [
+    "SPX500",
+    2020,
+    "60|False|opp"
+   ],
+   [
+    "SPX500",
+    2021,
+    "60|False|opp"
+   ]
+  ],
+  "years_hold": 3,
+  "keep": false
+ }
+]

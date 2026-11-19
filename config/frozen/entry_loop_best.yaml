@@ -1,0 +1,42 @@
+# Frozen 2026-11-19 (UTC+1) after entry-signal loop iteration 8 (stalled). DO NOT TUNE.
+# Selected on 2012-2021 walk-forward only; 2022+ not touched by this loop (already used once by earlier rounds).
+# Final judge: forward paper test (reports/entry_loop/paper_test_plan.md). Paper test NOT started.
+name: entry_loop_best
+family: mom_pullback   # momentum ignition + 38% pullback limit (scripts/entry_loop.py sig_mom, limonly)
+timeframe: M5
+instruments: [XAUUSD, EURUSD, GBPUSD, USDJPY, SPX500]
+active_hours_ny:
+  fx_gold: "02:00-12:00"
+  spx500: "09:45-15:30"
+trigger: "M5 bar range >= k x ATR14(M5) and close in the outer 25% of the bar in its direction"
+entry:
+  type: limit
+  retrace: 0.382          # of the ignition bar's range, from its close-side extreme
+  wait_bars: 6            # cancel if unfilled after 6 bars or if the stop is hit first
+  one_position_per_instrument: true
+stop: "beyond the ignition bar's far extreme + 0.1 x ATR14"
+cost_cap: 0.10            # skip if est. spread+slippage+commission > 10% of risk
+management:
+  partial: {fraction: 0.5, at_R: 1.0}
+  breakeven_at_R: 1.5
+  flat_time_ny: {fx_gold: "16:00", spx500: "15:55"}
+# Per-market parameters = walk-forward pick for the next year (train 2018-2021, score = mean R - 1 SE at 1x)
+per_market:
+  XAUUSD: {k_atr: 2.0, target_R: 2.0}
+  EURUSD: {k_atr: 2.0, target_R: 2.0}
+  GBPUSD: {k_atr: 2.0, target_R: 2.0}
+  USDJPY: {k_atr: 2.0, target_R: 3.0}
+  SPX500: {k_atr: 2.0, target_R: 2.0}
+evidence_2016_2021_oos:
+  trades: 392
+  trades_per_week_per_pair: 0.25
+  win_rate: 0.49
+  avgR: {x0: 0.089, x1: 0.046, x1_5: 0.008}
+  pf_1x: 1.10
+  max_dd_R: -31.1
+  years_positive: "3/6"
+  yearly_avgR_1x: {2016: 0.026, 2017: -0.087, 2018: -0.180, 2019: -0.032, 2020: 0.212, 2021: 0.255}
+  p_one_sided: 0.19
+  deflated_sharpe: 0.00
+  trials: {candidates: 25, config_sharpes: 846}
+  caveat: "not statistically significant; frozen only because the paper test is cheap and is the final judge"

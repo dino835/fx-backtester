@@ -30,7 +30,7 @@ REG = OUT / "trials.json"
 INSTS = ["XAUUSD", "EURUSD", "GBPUSD", "USDJPY", "SPX500"]
 FAMS = ["orb", "vwap", "mom", "asia"]
 TEST_YEARS = list(range(2016, 2022)); CMS = (0.0, 1.0, 1.5)
-BASE_P = dict(maxcost=0.15, part=0.5, part_at=1.0, be_at=1.5, align=None, stop_mult=1.0, tR=None, win=None, maxday=None)
+BASE_P = dict(maxcost=0.15, part=0.5, part_at=1.0, be_at=1.5, align=None, stop_mult=1.0, tR=None, win=None, maxday=None, cheap=False, confirm=False, limonly=False, kscale=1.0, pull=0.5)
 GRIDS = {"orb": list(itertools.product([30, 60], [False, True], ["opp", "mid"])),
          "vwap": list(itertools.product([2.0, 2.5], ["out", "back"], ["twap", "2R"])),
          "mom": list(itertools.product([2.0, 3.0], ["mkt", "lim"], [2.0, 3.0])),
@@ -63,7 +63,12 @@ def prep(inst):
     dtr = np.maximum(g.h, g.c.shift(1)) - np.minimum(g.l, g.c.shift(1)); datr = dtr.rolling(14).mean()
     atrp = datr.rolling(252, min_periods=60).rank(pct=True).shift(1).to_numpy()
     er = (g.c.diff(20) / g.c.diff().abs().rolling(20).sum()).shift(1).to_numpy()
-    return dict(inst=inst, ic=ic, o=o, h=h, l=l, c=c, sp=sp, atr=atr, dix=dix, nd=nd, days=days, lmL=lm["L"], lmN=lm["N"],
+    # trailing "cheap hour" reference: median of the daily mean spread for this clock hour over the previous 250 trading days
+    hr = b.index.hour.to_numpy()
+    dh = pd.DataFrame({"d": dix, "hr": hr, "sp": sp}).groupby(["hr", "d"]).sp.mean()
+    ref = dh.groupby(level=0, group_keys=False).apply(lambda x: x.rolling(250, min_periods=60).median().shift(1))
+    spmed = ref.reindex(pd.MultiIndex.from_arrays([hr, dix])).to_numpy()
+    return dict(inst=inst, ic=ic, o=o, h=h, l=l, c=c, sp=sp, atr=atr, spmed=spmed, dix=dix, nd=nd, days=days, lmL=lm["L"], lmN=lm["N"],
                 year=days.year.to_numpy(), dow=days.day_of_week.to_numpy(), datr=datr.shift(1).to_numpy(), atrp=atrp, er=er,
                 dts=days.asi8 if days.asi8.max() > 1e17 else days.asi8 * 1000)
 
@@ -233,13 +238,28 @@ def pkey(P): return hashlib.md5(json.dumps(P, sort_keys=True).encode()).hexdiges
 def job(args):
     inst, fam, Ps = args
     D = prep(inst); res = {}
-    sigs = {cfg: SIGF[fam](D, cfg) for cfg in GRIDS[fam]}
+    sigs = {}
     SC = {"London": 0, "NY": 1, "Asia": 2}
     for P in Ps:
         cf = {}
-        for cfg, S in sigs.items():
+        ks = P.get("kscale", 1.0) if fam == "mom" else 1.0
+        for cfg in GRIDS[fam]:
+            gcfg = (cfg[0] * ks, *cfg[1:]) if fam == "mom" else cfg
+            if gcfg not in sigs: sigs[gcfg] = SIGF[fam](D, gcfg)
+            S = sigs[gcfg]
+            if P.get("limonly") and fam == "mom" and cfg[1] != "lim": continue
             rows, last, cnt = [], -1, {}
             for s in S:
+                if P.get("confirm") and s["etype"] == "mkt":          # one confirming close beyond the signal bar's close, enter a bar later
+                    i0 = s["i"]
+                    if i0 + 2 >= s["ex"] or not (D["c"][i0 + 1] - D["c"][i0]) * s["side"] > 0: continue
+                    s = {**s, "i": i0 + 1}
+                if fam == "mom" and s["etype"] == "lim" and P.get("pull", 0.5) != 0.5:
+                    hb, lb = D["h"][s["i"]], D["l"][s["i"]]
+                    s = {**s, "lim": hb - P["pull"] * (hb - lb) if s["side"] > 0 else lb + P["pull"] * (hb - lb)}
+                if fam == "mom" and s["etype"] == "lim" and P.get("expb"):
+                    s = {**s, "exp": s["i"] + 1 + P["expb"]}
+                if P.get("cheap") and not (D["sp"][s["i"]] <= D["spmed"][s["i"]]): continue
                 if s["i"] <= last: continue
                 d = D["dix"][s["i"]]
                 if P["maxday"] and cnt.get(d, 0) >= P["maxday"]: continue
@@ -331,10 +351,11 @@ def run_cands(tag, cands, save=False):
     """cands: list of dict(name, fam, P (full), filters). Returns results list."""
     jobs = {}
     for c in cands:
-        for inst in INSTS:
-            if c["fam"] == "asia" and inst == "SPX500": continue
-            jobs.setdefault((inst, c["fam"]), [])
-            if c["P"] not in jobs[(inst, c["fam"])]: jobs[(inst, c["fam"])].append(c["P"])
+        for fam in c["fam"].split("+"):
+            for inst in INSTS:
+                if fam == "asia" and inst == "SPX500": continue
+                jobs.setdefault((inst, fam), [])
+                if c["P"] not in jobs[(inst, fam)]: jobs[(inst, fam)].append(c["P"])
     with Pool(4) as p:
         out = p.map(job, [(i, f, Ps) for (i, f), Ps in jobs.items()], chunksize=1)
     RR = {}
@@ -343,9 +364,12 @@ def run_cands(tag, cands, save=False):
     reg = json.loads(REG.read_text()) if REG.exists() else []
     results = []
     for c in cands:
-        R = RR[(c["fam"], pkey(c["P"]))]
-        O, picks, srs = evaluate(R, c["fam"], c["filters"])
-        m = metrics(O, len(R))
+        Os, picks, srs = [], [], []
+        for fam in c["fam"].split("+"):              # a portfolio = each family selected on its own, OOS trades pooled
+            R = RR[(fam, pkey(c["P"]))]
+            O1, p1, s1 = evaluate(R, fam, c["filters"]); Os.append(O1.assign(fam=fam)); picks += p1; srs += s1
+        O = pd.concat(Os, ignore_index=True)
+        m = metrics(O, len(INSTS))
         if not c.get("is_ref"): reg.append({"tag": tag, "cand": c["name"], "srs": srs, "p": m.get("p_one_sided", 1.0)})
         results.append({**{k: v for k, v in c.items()}, "metrics": m, "picks": picks, "r1": O.r1.tolist() if len(O) else []})
         if save: O.to_pickle(ROOT / "data" / f"entry_oos_{tag}_{c['name'].split(':')[0].strip()}.pkl")

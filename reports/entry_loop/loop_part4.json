@@ -1,0 +1,6 @@
+{"fam": "mom", "iterations": [
+ {"tag": "it8", "why": "Going from a 50% to a 38% pullback nearly 4x'd the fills (103 to 392) and raised avg R, so fill rate is the binding constraint for pullback entries. Last iteration: get more fills either with an even shallower 25% pullback or by letting the 38% limit order wait 12 bars instead of 6.",
+  "cands": [
+   {"name": "25% pullback limit", "P": {"pull": 0.25}},
+   {"name": "38% pullback, limit waits 12 bars (was 6)", "P": {"expb": 12}}]}
+]}

@@ -1,0 +1,13 @@
+{"fam": "mom", "iterations": [
+ {"tag": "it4", "why": "Costs (~0.09R/trade) still exceed the thin gross edge (+0.038R), and expensive entries are bad entries. Only take entries when the spread is at or below that market's trailing median for the clock hour (fixed rule; no effect for gold/SPX, whose spreads are flat defaults), or tighten the cap to 7.5%.",
+  "cands": [
+   {"name": "cheapest hours only (spread <= trailing 250-day median for that hour)", "P": {"cheap": true}},
+   {"name": "cost cap 7.5%", "P": {"maxcost": 0.075}}]},
+ {"tag": "it5", "why": "33-41% of trades are stopped before +0.5R, so many signals have no follow-through. Require one confirming close beyond the signal bar's close (enter a bar later), or use only the 50%-pullback limit entry (no market entries).",
+  "cands": [
+   {"name": "one confirming close before entry", "P": {"confirm": true}},
+   {"name": "limit (50% pullback) entries only", "P": {"limonly": true}}]},
+ {"tag": "it6", "why": "MOM and ORB have the most gross edge (+0.038R and +0.022R after the cap step) and different triggers. A portfolio adds frequency; keep it only if pooled avg R improves.",
+  "cands": [
+   {"name": "portfolio MOM + ORB (each selected on its own, same management)", "fam": "mom+orb"}]}
+]}
