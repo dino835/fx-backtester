@@ -1,0 +1,27 @@
+{"iterations": [
+ {"tag": "it1", "change": "cheaper execution on the other families: ORB, Asia breakout and VWAP fade traded only with limit/pullback entries (+10% cost cap, partial 1R, BE 1.5R); each added only if its own OOS avg R at 1x >= 0",
+  "why": "MOM only became positive when it switched to 38%-pullback limit entries; the other three families had a small gross edge (+0.005..+0.022R) that market entries + costs (~0.09R) wiped out.",
+  "sleeves": [
+   {"name": "orb limit (38% retrace / retest of OR edge)", "fam": "orb_l"},
+   {"name": "asia limit (38% retrace / retest of range edge)", "fam": "asia_l"},
+   {"name": "vwap fade limit (0.25 / 0.5 ATR better)", "fam": "vwap_l"}],
+  "cands": [
+   {"name": "MOM + every eligible limit sleeve", "add": ["orb limit (38% retrace / retest of OR edge)", "asia limit (38% retrace / retest of range edge)", "vwap fade limit (0.25 / 0.5 ATR better)"]}]},
+ {"tag": "it2", "change": "more sessions for the momentum pullback: Asia session (19:00-02:00 NY) on USDJPY + XAUUSD, and the NY afternoon (12:00-15:30 NY) on FX + gold, each as its own sleeve",
+  "why": "the frozen MOM only trades 02:00-12:00 NY (FX/gold); more hours = more signals with the same rule, if costs in those hours allow it.",
+  "sleeves": [
+   {"name": "mom pullback, Asia session (JPY, gold)", "fam": "mom_asia"},
+   {"name": "mom pullback, NY afternoon (FX, gold)", "fam": "mom_pm"}],
+  "cands": [
+   {"name": "+ Asia-session MOM", "add": ["mom pullback, Asia session (JPY, gold)"]},
+   {"name": "+ NY-afternoon MOM", "add": ["mom pullback, NY afternoon (FX, gold)"]},
+   {"name": "+ both", "add": ["mom pullback, Asia session (JPY, gold)", "mom pullback, NY afternoon (FX, gold)"]}]},
+ {"tag": "it3", "change": "wider momentum net: an M15 momentum-pullback sleeve (same rule on M15 bars, limit waits 6 M15 bars) OR a lower M5 trigger (k x 0.75) replacing the frozen M5 sleeve",
+  "why": "the trigger (>= 2-3 ATR bar) is rare; M15 bars see ignitions the M5 filter misses and have costs that are a smaller share of risk.",
+  "sleeves": [
+   {"name": "mom15 pullback", "fam": "mom15"},
+   {"name": "mom pullback, k x 0.75", "fam": "mom", "P": {"kscale": 0.75}}],
+  "cands": [
+   {"name": "+ M15 MOM sleeve", "add": ["mom15 pullback"]},
+   {"name": "M5 MOM trigger k x 0.75 (replaces frozen M5 sleeve)", "add": ["mom pullback, k x 0.75"], "drop": ["mom pullback (frozen)"]}]}
+]}

@@ -1,0 +1,11 @@
+{"iterations": [
+ {"tag": "it4", "change": "walk-forward market gate on the momentum sleeves: a market trades a sleeve in year y only if that sleeve's picked config was positive at 1x on y-4..y-1; applied to M5 MOM (frozen or k x 0.75) + M15 MOM together",
+  "why": "it1-3 diagnosis: the limit versions of ORB/VWAP/Asia are negative even before costs (fills come from failing breakouts), so only momentum has a gross edge. M15 MOM has +0.031R gross but -0.026R net with USDJPY/EURUSD/gold dragging; the k x 0.75 trigger raised avg R (+0.054) but USDJPY (-0.149) cost it the years test. Losses cluster in market cells that were already negative in the training years, so gate cells walk-forward instead of picking markets by hand.",
+  "sleeves": [
+   {"name": "mom pullback (frozen), WF market gate", "fam": "mom", "P": {}, "gate": "train_mean_pos"},
+   {"name": "mom pullback k x 0.75, WF market gate", "fam": "mom", "P": {"kscale": 0.75}, "gate": "train_mean_pos"},
+   {"name": "mom15 pullback, WF market gate", "fam": "mom15", "gate": "train_mean_pos"}],
+  "cands": [
+   {"name": "gated frozen M5 MOM + gated M15 MOM", "add": ["mom pullback (frozen), WF market gate", "mom15 pullback, WF market gate"], "drop": ["mom pullback (frozen)"]},
+   {"name": "gated k x 0.75 M5 MOM + gated M15 MOM", "add": ["mom pullback k x 0.75, WF market gate", "mom15 pullback, WF market gate"], "drop": ["mom pullback (frozen)"]}]}
+]}

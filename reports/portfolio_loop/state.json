@@ -1,0 +1,554 @@
+{
+ "sleeves": [
+  {
+   "name": "mom pullback k x 0.75, WF market gate",
+   "fam": "mom",
+   "P": {
+    "maxcost": 0.1,
+    "part": 0.5,
+    "part_at": 1.0,
+    "be_at": 1.5,
+    "align": null,
+    "stop_mult": 1.0,
+    "tR": null,
+    "win": null,
+    "maxday": null,
+    "cheap": false,
+    "confirm": false,
+    "limonly": true,
+    "kscale": 0.75,
+    "pull": 0.382
+   },
+   "gate": "train_mean_pos"
+  },
+  {
+   "name": "mom15 pullback, WF market gate",
+   "fam": "mom15",
+   "gate": "train_mean_pos",
+   "P": {
+    "maxcost": 0.1,
+    "part": 0.5,
+    "part_at": 1.0,
+    "be_at": 1.5,
+    "align": null,
+    "stop_mult": 1.0,
+    "tR": null,
+    "win": null,
+    "maxday": null,
+    "cheap": false,
+    "confirm": false,
+    "limonly": true,
+    "kscale": 1.0,
+    "pull": 0.382
+   }
+  }
+ ],
+ "ledger": [
+  {
+   "tag": "it1",
+   "why": "MOM only became positive when it switched to 38%-pullback limit entries; the other three families had a small gross edge (+0.005..+0.022R) that market entries + costs (~0.09R) wiped out.",
+   "change": "cheaper execution on the other families: ORB, Asia breakout and VWAP fade traded only with limit/pullback entries (+10% cost cap, partial 1R, BE 1.5R); each added only if its own OOS avg R at 1x >= 0",
+   "kept": null,
+   "ref": {
+    "n": 392,
+    "per_week_per_pair": 0.2503192848020434,
+    "wr": 0.4897959183673469,
+    "exp0": 0.08867208717892634,
+    "exp1": 0.04555200720603519,
+    "exp15": 0.007708863062775273,
+    "pf1": 1.1004554062577434,
+    "maxdd": -31.141433015356373,
+    "years_pos": 3,
+    "n_years": 6,
+    "yearly_exp1": {
+     "2016": 0.025793422770939503,
+     "2017": -0.08651399482376047,
+     "2018": -0.17995697206190014,
+     "2019": -0.031591552104196986,
+     "2020": 0.21193648139617094,
+     "2021": 0.25498795387682965
+    },
+    "cost_pct": 6.812558350103265,
+    "p_one_sided": 0.19385121740999245,
+    "per_mkt": {
+     "XAUUSD": {
+      "n": 37,
+      "exp1": 0.017474776608143592
+     },
+     "EURUSD": {
+      "n": 139,
+      "exp1": 0.04831714544610061
+     },
+     "GBPUSD": {
+      "n": 116,
+      "exp1": 0.05946919282545716
+     },
+     "USDJPY": {
+      "n": 65,
+      "exp1": -0.12919311391527596
+     },
+     "SPX500": {
+      "n": 35,
+      "exp1": 0.34265322599989695
+     }
+    },
+    "trades_wk": 1.251596424010217,
+    "winners_wk": 0.6130268199233717,
+    "yearly_tot1": {
+     "2016": 2.553548854323012,
+     "2017": -5.882951648015711,
+     "2018": -9.71767649134261,
+     "2019": -1.1057043236468949,
+     "2020": 13.140061846562599,
+     "2021": 18.869108586885396
+    },
+    "dsr": 0.0,
+    "n_trials_total": 1057,
+    "n_candidates_total": 28
+   },
+   "best_name": null,
+   "best": null,
+   "sleeves_alone": {
+    "mom pullback (frozen)": {
+     "n": 392,
+     "exp1": 0.04555200720603519,
+     "exp15": 0.007708863062775273,
+     "trades_wk": 1.251596424010217,
+     "winners_wk": 0.6130268199233717,
+     "years_pos": 3,
+     "pf1": 1.1004554062577434
+    },
+    "orb limit (38% retrace / retest of OR edge)": {
+     "n": 936,
+     "exp1": -0.12928881683119056,
+     "exp15": -0.15090268694161554,
+     "trades_wk": 2.9885057471264367,
+     "winners_wk": 1.251596424010217,
+     "years_pos": 0,
+     "pf1": 0.7459597235481212
+    },
+    "asia limit (38% retrace / retest of range edge)": {
+     "n": 1637,
+     "exp1": -0.05802229776673188,
+     "exp15": -0.07985657267593896,
+     "trades_wk": 5.22669220945083,
+     "winners_wk": 2.3371647509578546,
+     "years_pos": 0,
+     "pf1": 0.8727246119680877
+    },
+    "vwap fade limit (0.25 / 0.5 ATR better)": {
+     "n": 1192,
+     "exp1": -0.10155489186245528,
+     "exp15": -0.12040746320094077,
+     "trades_wk": 3.8058748403575993,
+     "winners_wk": 1.5868454661558111,
+     "years_pos": 1,
+     "pf1": 0.7987176706774359
+    }
+   }
+  },
+  {
+   "tag": "it2",
+   "why": "the frozen MOM only trades 02:00-12:00 NY (FX/gold); more hours = more signals with the same rule, if costs in those hours allow it.",
+   "change": "more sessions for the momentum pullback: Asia session (19:00-02:00 NY) on USDJPY + XAUUSD, and the NY afternoon (12:00-15:30 NY) on FX + gold, each as its own sleeve",
+   "kept": null,
+   "ref": {
+    "n": 392,
+    "per_week_per_pair": 0.2503192848020434,
+    "wr": 0.4897959183673469,
+    "exp0": 0.08867208717892634,
+    "exp1": 0.04555200720603519,
+    "exp15": 0.007708863062775273,
+    "pf1": 1.1004554062577434,
+    "maxdd": -31.141433015356373,
+    "years_pos": 3,
+    "n_years": 6,
+    "yearly_exp1": {
+     "2016": 0.025793422770939503,
+     "2017": -0.08651399482376047,
+     "2018": -0.17995697206190014,
+     "2019": -0.031591552104196986,
+     "2020": 0.21193648139617094,
+     "2021": 0.25498795387682965
+    },
+    "cost_pct": 6.812558350103265,
+    "p_one_sided": 0.19385121740999245,
+    "per_mkt": {
+     "XAUUSD": {
+      "n": 37,
+      "exp1": 0.017474776608143592
+     },
+     "EURUSD": {
+      "n": 139,
+      "exp1": 0.04831714544610061
+     },
+     "GBPUSD": {
+      "n": 116,
+      "exp1": 0.05946919282545716
+     },
+     "USDJPY": {
+      "n": 65,
+      "exp1": -0.12919311391527596
+     },
+     "SPX500": {
+      "n": 35,
+      "exp1": 0.34265322599989695
+     }
+    },
+    "trades_wk": 1.251596424010217,
+    "winners_wk": 0.6130268199233717,
+    "yearly_tot1": {
+     "2016": 2.553548854323012,
+     "2017": -5.882951648015711,
+     "2018": -9.71767649134261,
+     "2019": -1.1057043236468949,
+     "2020": 13.140061846562599,
+     "2021": 18.869108586885396
+    },
+    "dsr": 0.0,
+    "n_trials_total": 1081,
+    "n_candidates_total": 30
+   },
+   "best_name": null,
+   "best": null,
+   "sleeves_alone": {
+    "mom pullback (frozen)": {
+     "n": 392,
+     "exp1": 0.04555200720603519,
+     "exp15": 0.007708863062775273,
+     "trades_wk": 1.251596424010217,
+     "winners_wk": 0.6130268199233717,
+     "years_pos": 3,
+     "pf1": 1.1004554062577434
+    },
+    "mom pullback, Asia session (JPY, gold)": {
+     "n": 13,
+     "exp1": -0.3049501438642743,
+     "exp15": -0.32280983118100903,
+     "trades_wk": 0.041507024265644954,
+     "winners_wk": 0.009578544061302683,
+     "years_pos": 0,
+     "pf1": 0.46193958030102605
+    },
+    "mom pullback, NY afternoon (FX, gold)": {
+     "n": 36,
+     "exp1": -0.006422342742077345,
+     "exp15": -0.028495541545541656,
+     "trades_wk": 0.11494252873563218,
+     "winners_wk": 0.06066411238825032,
+     "years_pos": 2,
+     "pf1": 0.9837593903685526
+    }
+   }
+  },
+  {
+   "tag": "it3",
+   "why": "the trigger (>= 2-3 ATR bar) is rare; M15 bars see ignitions the M5 filter misses and have costs that are a smaller share of risk.",
+   "change": "wider momentum net: an M15 momentum-pullback sleeve (same rule on M15 bars, limit waits 6 M15 bars) OR a lower M5 trigger (k x 0.75) replacing the frozen M5 sleeve",
+   "kept": null,
+   "ref": {
+    "n": 392,
+    "per_week_per_pair": 0.2503192848020434,
+    "wr": 0.4897959183673469,
+    "exp0": 0.08867208717892634,
+    "exp1": 0.04555200720603519,
+    "exp15": 0.007708863062775273,
+    "pf1": 1.1004554062577434,
+    "maxdd": -31.141433015356373,
+    "years_pos": 3,
+    "n_years": 6,
+    "yearly_exp1": {
+     "2016": 0.025793422770939503,
+     "2017": -0.08651399482376047,
+     "2018": -0.17995697206190014,
+     "2019": -0.031591552104196986,
+     "2020": 0.21193648139617094,
+     "2021": 0.25498795387682965
+    },
+    "cost_pct": 6.812558350103265,
+    "p_one_sided": 0.19385121740999245,
+    "per_mkt": {
+     "XAUUSD": {
+      "n": 37,
+      "exp1": 0.017474776608143592
+     },
+     "EURUSD": {
+      "n": 139,
+      "exp1": 0.04831714544610061
+     },
+     "GBPUSD": {
+      "n": 116,
+      "exp1": 0.05946919282545716
+     },
+     "USDJPY": {
+      "n": 65,
+      "exp1": -0.12919311391527596
+     },
+     "SPX500": {
+      "n": 35,
+      "exp1": 0.34265322599989695
+     }
+    },
+    "trades_wk": 1.251596424010217,
+    "winners_wk": 0.6130268199233717,
+    "yearly_tot1": {
+     "2016": 2.553548854323012,
+     "2017": -5.882951648015711,
+     "2018": -9.71767649134261,
+     "2019": -1.1057043236468949,
+     "2020": 13.140061846562599,
+     "2021": 18.869108586885396
+    },
+    "dsr": 0.0,
+    "n_trials_total": 1121,
+    "n_candidates_total": 32
+   },
+   "best_name": "M5 MOM trigger k x 0.75 (replaces frozen M5 sleeve)",
+   "best": {
+    "n": 479,
+    "per_week_per_pair": 0.305874840357599,
+    "wr": 0.4822546972860125,
+    "exp0": 0.10309598455933815,
+    "exp1": 0.053938592865646326,
+    "exp15": 0.019595373917163886,
+    "pf1": 1.1181815489490734,
+    "maxdd": -33.46791215811878,
+    "years_pos": 3,
+    "n_years": 6,
+    "yearly_exp1": {
+     "2016": 0.0850092421280523,
+     "2017": -0.08887057252117703,
+     "2018": -0.17532966213217213,
+     "2019": -0.07268404969357461,
+     "2020": 0.1418414760661935,
+     "2021": 0.2385346833268914
+    },
+    "cost_pct": 6.833689808830334,
+    "p_one_sided": 0.13700118417618634,
+    "per_mkt": {
+     "XAUUSD": {
+      "n": 37,
+      "exp1": -0.009481856931069847
+     },
+     "EURUSD": {
+      "n": 156,
+      "exp1": 0.06876090197728156
+     },
+     "GBPUSD": {
+      "n": 154,
+      "exp1": 0.07583805263950162
+     },
+     "USDJPY": {
+      "n": 81,
+      "exp1": -0.14900330268847714
+     },
+     "SPX500": {
+      "n": 51,
+      "exp1": 0.31080238023375784
+     }
+    },
+    "trades_wk": 1.529374201787995,
+    "winners_wk": 0.7375478927203065,
+    "yearly_tot1": {
+     "2016": 10.711164508134592,
+     "2017": -6.754163511609454,
+     "2018": -9.993790741533811,
+     "2019": -2.689309838662261,
+     "2020": 13.33309875022219,
+     "2021": 21.229586816093335
+    },
+    "dsr": 0.0,
+    "n_trials_total": 1121,
+    "n_candidates_total": 32
+   },
+   "sleeves_alone": {
+    "mom pullback (frozen)": {
+     "n": 392,
+     "exp1": 0.04555200720603519,
+     "exp15": 0.007708863062775273,
+     "trades_wk": 1.251596424010217,
+     "winners_wk": 0.6130268199233717,
+     "years_pos": 3,
+     "pf1": 1.1004554062577434
+    },
+    "mom15 pullback": {
+     "n": 1160,
+     "exp1": -0.026487772123200654,
+     "exp15": -0.050639535241281446,
+     "trades_wk": 3.7037037037037037,
+     "winners_wk": 1.6762452107279695,
+     "years_pos": 2,
+     "pf1": 0.9432447033424203
+    },
+    "mom pullback, k x 0.75": {
+     "n": 479,
+     "exp1": 0.053938592865646326,
+     "exp15": 0.019595373917163886,
+     "trades_wk": 1.529374201787995,
+     "winners_wk": 0.7375478927203065,
+     "years_pos": 3,
+     "pf1": 1.1181815489490734
+    }
+   }
+  },
+  {
+   "tag": "it4",
+   "why": "it1-3 diagnosis: the limit versions of ORB/VWAP/Asia are negative even before costs (fills come from failing breakouts), so only momentum has a gross edge. M15 MOM has +0.031R gross but -0.026R net with USDJPY/EURUSD/gold dragging; the k x 0.75 trigger raised avg R (+0.054) but USDJPY (-0.149) cost it the years test. Losses cluster in market cells that were already negative in the training years, so gate cells walk-forward instead of picking markets by hand.",
+   "change": "walk-forward market gate on the momentum sleeves: a market trades a sleeve in year y only if that sleeve's picked config was positive at 1x on y-4..y-1; applied to M5 MOM (frozen or k x 0.75) + M15 MOM together",
+   "kept": "gated k x 0.75 M5 MOM + gated M15 MOM",
+   "ref": {
+    "n": 392,
+    "per_week_per_pair": 0.2503192848020434,
+    "wr": 0.4897959183673469,
+    "exp0": 0.08867208717892634,
+    "exp1": 0.04555200720603519,
+    "exp15": 0.007708863062775273,
+    "pf1": 1.1004554062577434,
+    "maxdd": -31.141433015356373,
+    "years_pos": 3,
+    "n_years": 6,
+    "yearly_exp1": {
+     "2016": 0.025793422770939503,
+     "2017": -0.08651399482376047,
+     "2018": -0.17995697206190014,
+     "2019": -0.031591552104196986,
+     "2020": 0.21193648139617094,
+     "2021": 0.25498795387682965
+    },
+    "cost_pct": 6.812558350103265,
+    "p_one_sided": 0.19385121740999245,
+    "per_mkt": {
+     "XAUUSD": {
+      "n": 37,
+      "exp1": 0.017474776608143592
+     },
+     "EURUSD": {
+      "n": 139,
+      "exp1": 0.04831714544610061
+     },
+     "GBPUSD": {
+      "n": 116,
+      "exp1": 0.05946919282545716
+     },
+     "USDJPY": {
+      "n": 65,
+      "exp1": -0.12919311391527596
+     },
+     "SPX500": {
+      "n": 35,
+      "exp1": 0.34265322599989695
+     }
+    },
+    "trades_wk": 1.251596424010217,
+    "winners_wk": 0.6130268199233717,
+    "yearly_tot1": {
+     "2016": 2.553548854323012,
+     "2017": -5.882951648015711,
+     "2018": -9.71767649134261,
+     "2019": -1.1057043236468949,
+     "2020": 13.140061846562599,
+     "2021": 18.869108586885396
+    },
+    "dsr": 0.0,
+    "n_trials_total": 1124,
+    "n_candidates_total": 36
+   },
+   "best_name": "gated k x 0.75 M5 MOM + gated M15 MOM",
+   "best": {
+    "n": 690,
+    "per_week_per_pair": 0.44061302681992337,
+    "wr": 0.4956521739130435,
+    "exp0": 0.10040982705630074,
+    "exp1": 0.04416980092152574,
+    "exp15": 0.020063407130488854,
+    "pf1": 1.1025801284681482,
+    "maxdd": -30.072925536754525,
+    "years_pos": 3,
+    "n_years": 6,
+    "yearly_exp1": {
+     "2016": 0.11531965286990899,
+     "2017": -0.008664125731181431,
+     "2018": -0.08844377082238894,
+     "2019": -0.12057509707499221,
+     "2020": 0.1834603983910442,
+     "2021": 0.046889228083235514
+    },
+    "cost_pct": 6.821360452954117,
+    "p_one_sided": 0.12779610059008228,
+    "per_mkt": {
+     "XAUUSD": {
+      "n": 24,
+      "exp1": -0.02783443159208628
+     },
+     "EURUSD": {
+      "n": 156,
+      "exp1": 0.06876090197728156
+     },
+     "GBPUSD": {
+      "n": 482,
+      "exp1": 0.03896517260355894
+     },
+     "USDJPY": {
+      "n": 0,
+      "exp1": null
+     },
+     "SPX500": {
+      "n": 28,
+      "exp1": 0.058474110381839035
+     }
+    },
+    "trades_wk": 2.203065134099617,
+    "winners_wk": 1.0919540229885059,
+    "yearly_tot1": {
+     "2016": 17.759226541965987,
+     "2017": -0.9617179561611406,
+     "2018": -9.640371019640389,
+     "2019": -8.922557183549424,
+     "2020": 28.069440953829766,
+     "2021": 4.173141299407959
+    },
+    "dsr": 0.0,
+    "n_trials_total": 1124,
+    "n_candidates_total": 37
+   },
+   "sleeves_alone": {
+    "mom pullback (frozen)": {
+     "n": 392,
+     "exp1": 0.04555200720603519,
+     "exp15": 0.007708863062775273,
+     "trades_wk": 1.251596424010217,
+     "winners_wk": 0.6130268199233717,
+     "years_pos": 3,
+     "pf1": 1.1004554062577434
+    },
+    "mom pullback (frozen), WF market gate": {
+     "n": 214,
+     "exp1": 0.03505844669698951,
+     "exp15": 0.009951312421287765,
+     "trades_wk": 0.6832694763729247,
+     "winners_wk": 0.35121328224776505,
+     "years_pos": 4,
+     "pf1": 1.080757050182103
+    },
+    "mom pullback k x 0.75, WF market gate": {
+     "n": 290,
+     "exp1": 0.04616911831567909,
+     "exp15": 0.02199873312938076,
+     "trades_wk": 0.9259259259259259,
+     "winners_wk": 0.45977011494252873,
+     "years_pos": 4,
+     "pf1": 1.1054137620317652
+    },
+    "mom15 pullback, WF market gate": {
+     "n": 400,
+     "exp1": 0.04272029581076455,
+     "exp15": 0.018660295781292226,
+     "trades_wk": 1.277139208173691,
+     "winners_wk": 0.632183908045977,
+     "years_pos": 3,
+     "pf1": 1.1004641424533328
+    }
+   }
+  }
+ ]
+}
