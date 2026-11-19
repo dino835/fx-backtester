@@ -1,0 +1,74 @@
+{
+ "XAUUSD|mom|(3.0, 'lim', 2.0)": {
+  "signals_traded_stopfirst": 91,
+  "signals_traded_resolver": 91,
+  "avgR1_stopfirst": 0.10273998888966612,
+  "avgR1_resolver": 0.06418389682655572,
+  "both": 91,
+  "changed": 2,
+  "mean_change_on_both": -0.03855609206311039,
+  "fillbar_exit_stopfirst": 3,
+  "fillbar_exit_mean_change": -0.8353380824718158,
+  "other_mean_change": -0.011393069662813615
+ },
+ "EURUSD|mom|(2.0, 'lim', 2.0)": {
+  "signals_traded_stopfirst": 190,
+  "signals_traded_resolver": 190,
+  "avgR1_stopfirst": 0.03616981379051397,
+  "avgR1_resolver": -0.0004658944780783594,
+  "both": 190,
+  "changed": 9,
+  "mean_change_on_both": -0.03663570826859233,
+  "fillbar_exit_stopfirst": 7,
+  "fillbar_exit_mean_change": 0.0,
+  "other_mean_change": -0.03803707415864777
+ },
+ "GBPUSD|mom|(3.0, 'lim', 2.0)": {
+  "signals_traded_stopfirst": 171,
+  "signals_traded_resolver": 171,
+  "avgR1_stopfirst": 0.03138252077343365,
+  "avgR1_resolver": 0.003973989241858595,
+  "both": 171,
+  "changed": 5,
+  "mean_change_on_both": -0.027408531531575048,
+  "fillbar_exit_stopfirst": 3,
+  "fillbar_exit_mean_change": 0.0,
+  "other_mean_change": -0.02789796959463889
+ },
+ "GBPUSD|mom15|(2.0, 2.0)": {
+  "signals_traded_stopfirst": 431,
+  "signals_traded_resolver": 431,
+  "avgR1_stopfirst": 0.04763087796588429,
+  "avgR1_resolver": 0.04542642064355358,
+  "both": 431,
+  "changed": 4,
+  "mean_change_on_both": -0.002204457322330704,
+  "fillbar_exit_stopfirst": 3,
+  "fillbar_exit_mean_change": 0.0,
+  "other_mean_change": -0.002219909125991901
+ },
+ "USDJPY|mom15|(3.0, 3.0)": {
+  "signals_traded_stopfirst": 97,
+  "signals_traded_resolver": 97,
+  "avgR1_stopfirst": 0.008947301200912349,
+  "avgR1_resolver": -0.003992573179202887,
+  "both": 97,
+  "changed": 1,
+  "mean_change_on_both": -0.01293987438011523,
+  "fillbar_exit_stopfirst": 1,
+  "fillbar_exit_mean_change": 0.0,
+  "other_mean_change": -0.013074664738241431
+ },
+ "SPX500|mom15|(3.0, 2.0)": {
+  "signals_traded_stopfirst": 76,
+  "signals_traded_resolver": 76,
+  "avgR1_stopfirst": 0.0946874803720474,
+  "avgR1_resolver": 0.0946874803720474,
+  "both": 76,
+  "changed": 0,
+  "mean_change_on_both": 0.0,
+  "fillbar_exit_stopfirst": 0,
+  "fillbar_exit_mean_change": null,
+  "other_mean_change": 0.0
+ }
+}

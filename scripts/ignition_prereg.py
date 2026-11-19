@@ -304,7 +304,7 @@ def cmd_h5(resolver):
     tag = "h5_resolver" if resolver else "h5"
     core = json.load(open(RUNS / ("core_resolver.json" if resolver else "core.json")))
     pick = core["h5_pick"]
-    R = run(ELEVEN, [pick], resolver, workers=6)
+    R = run(ELEVEN, [pick], resolver, workers=int(os.environ.get("IGN_WORKERS", 6)))
     O, pk, srs = wf(R, pick); m = metrics(O, len(ELEVEN))
     V = {"pass": bool((m.get("pf1") or 0) >= 1.1 and m.get("years_pos", 0) >= 4), "criterion": "PF1 >= 1.1 and >= 4/6 years positive"}
     n_total, pps, psrs = registry_prior(); n_total += 6

@@ -36,14 +36,27 @@ The 0.8 × H1 ATR floor gives stops of about **12 pips on EURUSD**, not 22: in 2
 With the modelled all-in cost (about 1.6 pips round trip including commission), 5% needs about **30 pips** of risk. Only about 1–2% of filled FX/gold ignitions clear it. That leaves about 100 trades per market over 10 years before one-position-at-a-time, and most market-years then fail the ≥30-train-trades rule.
 GER40 and NAS100 pass more often, but their costs are fixed approximations: 1-point spread, because the Dukascopy H1 feed is throttled.
 
-## Same-bar resolver, first pass (M1 path, ticks only where cached)
+## Same-bar resolver: final tick-resolved re-run (run once)
+
+Resolver order: Dukascopy ticks (cached) → HistData M1 bars → stop-first. Fills and management are simulated on the M1 path.
 
 | frozen portfolio_loop_best (WF, 2016–2021) | trades | trades/wk | winners/wk | avgR 0x | avgR 1x | avgR 1.5x | PF | maxDD | yrs+ | p |
 |---|---|---|---|---|---|---|---|---|---|---|
 | stop_first | 690 | 2.20 | 1.09 | +0.100 | +0.044 | +0.020 | 1.10 | -30.1 | 3/6 | 0.13 |
-| resolver | 611 | 1.95 | 0.96 | +0.078 | +0.021 | -0.002 | 1.05 | -27.9 | 3/6 | 0.30 |
+| resolver | 638 | 2.04 | 0.99 | +0.069 | +0.013 | -0.010 | 1.03 | -31.6 | 3/6 | 0.38 |
 
-The resolver simulates fills and management on HistData M1 bars. It uses Dukascopy ticks inside a still-ambiguous M1 bar, otherwise stop-first.
-**It made the frozen candidate worse, not better: +0.044 → +0.021R at 1x.** Likely cause, with a decomposition running to confirm: on M5 the old rule was not purely pessimistic. A limit filled inside a bar could also be credited with that bar's high/low *before* the fill, which is optimistic. M1 removes both biases. The WF gate also turns some cells off, so the trade count falls from 690 to 611.
-Only 48 M1-level ambiguous events remained, in 3 distinct hours; their ticks are now cached. A fixed-config decomposition and the final tick-resolved re-runs are running in the background.
-The H1–H4 trades had no same-bar ambiguity at all (wide stops), so the core resolver pass is identical to stop-first.
+- 48 M1-level ambiguous events remained. All 48 were resolved with Dukascopy ticks; none fell back to stop-first.
+- **The tick/M1 resolver lowers the frozen candidate from +0.044R to +0.013R at 1x, and from +0.020R to −0.010R at 1.5x (PF 1.03, p 0.38).** It is not a usable edge.
+- Fixed-config decomposition (2016–2021, each signal simulated independently, avgR at 1x stop-first → resolver):
+  - XAUUSD|mom|(3.0, 'lim', 2.0): +0.103 → +0.064; 2 of 91 trades changed.
+  - EURUSD|mom|(2.0, 'lim', 2.0): +0.036 → -0.000; 9 of 190 trades changed.
+  - GBPUSD|mom|(3.0, 'lim', 2.0): +0.031 → +0.004; 5 of 171 trades changed.
+  - GBPUSD|mom15|(2.0, 2.0): +0.048 → +0.045; 4 of 431 trades changed.
+  - USDJPY|mom15|(3.0, 3.0): +0.009 → -0.004; 1 of 97 trades changed.
+  - SPX500|mom15|(3.0, 2.0): +0.095 → +0.095; 0 of 76 trades changed.
+- Why the old M5 rule was **optimistic**, not pessimistic:
+  - It checked the stop *before* moving it. So inside one M5 bar a trade could bank the 1R partial, move to break-even and be credited with the target, without checking whether price came back to the new break-even stop first.
+  - Only 1–5% of trades are affected, but each flip is worth about 2–3R.
+  - Limit fills inside an M5 bar (fill-bar exits) explain little of it, so the earlier interim note's suggested cause was wrong.
+- **H-tests with the resolver:** H1–H4 are unchanged (no ambiguous bars).
+- **H5 with the resolver:** 462 trades, +0.030 / +0.022R, PF 1.06, 3/6. The verdict is unchanged: **all five FAIL under both rules**.
