@@ -1,14 +1,85 @@
-# Swappable cost model (boss, 19 Nov 2026). The ignition pre-registered tests read costs from here.
-# active_profile picks the profile; a profile may override, per instrument, any of:
-#   spread (price units, constant -> replaces the hourly model), spread_mult (scales the hourly model),
-#   commission_per_million (USD per 1M notional per side), slippage (price units per fill).
-# Anything not overridden falls back to config/instruments.yaml + the pinned Dukascopy hourly spread model
-# (data/spread_pinned_entry for EURUSD/GBPUSD/USDJPY; spread_default for the rest) = the model used in every earlier loop.
-active_profile: dukascopy_pinned
+# Swappable cost model (boss, 19 Nov 2026).
+#
+# active_profile is the default for NEW backtests: the swing prereg uses exness_raw, the cheapest Exness profile.
+# ignition_profile pins the cost model the (finished) ignition prereg used, so re-running it reproduces its results.
+#
+# A profile's per-instrument entries can override any of:
+#   spread                  price units, constant; replaces the hourly Dukascopy model
+#   spread_mult             scales the hourly model
+#   commission_per_lot_side USD per lot per side
+#   contract_size           units per lot
+#   commission_per_million  legacy: USD per 1M notional per side
+#   slippage                price units per fill
+#   swap_long / swap_short  USD per 1 lot per night; negative = you pay
+#   broker_symbol           the broker's symbol name (Exness platform/API or MT5)
+#   src                     source key into `sources`; every figure has one
+#   unverified              list of fields that are assumed or third-party, not taken from the broker's own published spec
+# Any field a profile leaves out falls back to config/instruments.yaml and the pinned Dukascopy hourly spread model.
+#
+# CAVEATS
+# - Broker spreads are from Nov 2026. 2012-2021 spreads were wider, so broker profiles UNDERSTATE historical costs.
+#   Every swing result is therefore also reported with dukascopy_model.
+# - Swaps are Nov 2026 values. Interest rates were higher in 2026 than in most of 2012-2021, so swaps are mostly
+#   OVERSTATED vs history. Results are also reported without swap.
+# - Exness offers swap-free status in many countries. Check eligibility in the Personal Area.
+active_profile: exness_raw
+ignition_profile: dukascopy_model
+sources:
+  exness_raw_acct: {url: "https://get.exness.help/hc/en-us/articles/17537767270556", date: "page updated 2026-09-29, read 2026-11-19", note: "Raw Spread: commission up to USD 3.50 per lot per side; symbol suffix none or -r; min deposit from USD 200"}
+  exness_fx_spec: {url: "https://get.exness.help/hc/en-us/articles/17854278192284", date: "read 2026-11-19", note: "Forex contract specs: Raw commission 'from 3.5 USD', Zero 'from 0.05 USD' per lot per side; per-pair values render in JS (not read)"}
+  exness_metals_spec: {url: "https://get.exness.help/hc/en-us/articles/17854173039388", date: "read 2026-11-19", note: "XAUUSD: Raw USD 3.50, Zero USD 5.50 per lot per side; contract 100 oz"}
+  exness_index_spec: {url: "https://get.exness.help/hc/en-us/articles/17854383867548", date: "page updated 2026-11-13, read 2026-11-19", note: "US500 Raw 0.125 / Zero 0.25; USTEC and DE30 Raw 0.3125 / Zero 0.625 USD per lot per side; contract 1"}
+  ibfxw_exness: {url: "https://ibfxw.com/en/spreads/exness/", date: "data 2026-11-18 22:00 UTC, read 2026-11-19", note: "THIRD-PARTY 24h average spreads and swaps sampled from Exness servers; not Exness's own publication"}
+  headway_pro: {url: "https://hw.online/accounts/pro/", date: "read 2026-11-19", note: "Pro: commission up to USD 1.5 per lot per side; min lot 0.1; min deposit USD 100; MT4/MT5 only (no API)"}
+  headway_instr: {url: "https://hw.online/trading-instruments/<symbol>/", date: "read 2026-11-19", note: "JSON-LD 'Pro Account' offer: average spread in pips; swap long/short"}
+  fxempire_hw: {url: "https://www.fxempire.com/brokers/headway", date: "2025-01", note: "THIRD-PARTY measured Pro spreads: EURUSD 0.7-0.9, GBPJPY 1.4-2.7, gold 59-118 cents, GER40 ~4.2; USD 3 round turn"}
+  instruments_yaml: {url: "config/instruments.yaml", date: "repo", note: "Dukascopy-derived model used in all earlier loops"}
 profiles:
-  dukascopy_pinned: {}
-  broker:            # TO FILL when boss sends his broker's spreads/commission; until then identical to dukascopy_pinned
-    # EURUSD: {spread: 0.00006, commission_per_million: 30.0, slippage: 0.00002}
+  dukascopy_model: {}       # the pinned Dukascopy hourly spread model + instruments.yaml commission/slippage (= every earlier loop)
+  dukascopy_pinned: {}      # legacy alias of dukascopy_model
+  exness_raw:
+    platform: "Exness Raw Spread. The Exness Trader API needs an account opened on the Exness platform; API instruments are FX + metals only"
+    instruments:
+      EURUSD: {broker_symbol: EURUSD, spread: 0.000002, commission_per_lot_side: 3.5, contract_size: 100000, swap_long: -5.50, swap_short: 0.0, src: [ibfxw_exness, exness_fx_spec], unverified: [spread, swap_long, swap_short, commission_per_lot_side]}
+      GBPUSD: {broker_symbol: GBPUSD, spread: 0.000008, commission_per_lot_side: 3.5, contract_size: 100000, swap_long: -1.40, swap_short: -1.30, src: [ibfxw_exness, exness_fx_spec], unverified: [spread, swap_long, swap_short, commission_per_lot_side]}
+      USDJPY: {broker_symbol: USDJPY, spread: 0.0013, commission_per_lot_side: 3.5, contract_size: 100000, swap_long: 0.0, swap_short: -11.61, src: [ibfxw_exness, exness_fx_spec], unverified: [spread, swap_long, swap_short, commission_per_lot_side]}
+      AUDUSD: {broker_symbol: AUDUSD, spread: 0.00001, commission_per_lot_side: 3.5, contract_size: 100000, swap_long: 0.0, swap_short: -2.40, src: [ibfxw_exness, exness_fx_spec], unverified: [spread, swap_long, swap_short, commission_per_lot_side]}
+      USDCAD: {broker_symbol: USDCAD, spread: 0.000009, commission_per_lot_side: 3.5, contract_size: 100000, swap_long: 0.0, swap_short: -5.86, src: [ibfxw_exness, exness_fx_spec], unverified: [spread, swap_long, swap_short, commission_per_lot_side]}
+      EURJPY: {broker_symbol: EURJPY, spread: 0.0024, commission_per_lot_side: 3.5, contract_size: 100000, swap_long: 0.0, swap_short: -7.28, src: [ibfxw_exness, exness_fx_spec], unverified: [spread, swap_long, swap_short, commission_per_lot_side], note: "spread/swap taken from the Zero row (EURJPYZ); no Raw row published"}
+      GBPJPY: {broker_symbol: GBPJPY, spread: 0.0057, commission_per_lot_side: 3.5, contract_size: 100000, swap_long: 0.0, swap_short: -15.63, src: [ibfxw_exness, exness_fx_spec], unverified: [spread, swap_long, swap_short, commission_per_lot_side], note: "spread/swap taken from the Zero row (GBPJPYZ)"}
+      XAUUSD: {broker_symbol: XAUUSD, spread: 0.04, commission_per_lot_side: 3.5, contract_size: 100, swap_long: -59.83, swap_short: 0.0, src: [ibfxw_exness, exness_metals_spec], unverified: [spread, swap_long, swap_short]}
+      SPX500: {broker_symbol: US500, spread: 0.5, commission_per_lot_side: 0.125, contract_size: 1, swap_long: -1.55, swap_short: 0.0, src: [exness_index_spec, ibfxw_exness, instruments_yaml], unverified: [spread, swap_long, swap_short], note: "MT5 only; not on the Exness API. Raw index spread not published: Dukascopy-model default used"}
+      NAS100: {broker_symbol: USTEC, spread: 1.0, commission_per_lot_side: 0.3125, contract_size: 1, swap_long: -6.03, swap_short: 0.0, src: [exness_index_spec, ibfxw_exness, instruments_yaml], unverified: [spread, swap_long, swap_short], note: "MT5 only; not on the Exness API"}
+      GER40:  {broker_symbol: DE30, spread: 1.0, commission_per_lot_side: 0.3125, contract_size: 1, swap_long: -5.79, swap_short: 0.0, src: [exness_index_spec, ibfxw_exness, instruments_yaml], unverified: [spread, swap_long, swap_short], note: "MT5 only; not on the Exness API; commission in USD per the spec page"}
+  exness_zero:
+    platform: "Exness Zero; symbols carry a z suffix on MT5 (e.g. EURUSDz)"
+    instruments:
+      EURUSD: {broker_symbol: EURUSDz, spread: 0.0, commission_per_lot_side: 3.5, contract_size: 100000, swap_long: -5.50, swap_short: 0.0, src: [exness_fx_spec, ibfxw_exness], unverified: [spread, commission_per_lot_side, swap_long, swap_short], note: "Zero FX commission per pair not readable ('from 0.05'); conservatively assumed = Raw 3.5"}
+      GBPUSD: {broker_symbol: GBPUSDz, spread: 0.0, commission_per_lot_side: 3.5, contract_size: 100000, swap_long: -1.40, swap_short: -1.30, src: [exness_fx_spec, ibfxw_exness], unverified: [spread, commission_per_lot_side, swap_long, swap_short]}
+      USDJPY: {broker_symbol: USDJPYz, spread: 0.0, commission_per_lot_side: 3.5, contract_size: 100000, swap_long: 0.0, swap_short: -11.61, src: [exness_fx_spec, ibfxw_exness], unverified: [spread, commission_per_lot_side, swap_long, swap_short]}
+      AUDUSD: {broker_symbol: AUDUSDz, spread: 0.0, commission_per_lot_side: 3.5, contract_size: 100000, swap_long: 0.0, swap_short: -2.40, src: [exness_fx_spec, ibfxw_exness], unverified: [spread, commission_per_lot_side, swap_long, swap_short]}
+      USDCAD: {broker_symbol: USDCADz, spread: 0.0, commission_per_lot_side: 3.5, contract_size: 100000, swap_long: 0.0, swap_short: -5.86, src: [exness_fx_spec, ibfxw_exness], unverified: [spread, commission_per_lot_side, swap_long, swap_short]}
+      EURJPY: {broker_symbol: EURJPYz, spread: 0.0024, commission_per_lot_side: 3.5, contract_size: 100000, swap_long: 0.0, swap_short: -7.28, src: [ibfxw_exness, exness_fx_spec], unverified: [commission_per_lot_side, swap_long, swap_short]}
+      GBPJPY: {broker_symbol: GBPJPYz, spread: 0.0057, commission_per_lot_side: 3.5, contract_size: 100000, swap_long: 0.0, swap_short: -15.63, src: [ibfxw_exness, exness_fx_spec], unverified: [commission_per_lot_side, swap_long, swap_short]}
+      XAUUSD: {broker_symbol: XAUUSDz, spread: 0.04, commission_per_lot_side: 5.5, contract_size: 100, swap_long: -59.83, swap_short: 0.0, src: [exness_metals_spec, ibfxw_exness], unverified: [spread, swap_long, swap_short], note: "Zero gold spread not published; Raw figure used"}
+      SPX500: {broker_symbol: US500z, spread: 0.0, commission_per_lot_side: 0.25, contract_size: 1, swap_long: -1.55, swap_short: 0.0, src: [exness_index_spec, ibfxw_exness], unverified: [spread, swap_long, swap_short]}
+      NAS100: {broker_symbol: USTECz, spread: 0.0, commission_per_lot_side: 0.625, contract_size: 1, swap_long: -6.03, swap_short: 0.0, src: [exness_index_spec, ibfxw_exness], unverified: [spread, swap_long, swap_short]}
+      GER40:  {broker_symbol: DE30z, spread: 0.47, commission_per_lot_side: 0.625, contract_size: 1, swap_long: -5.79, swap_short: 0.0, src: [exness_index_spec, ibfxw_exness], unverified: [spread, swap_long, swap_short]}
+  headway_raw:
+    platform: "HeadWay Pro (the raw-spread equivalent). MT4/MT5 only, no REST API. Spreads = the published 'average' in pips"
+    instruments:
+      EURUSD: {broker_symbol: EURUSD, spread: 0.00007, commission_per_lot_side: 1.5, contract_size: 100000, swap_long: -6.34, swap_short: 1.47, src: [headway_instr, headway_pro]}
+      GBPUSD: {broker_symbol: GBPUSD, spread: 0.00009, commission_per_lot_side: 1.5, contract_size: 100000, swap_long: -3.26, swap_short: -2.02, src: [headway_instr, headway_pro]}
+      USDJPY: {broker_symbol: USDJPY, spread: 0.010, commission_per_lot_side: 1.5, contract_size: 100000, swap_long: 8.06, swap_short: -32.2, src: [headway_instr, headway_pro]}
+      AUDUSD: {broker_symbol: AUDUSD, spread: 0.00008, commission_per_lot_side: 1.5, contract_size: 100000, swap_long: -3.5, swap_short: 0.53, src: [headway_instr, headway_pro]}
+      USDCAD: {broker_symbol: USDCAD, spread: 0.00014, commission_per_lot_side: 1.5, contract_size: 100000, swap_long: 0.58, swap_short: -5.88, src: [headway_instr, headway_pro]}
+      EURJPY: {broker_symbol: EURJPY, spread: 0.008, commission_per_lot_side: 1.5, contract_size: 100000, swap_long: 2.12, swap_short: -25.55, src: [headway_instr, headway_pro]}
+      GBPJPY: {broker_symbol: GBPJPY, spread: 0.021, commission_per_lot_side: 1.5, contract_size: 100000, swap_long: 6.2, swap_short: -41.2, src: [headway_instr, headway_pro]}
+      XAUUSD: {broker_symbol: XAUUSD, spread: 0.32, commission_per_lot_side: 1.5, contract_size: 100, swap_long: -41.8, swap_short: 0.0, src: [headway_instr, headway_pro, fxempire_hw], unverified: [spread, contract_size], note: "'3.2 pips' read as 0.1 USD pips = USD 0.32; FXEmpire measured 0.59-1.18"}
+      SPX500: {broker_symbol: us500, spread: 2.12, commission_per_lot_side: 1.5, contract_size: 1, swap_long: -21.53, swap_short: -38.42, src: [headway_instr], unverified: [spread, commission_per_lot_side, contract_size, swap_long, swap_short], note: "'21.2 pips' read as 0.1-point pips; unit not stated"}
+      GER40:  {broker_symbol: de30, spread: 4.84, commission_per_lot_side: 1.5, contract_size: 1, swap_long: -77.51, swap_short: -137.45, src: [headway_instr, fxempire_hw], unverified: [spread, commission_per_lot_side, contract_size, swap_long, swap_short]}
+      # NAS100: no HeadWay instrument page found (nas100/ustec/us100/nasdaq tried) -> treated as NOT OFFERED
+  broker:   # legacy placeholder, kept for old scripts
     {}
 news:
   spread_mult_primary: 2.5      # news-tagged ignitions are re-costed with spread x 2.5 (entry, exit and the 5% cost check)

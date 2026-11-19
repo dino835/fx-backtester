@@ -32,8 +32,8 @@ COLS = ["year", "dts", "r0", "r1", "r15", "cost", "side", "tR", "news", "r1_n2",
 
 
 def apply_costs(D):
-    prof = COSTS["profiles"].get(COSTS["active_profile"]) or {}
-    o = prof.get(D["inst"]) or {}
+    prof = COSTS["profiles"].get(COSTS.get("ignition_profile", COSTS["active_profile"])) or {}
+    o = (prof.get("instruments", prof) or {}).get(D["inst"]) or {}
     ic = dict(D["ic"])
     for k in ("commission_per_million", "slippage"):
         if o.get(k) is not None: ic[k] = o[k]
