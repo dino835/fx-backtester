@@ -124,6 +124,17 @@ instruments:
     commission_per_million: 0.0
     slippage: 0.5
     quote_ccy: USD
+  GBPJPY:
+    source: histdata
+    histdata_symbol: GBPJPY
+    symbol: GBPJPY
+    point: 1000
+    pip: 0.01
+    start: "2012-01-01"
+    spread_default: 0.015          # fixed approximation (Dukascopy H1 feed throttled); ~1.5 pip liquid-hours
+    commission_per_million: 35.0
+    slippage: 0.004
+    quote_ccy: JPY
   BTCUSD:
     source: bitstamp               # Dukascopy BTCUSD M1 only from ~mid-2017; Bitstamp has M1 back to 2011
     symbol: btcusd

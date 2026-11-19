@@ -13,7 +13,7 @@ import ci_data as ci
 def test_known_instruments_match_the_config():
     assert ci.known_instruments() == [
         "EURUSD", "GBPUSD", "USDJPY", "XAUUSD", "SPX500",
-        "AUDUSD", "USDCAD", "EURJPY", "GER40", "NAS100", "BTCUSD",
+        "AUDUSD", "USDCAD", "EURJPY", "GER40", "NAS100", "GBPJPY", "BTCUSD",
     ]
 
 

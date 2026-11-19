@@ -1,0 +1,17 @@
+# Swappable cost model (boss, 19 Nov 2026). The ignition pre-registered tests read costs from here.
+# active_profile picks the profile; a profile may override, per instrument, any of:
+#   spread (price units, constant -> replaces the hourly model), spread_mult (scales the hourly model),
+#   commission_per_million (USD per 1M notional per side), slippage (price units per fill).
+# Anything not overridden falls back to config/instruments.yaml + the pinned Dukascopy hourly spread model
+# (data/spread_pinned_entry for EURUSD/GBPUSD/USDJPY; spread_default for the rest) = the model used in every earlier loop.
+active_profile: dukascopy_pinned
+profiles:
+  dukascopy_pinned: {}
+  broker:            # TO FILL when boss sends his broker's spreads/commission; until then identical to dukascopy_pinned
+    # EURUSD: {spread: 0.00006, commission_per_million: 30.0, slippage: 0.00002}
+    {}
+news:
+  spread_mult_primary: 2.5      # news-tagged ignitions are re-costed with spread x 2.5 (entry, exit and the 5% cost check)
+  spread_mult_report: [2.0, 3.0]
+  impact: [high]
+  window_before_min: 15         # event in [ignition bar start - 15 min, ignition bar end)
