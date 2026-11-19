@@ -1,0 +1,157 @@
+family,inst,year,pick,scores
+S1,AUDUSD,2016,target2R,"{'target2R': np.float64(-0.1542), 'chandelier': np.float64(-0.1668)}"
+S1,AUDUSD,2017,target2R,"{'target2R': np.float64(-0.1775), 'chandelier': np.float64(-0.2092)}"
+S1,AUDUSD,2018,target2R,"{'target2R': np.float64(-0.2138), 'chandelier': np.float64(-0.2464)}"
+S1,AUDUSD,2019,target2R,"{'target2R': np.float64(-0.148), 'chandelier': np.float64(-0.2268)}"
+S1,AUDUSD,2020,target2R,"{'target2R': np.float64(-0.2162), 'chandelier': np.float64(-0.2606)}"
+S1,AUDUSD,2021,target2R,"{'target2R': np.float64(-0.0763), 'chandelier': np.float64(-0.1364)}"
+S1,EURJPY,2016,chandelier,"{'target2R': np.float64(-0.1873), 'chandelier': np.float64(-0.0875)}"
+S1,EURJPY,2017,chandelier,"{'target2R': np.float64(-0.1645), 'chandelier': np.float64(-0.0902)}"
+S1,EURJPY,2018,chandelier,"{'target2R': np.float64(-0.1811), 'chandelier': np.float64(-0.1554)}"
+S1,EURJPY,2019,target2R,"{'target2R': np.float64(-0.1289), 'chandelier': np.float64(-0.1991)}"
+S1,EURJPY,2020,target2R,"{'target2R': np.float64(-0.1641), 'chandelier': np.float64(-0.2452)}"
+S1,EURJPY,2021,target2R,"{'target2R': np.float64(-0.176), 'chandelier': np.float64(-0.227)}"
+S1,EURUSD,2016,target2R,"{'target2R': np.float64(-0.1325), 'chandelier': np.float64(-0.1668)}"
+S1,EURUSD,2017,target2R,"{'target2R': np.float64(-0.1377), 'chandelier': np.float64(-0.143)}"
+S1,EURUSD,2018,chandelier,"{'target2R': np.float64(-0.1474), 'chandelier': np.float64(-0.1005)}"
+S1,EURUSD,2019,chandelier,"{'target2R': np.float64(-0.0773), 'chandelier': np.float64(-0.0349)}"
+S1,EURUSD,2020,chandelier,"{'target2R': np.float64(-0.1309), 'chandelier': np.float64(-0.1)}"
+S1,EURUSD,2021,target2R,"{'target2R': np.float64(-0.0903), 'chandelier': np.float64(-0.0979)}"
+S1,GBPJPY,2016,chandelier,"{'target2R': np.float64(-0.0445), 'chandelier': np.float64(-0.0058)}"
+S1,GBPJPY,2017,chandelier,"{'target2R': np.float64(-0.1241), 'chandelier': np.float64(-0.0394)}"
+S1,GBPJPY,2018,chandelier,"{'target2R': np.float64(-0.2119), 'chandelier': np.float64(-0.1312)}"
+S1,GBPJPY,2019,chandelier,"{'target2R': np.float64(-0.354), 'chandelier': np.float64(-0.2965)}"
+S1,GBPJPY,2020,chandelier,"{'target2R': np.float64(-0.2736), 'chandelier': np.float64(-0.2222)}"
+S1,GBPJPY,2021,target2R,"{'target2R': np.float64(-0.1996), 'chandelier': np.float64(-0.2604)}"
+S1,GBPUSD,2016,chandelier,"{'target2R': np.float64(-0.3124), 'chandelier': np.float64(-0.2728)}"
+S1,GBPUSD,2017,chandelier,"{'target2R': np.float64(-0.2462), 'chandelier': np.float64(-0.24)}"
+S1,GBPUSD,2018,chandelier,"{'target2R': np.float64(-0.3066), 'chandelier': np.float64(-0.299)}"
+S1,GBPUSD,2019,target2R,"{'target2R': np.float64(-0.2464), 'chandelier': np.float64(-0.2546)}"
+S1,GBPUSD,2020,target2R,"{'target2R': np.float64(-0.1687), 'chandelier': np.float64(-0.2391)}"
+S1,GBPUSD,2021,target2R,"{'target2R': np.float64(-0.1704), 'chandelier': np.float64(-0.2483)}"
+S1,GER40,2016,target2R,"{'target2R': np.float64(-0.3977), 'chandelier': np.float64(-0.5085)}"
+S1,GER40,2017,target2R,"{'target2R': np.float64(-0.3452), 'chandelier': np.float64(-0.4748)}"
+S1,GER40,2018,target2R,"{'target2R': np.float64(-0.2944), 'chandelier': np.float64(-0.3118)}"
+S1,GER40,2019,target2R,"{'target2R': np.float64(-0.2487), 'chandelier': np.float64(-0.2802)}"
+S1,GER40,2020,target2R,"{'target2R': np.float64(-0.244), 'chandelier': np.float64(-0.3062)}"
+S1,GER40,2021,target2R,"{'target2R': np.float64(-0.2099), 'chandelier': np.float64(-0.248)}"
+S1,NAS100,2016,target2R,"{'target2R': np.float64(-0.515), 'chandelier': np.float64(-0.6025)}"
+S1,NAS100,2017,target2R,"{'target2R': np.float64(-0.4925), 'chandelier': np.float64(-0.5584)}"
+S1,NAS100,2018,target2R,"{'target2R': np.float64(-0.4119), 'chandelier': np.float64(-0.5049)}"
+S1,NAS100,2019,target2R,"{'target2R': np.float64(-0.3172), 'chandelier': np.float64(-0.4416)}"
+S1,NAS100,2020,target2R,"{'target2R': np.float64(-0.2645), 'chandelier': np.float64(-0.3146)}"
+S1,NAS100,2021,target2R,"{'target2R': np.float64(-0.0702), 'chandelier': np.float64(-0.1425)}"
+S1,SPX500,2016,target2R,"{'target2R': np.float64(-0.4448), 'chandelier': np.float64(-0.4807)}"
+S1,SPX500,2017,target2R,"{'target2R': np.float64(-0.4893), 'chandelier': np.float64(-0.5072)}"
+S1,SPX500,2018,target2R,"{'target2R': np.float64(-0.55), 'chandelier': np.float64(-0.5757)}"
+S1,SPX500,2019,target2R,"{'target2R': np.float64(-0.4434), 'chandelier': np.float64(-0.4951)}"
+S1,SPX500,2020,target2R,"{'target2R': np.float64(-0.3845), 'chandelier': np.float64(-0.415)}"
+S1,SPX500,2021,target2R,"{'target2R': np.float64(-0.1914), 'chandelier': np.float64(-0.2315)}"
+S1,USDCAD,2016,chandelier,"{'target2R': np.float64(-0.0576), 'chandelier': np.float64(-0.0546)}"
+S1,USDCAD,2017,target2R,"{'target2R': np.float64(-0.0995), 'chandelier': np.float64(-0.1182)}"
+S1,USDCAD,2018,target2R,"{'target2R': np.float64(-0.1568), 'chandelier': np.float64(-0.1607)}"
+S1,USDCAD,2019,target2R,"{'target2R': np.float64(-0.2155), 'chandelier': np.float64(-0.2223)}"
+S1,USDCAD,2020,chandelier,"{'target2R': np.float64(-0.4751), 'chandelier': np.float64(-0.4501)}"
+S1,USDCAD,2021,chandelier,"{'target2R': np.float64(-0.4203), 'chandelier': np.float64(-0.3458)}"
+S1,USDJPY,2016,chandelier,"{'target2R': np.float64(0.125), 'chandelier': np.float64(0.2352)}"
+S1,USDJPY,2017,chandelier,"{'target2R': np.float64(0.1322), 'chandelier': np.float64(0.1826)}"
+S1,USDJPY,2018,chandelier,"{'target2R': np.float64(0.0322), 'chandelier': np.float64(0.1113)}"
+S1,USDJPY,2019,target2R,"{'target2R': np.float64(-0.0969), 'chandelier': np.float64(-0.1184)}"
+S1,USDJPY,2020,target2R,"{'target2R': np.float64(-0.2559), 'chandelier': np.float64(-0.3072)}"
+S1,USDJPY,2021,target2R,"{'target2R': np.float64(-0.416), 'chandelier': np.float64(-0.4477)}"
+S1,XAUUSD,2016,chandelier,"{'target2R': np.float64(-0.0859), 'chandelier': np.float64(-0.0494)}"
+S1,XAUUSD,2017,chandelier,"{'target2R': np.float64(-0.0999), 'chandelier': np.float64(-0.0787)}"
+S1,XAUUSD,2018,target2R,"{'target2R': np.float64(-0.2867), 'chandelier': np.float64(-0.3573)}"
+S1,XAUUSD,2019,target2R,"{'target2R': np.float64(-0.235), 'chandelier': np.float64(-0.3144)}"
+S1,XAUUSD,2020,target2R,"{'target2R': np.float64(-0.2603), 'chandelier': np.float64(-0.3137)}"
+S1,XAUUSD,2021,target2R,"{'target2R': np.float64(-0.2656), 'chandelier': np.float64(-0.3352)}"
+S2,AUDUSD,2016,bb_in_kc,{}
+S2,AUDUSD,2017,bb_in_kc,{'bb_in_kc': np.float64(-0.1706)}
+S2,AUDUSD,2018,bb_in_kc,"{'bb_in_kc': np.float64(-0.2642), 'atr_pct': np.float64(-0.3801)}"
+S2,AUDUSD,2019,bb_in_kc,{'bb_in_kc': np.float64(-0.4381)}
+S2,AUDUSD,2020,atr_pct,{'atr_pct': np.float64(-0.579)}
+S2,AUDUSD,2021,atr_pct,{'atr_pct': np.float64(-0.2962)}
+S2,EURJPY,2016,bb_in_kc,{}
+S2,EURJPY,2017,bb_in_kc,{}
+S2,EURJPY,2018,bb_in_kc,{}
+S2,EURJPY,2019,bb_in_kc,{}
+S2,EURJPY,2020,bb_in_kc,{}
+S2,EURJPY,2021,bb_in_kc,{}
+S2,EURUSD,2016,bb_in_kc,{}
+S2,EURUSD,2017,atr_pct,{'atr_pct': np.float64(-0.262)}
+S2,EURUSD,2018,atr_pct,{'atr_pct': np.float64(-0.148)}
+S2,EURUSD,2019,atr_pct,{'atr_pct': np.float64(-0.2693)}
+S2,EURUSD,2020,atr_pct,{'atr_pct': np.float64(-0.5071)}
+S2,EURUSD,2021,atr_pct,{'atr_pct': np.float64(-0.3914)}
+S2,GBPJPY,2016,bb_in_kc,{}
+S2,GBPJPY,2017,bb_in_kc,{}
+S2,GBPJPY,2018,bb_in_kc,{}
+S2,GBPJPY,2019,bb_in_kc,{}
+S2,GBPJPY,2020,atr_pct,{'atr_pct': np.float64(-0.1642)}
+S2,GBPJPY,2021,atr_pct,{'atr_pct': np.float64(-0.1935)}
+S2,GBPUSD,2016,bb_in_kc,{}
+S2,GBPUSD,2017,bb_in_kc,{}
+S2,GBPUSD,2018,bb_in_kc,{}
+S2,GBPUSD,2019,bb_in_kc,{}
+S2,GBPUSD,2020,bb_in_kc,{}
+S2,GBPUSD,2021,atr_pct,{'atr_pct': np.float64(-0.1675)}
+S2,GER40,2016,bb_in_kc,{}
+S2,GER40,2017,bb_in_kc,{}
+S2,GER40,2018,bb_in_kc,{}
+S2,GER40,2019,bb_in_kc,{}
+S2,GER40,2020,atr_pct,{'atr_pct': np.float64(-0.6661)}
+S2,GER40,2021,atr_pct,{'atr_pct': np.float64(-0.8104)}
+S2,NAS100,2016,bb_in_kc,{}
+S2,NAS100,2017,atr_pct,{'atr_pct': np.float64(-2.0972)}
+S2,NAS100,2018,atr_pct,{'atr_pct': np.float64(-1.3157)}
+S2,NAS100,2019,bb_in_kc,{}
+S2,NAS100,2020,atr_pct,{'atr_pct': np.float64(-0.8366)}
+S2,NAS100,2021,bb_in_kc,{}
+S2,SPX500,2016,bb_in_kc,{}
+S2,SPX500,2017,atr_pct,{'atr_pct': np.float64(-1.0911)}
+S2,SPX500,2018,atr_pct,{'atr_pct': np.float64(-1.054)}
+S2,SPX500,2019,atr_pct,{'atr_pct': np.float64(-0.916)}
+S2,SPX500,2020,atr_pct,{'atr_pct': np.float64(-0.8334)}
+S2,SPX500,2021,atr_pct,{'atr_pct': np.float64(-0.7001)}
+S2,USDCAD,2016,bb_in_kc,{}
+S2,USDCAD,2017,bb_in_kc,{'bb_in_kc': np.float64(0.0163)}
+S2,USDCAD,2018,bb_in_kc,{'bb_in_kc': np.float64(-0.0795)}
+S2,USDCAD,2019,bb_in_kc,{}
+S2,USDCAD,2020,atr_pct,{'atr_pct': np.float64(-0.3945)}
+S2,USDCAD,2021,atr_pct,{'atr_pct': np.float64(-0.2676)}
+S2,USDJPY,2016,bb_in_kc,{}
+S2,USDJPY,2017,bb_in_kc,{}
+S2,USDJPY,2018,bb_in_kc,{}
+S2,USDJPY,2019,atr_pct,{'atr_pct': np.float64(-0.5271)}
+S2,USDJPY,2020,atr_pct,{'atr_pct': np.float64(-0.5305)}
+S2,USDJPY,2021,atr_pct,{'atr_pct': np.float64(-0.7122)}
+S2,XAUUSD,2016,bb_in_kc,{}
+S2,XAUUSD,2017,bb_in_kc,{}
+S2,XAUUSD,2018,atr_pct,{'atr_pct': np.float64(-0.251)}
+S2,XAUUSD,2019,atr_pct,{'atr_pct': np.float64(0.0412)}
+S2,XAUUSD,2020,atr_pct,{'atr_pct': np.float64(0.0349)}
+S2,XAUUSD,2021,bb_in_kc,{}
+S3,GER40,2016,rsi2,"{'rsi2': np.float64(-0.046), 'ibs': np.float64(-0.1031)}"
+S3,GER40,2017,rsi2,"{'rsi2': np.float64(-0.029), 'ibs': np.float64(-0.0661)}"
+S3,GER40,2018,ibs,"{'rsi2': np.float64(-0.1353), 'ibs': np.float64(-0.0166)}"
+S3,GER40,2019,ibs,"{'rsi2': np.float64(-0.1986), 'ibs': np.float64(-0.051)}"
+S3,GER40,2020,ibs,"{'rsi2': np.float64(-0.0909), 'ibs': np.float64(0.0067)}"
+S3,GER40,2021,rsi2,"{'rsi2': np.float64(-0.1688), 'ibs': np.float64(-0.4953)}"
+S3,NAS100,2016,rsi2,"{'rsi2': np.float64(-0.1005), 'ibs': np.float64(-0.2592)}"
+S3,NAS100,2017,rsi2,"{'rsi2': np.float64(-0.1565), 'ibs': np.float64(-0.2472)}"
+S3,NAS100,2018,rsi2,"{'rsi2': np.float64(-0.1573), 'ibs': np.float64(-0.2257)}"
+S3,NAS100,2019,rsi2,"{'rsi2': np.float64(-0.1862), 'ibs': np.float64(-0.2364)}"
+S3,NAS100,2020,ibs,"{'rsi2': np.float64(-0.2448), 'ibs': np.float64(-0.1775)}"
+S3,NAS100,2021,ibs,"{'rsi2': np.float64(-0.1852), 'ibs': np.float64(-0.078)}"
+S3,SPX500,2016,ibs,"{'rsi2': np.float64(-0.2182), 'ibs': np.float64(-0.1237)}"
+S3,SPX500,2017,ibs,"{'rsi2': np.float64(-0.1494), 'ibs': np.float64(-0.1104)}"
+S3,SPX500,2018,rsi2,"{'rsi2': np.float64(-0.0897), 'ibs': np.float64(-0.1286)}"
+S3,SPX500,2019,rsi2,"{'rsi2': np.float64(-0.1421), 'ibs': np.float64(-0.1878)}"
+S3,SPX500,2020,ibs,"{'rsi2': np.float64(-0.1653), 'ibs': np.float64(-0.1153)}"
+S3,SPX500,2021,ibs,"{'rsi2': np.float64(-0.1982), 'ibs': np.float64(-0.1202)}"
+S3,XAUUSD,2016,rsi2,{}
+S3,XAUUSD,2017,ibs,{'ibs': np.float64(-0.1185)}
+S3,XAUUSD,2018,ibs,"{'rsi2': np.float64(-0.3803), 'ibs': np.float64(-0.2318)}"
+S3,XAUUSD,2019,ibs,"{'rsi2': np.float64(-0.3848), 'ibs': np.float64(-0.2013)}"
+S3,XAUUSD,2020,ibs,"{'rsi2': np.float64(-0.2373), 'ibs': np.float64(-0.1415)}"
+S3,XAUUSD,2021,ibs,"{'rsi2': np.float64(-0.2411), 'ibs': np.float64(-0.0887)}"

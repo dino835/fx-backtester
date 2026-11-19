@@ -14,3 +14,13 @@ reports/runs/
 *.tar.zst
 ci-cache-bundle/
 ci-reports/
+
+# secrets: NEVER commit (Exness API key / Ed25519 private key, MT5 login)
+config/secrets.yaml
+config/secrets*.yaml
+secrets/
+*.pem
+*.key
+.env
+.env.*
+reports/swing_prereg/runs/*_all_trades.csv.gz

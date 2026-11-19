@@ -145,17 +145,17 @@ def add_R(df, inst):
 
 
 def job(args):
-    inst, families, fix = args
+    inst, families, fix = args; fix = fix or ""
     b, m1 = load(inst)
-    h4 = W.h4_indicators(W.make_bars(b, "H4")); d1 = W.d1_indicators(W.make_bars(b, "D1"), 55 if fix == "S2" else 20)
+    h4 = W.h4_indicators(W.make_bars(b, "H4")); d1 = W.d1_indicators(W.make_bars(b, "D1"), 55 if "S2" in fix else 20)
     out = []
     for fam in families:
         if fam == "S3" and inst not in W.S3_MARKETS: continue
         for opt in W.GRID[fam]:
-            if fam == "S1": sig, bars = W.s1_signals(h4, d1, "adx" if fix == "S1" else "ema50"), h4
+            if fam == "S1": sig, bars = W.s1_signals(h4, d1, "adx" if "S1" in fix else "ema50"), h4
             elif fam == "S2": sig, bars = W.s2_signals(d1, opt), d1
             else: sig, bars = W.s3_signals(d1, opt), d1
-            if fam == "S3" and fix == "S3":
+            if fam == "S3" and "S3" in fix:
                 bars = bars.copy(); bars["sma5"] = bars.high.shift(1)          # S3-fix: exit on close > previous day's high
             out += simulate(m1, bars, sig, fam, opt, inst)
     df = pd.DataFrame(out)
@@ -215,11 +215,11 @@ def prior_pvalues():
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("cmd"); ap.add_argument("--fix", default=None)
     ap.add_argument("--workers", type=int, default=3); a = ap.parse_args()
-    fams = [a.fix] if a.fix else ["S1", "S2", "S3"]; tag = f"fix_{a.fix}" if a.fix else "main"
+    fams = a.fix.split(",") if a.fix else ["S1", "S2", "S3"]; tag = "fix_" + "_".join(fams) if a.fix else "main"
     with Pool(a.workers) as pool:
         R = dict(pool.map(job, [(i, fams, a.fix) for i in ELEVEN]))
-    T = pd.concat([d for d in R.values() if len(d)]); T.to_csv(RUNS / f"{tag}_all_trades.csv.gz", index=False)
-    picks, O = wf(T); O.to_csv(RUNS / f"{tag}_oos_trades.csv.gz", index=False); picks.to_csv(RUNS / f"{tag}_wf_picks.csv", index=False)
+    T = pd.concat([d for d in R.values() if len(d)]); T.to_csv(RUNS / f"{tag}_all_trades.csv.gz", index=False)   # local only (git-ignored: contains prices)
+    picks, O = wf(T); O.drop(columns=["entry_bid", "exit_bid", "sp_in_m1", "sp_out_m1", "dist"]).to_csv(RUNS / f"{tag}_oos_trades.csv.gz", index=False)   # no prices in the repo; picks.to_csv(RUNS / f"{tag}_wf_picks.csv", index=False)
     n_prior, prior_ps, prior_srs = prior_pvalues()
     res = {"tag": tag, "families": {}, "portfolios": {}}
     for fam in fams:
@@ -228,7 +228,10 @@ def main():
         res["families"][fam + "_api"] = metrics(O[(O.family == fam) & O.inst.isin(API)], 1 if fam == "S3" else len(API))
     res["portfolios"]["P_full"] = metrics(O, len(ELEVEN)); res["portfolios"]["P_api"] = metrics(O[O.inst.isin(API)], len(API))
     tests = [res["families"][f] for f in fams] + [res["portfolios"]["P_full"], res["portfolios"]["P_api"]]
-    n_total = n_prior + len(tests) + (0 if not a.fix else 3 + 2)        # a fix run also counts the main tests already logged
+    n_total = n_prior + len(tests) + (0 if not a.fix else 3 + 2)        # a fix run also counts the 5 main tests already logged
+    if a.fix:                                                        # BH over prior + the 5 main tests + these
+        mj = json.load(open(RUNS / "main.json"))
+        prior_ps = list(prior_ps) + [mj["families"][f]["p_one_sided"] for f in ("S1", "S2", "S3")] + [mj["portfolios"][k]["p_one_sided"] for k in ("P_full", "P_api")]
     import entry_loop as E
     from ignition_prereg import bh_q
     q = bh_q(list(prior_ps) + [m.get("p_one_sided", 1.0) for m in tests])[len(prior_ps):]
