@@ -106,12 +106,12 @@ def sig_orb(D, cfg):
 
 def win_mask(D, fam):
     lmN = D["lmN"] % 1440
-    if D["inst"] == "SPX500": return (lmN >= M(9, 45)) & (lmN < M(15, 30))
+    if D["inst"] in ("SPX500", "NAS100"): return (lmN >= M(9, 45)) & (lmN < M(15, 30))
     return (lmN >= M(2)) & (lmN < M(12))
 
 
 def day_exit(D):
-    ex = fa(D, "N", M(15, 55) if D["inst"] == "SPX500" else M(16))
+    ex = fa(D, "N", M(15, 55) if D["inst"] in ("SPX500", "NAS100") else M(16))
     return ex[D["dix"]]
 
 
@@ -248,7 +248,7 @@ def job(args):
             if gcfg not in sigs: sigs[gcfg] = SIGF[fam](D, gcfg)
             S = sigs[gcfg]
             if P.get("limonly") and fam == "mom" and cfg[1] != "lim": continue
-            rows, last, cnt = [], -1, {}
+            rows, last, cnt, opens = [], -1, {}, []
             for s in S:
                 if P.get("confirm") and s["etype"] == "mkt":          # one confirming close beyond the signal bar's close, enter a bar later
                     i0 = s["i"]
@@ -260,7 +260,10 @@ def job(args):
                 if fam == "mom" and s["etype"] == "lim" and P.get("expb"):
                     s = {**s, "exp": s["i"] + 1 + P["expb"]}
                 if P.get("cheap") and not (D["sp"][s["i"]] <= D["spmed"][s["i"]]): continue
-                if s["i"] <= last: continue
+                if P.get("maxconc"):                                   # portfolio loop it6: up to maxconc open positions per config
+                    opens = [x for x in opens if x > s["i"]]
+                    if len(opens) >= P["maxconc"]: continue
+                elif s["i"] <= last: continue
                 d = D["dix"][s["i"]]
                 if P["maxday"] and cnt.get(d, 0) >= P["maxday"]: continue
                 er = D["er"][d] * s["side"]
@@ -270,7 +273,7 @@ def job(args):
                 if r1 is None: continue
                 r0, r15 = sim(D, s, P, 0.0), sim(D, s, P, 1.5)
                 if r0 is None or r15 is None: continue
-                last = r1[4]; cnt[d] = cnt.get(d, 0) + 1
+                last = r1[4]; cnt[d] = cnt.get(d, 0) + 1; opens.append(r1[4])
                 rows.append((D["year"][d], D["dts"][d], r0[0], r1[0], r15[0], r1[1], r1[2], r1[3], SC[s["sess"]], (D["lmN"][s["i"]] % 1440) // 60,
                              D["dow"][d], D["atrp"][d], er, s["side"], r1[5]))
             cf[cfg] = np.array(rows, float).reshape(-1, len(COLS))

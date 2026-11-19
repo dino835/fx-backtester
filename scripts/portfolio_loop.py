@@ -22,6 +22,8 @@ REG = OUT / "trials.json"; CACHE = ROOT / "data" / "portfolio_cache"; CACHE.mkdi
 WEEKS = len(pd.bdate_range("2016-01-01", "2021-12-31")) / 5
 FROZEN_P = {**E.BASE_P, "maxcost": 0.1, "limonly": True, "pull": 0.382}
 TOL = 0.01
+BASE_INSTS = list(E.INSTS)
+E.INSTS[:] = BASE_INSTS + ["AUDUSD", "USDCAD", "EURJPY", "GER40", "NAS100"]   # per-market reporting only; jobs use sleeve insts
 
 
 # ---------------- new sleeves: limit / pullback versions of the other families, extra sessions, M15 momentum ----------------
@@ -81,13 +83,13 @@ def wrap_lim(raw, nbase):
     return f
 
 
-def mom_lim(D, k, tR, mask, sess=None, bars=None):
+def mom_lim(D, k, tR, mask, sess=None, bars=None, expn=None):
     """MOM pullback on M5 (bars=None) or on aggregated bars: trigger range >= k*ATR14, close in outer 25%, limit at 38% retrace."""
     o, h, l, c, atr, idx = (D["o"], D["h"], D["l"], D["c"], D["atr"], None) if bars is None else bars
     rng = h - l; pos = np.where(rng > 0, (c - l) / np.where(rng > 0, rng, 1), 0.5)
     ex = E.day_exit(D); out = []
     up = mask & (rng >= k * atr) & (pos >= 0.75) & (c > o); dn = mask & (rng >= k * atr) & (pos <= 0.25) & (c < o)
-    expn = 7 if bars is None else 19
+    expn = expn or (7 if bars is None else 19)
     for q in np.flatnonzero(up | dn):
         side = 1 if up[q] else -1; i = q if idx is None else idx[q]
         if ex[i] <= i + 1: continue
@@ -109,35 +111,40 @@ def sig_mom_pm(D, cfg):          # NY afternoon 12:00-15:30 NY, FX + gold (SPX a
     return mom_lim(D, k, tR, (lm >= M(12)) & (lm < M(15, 30)))
 
 
-def sig_mom15(D, cfg):           # M15 momentum pullback, same hours as the base sleeve; limit waits 6 M15 bars (18 M5 bars)
-    k, tR = cfg
-    key = D["dix"].astype(np.int64) * 100 + (D["lmN"] + 1440) // 15
-    st = np.r_[True, key[1:] != key[:-1]]; gid = np.cumsum(st) - 1
+def sig_momtf(D, cfg, mins):    # momentum pullback on aggregated M15/M30 bars, same hours as the base sleeve; limit waits 6 bars of that TF
+    k, tR = cfg; nb = mins // 5
+    key = D["dix"].astype(np.int64) * 1000 + (D["lmN"] + 1440) // mins
+    st = np.r_[True, key[1:] != key[:-1]]
     first = np.flatnonzero(st); last = np.r_[first[1:] - 1, len(key) - 1]
-    full = (last - first) == 2
+    full = (last - first) == nb - 1
     o = D["o"][first]; c = D["c"][last]
     h = np.maximum.reduceat(D["h"], first); l = np.minimum.reduceat(D["l"], first)
     pc = np.r_[c[0], c[:-1]]; tr = np.maximum(h - l, np.maximum(abs(h - pc), abs(l - pc)))
     atr = pd.Series(tr).ewm(span=14, adjust=False).mean().shift(1).bfill().to_numpy()
     lmN = D["lmN"][last] % 1440
-    if D["inst"] == "SPX500": wm = (lmN >= M(9, 45)) & (lmN < M(15, 30))
+    if D["inst"] in IDX_US: wm = (lmN >= M(9, 45)) & (lmN < M(15, 30))
     else: wm = (lmN >= M(2)) & (lmN < M(12))
-    return mom_lim(D, k, tR, wm & full, bars=(o, h, l, c, atr, last))
+    return mom_lim(D, k, tR, wm & full, bars=(o, h, l, c, atr, last), expn=6 * nb + 1)
+
+
+IDX_US = ("SPX500", "NAS100")
+sig_mom15 = lambda D, cfg: sig_momtf(D, cfg, 15)
+sig_mom30 = lambda D, cfg: sig_momtf(D, cfg, 30)
 
 
 E.SIGF.update({"orb_l": wrap_lim(sig_orb_raw, 3), "asia_l": wrap_lim(sig_asia_raw, 3),
                "vwap_l": wrap_lim(lambda D, cfg: E.sig_vwap(D, cfg), 3),
-               "mom_asia": sig_mom_asia, "mom_pm": sig_mom_pm, "mom15": sig_mom15})
+               "mom_asia": sig_mom_asia, "mom_pm": sig_mom_pm, "mom15": sig_mom15, "mom30": sig_mom30})
 E.GRIDS.update({"orb_l": [g + (m,) for g in E.GRIDS["orb"] for m in ("r38", "retest")],
                 "asia_l": [g + (m,) for g in E.GRIDS["asia"] for m in ("r38", "retest")],
                 "vwap_l": [g + (m,) for g in E.GRIDS["vwap"] for m in ("c25", "c50")],
                 "mom_asia": list(itertools.product([2.0, 3.0], [2.0, 3.0])), "mom_pm": list(itertools.product([2.0, 3.0], [2.0, 3.0])),
-                "mom15": list(itertools.product([2.0, 3.0], [2.0, 3.0]))})
+                "mom15": list(itertools.product([2.0, 3.0], [2.0, 3.0])), "mom30": list(itertools.product([2.0, 3.0], [2.0, 3.0]))})
 
 
 # ---------------- sleeve evaluation (cached) ----------------
 def skey(sl):
-    k = [sl["fam"], sl["P"], E.GRIDS[sl["fam"]]] + ([sl["gate"]] if sl.get("gate") else [])
+    k = [sl["fam"], sl["P"], E.GRIDS[sl["fam"]]] + ([sl["gate"]] if sl.get("gate") else []) + ([sl["insts"]] if sl.get("insts") else [])
     return hashlib.md5(json.dumps(k, sort_keys=True, default=str).encode()).hexdigest()[:12]
 
 
@@ -171,7 +178,7 @@ def eval_sleeves(sleeves, tag):
     need = [sl for sl in sleeves if not (CACHE / f"{skey(sl)}.pkl").exists()]
     jobs = {}
     for sl in need:
-        for inst in E.INSTS:
+        for inst in sl.get("insts", BASE_INSTS):
             jobs.setdefault((inst, sl["fam"]), [])
             if sl["P"] not in jobs[(inst, sl["fam"])]: jobs[(inst, sl["fam"])].append(sl["P"])
     reg = reg_load()
@@ -181,7 +188,7 @@ def eval_sleeves(sleeves, tag):
         for inst, fam, res in out:
             for pk, cf in res.items(): RR.setdefault((fam, pk), {})[inst] = cf
         for sl in need:
-            Rs = RR[(sl["fam"], E.pkey(sl["P"]))]
+            Rs = {i: v for i, v in RR[(sl["fam"], E.pkey(sl["P"]))].items() if i in sl.get("insts", BASE_INSTS)}
             O, picks, srs = evaluate_gated(Rs, sl["fam"]) if sl.get("gate") else E.evaluate(Rs, sl["fam"], [])
             O = O.assign(sleeve=sl["name"])
             pd.to_pickle({"O": O, "picks": picks, "srs": srs}, CACHE / f"{skey(sl)}.pkl")
@@ -237,7 +244,22 @@ def cmd_loop(path):
         ref_O = pd.concat([res[s["name"]]["O"] for s in st["sleeves"]], ignore_index=True); rm = pmetrics(ref_O, reg)
         cres = []
         for c in it["cands"]:
-            sls = [s for s in st["sleeves"] if s["name"] not in c.get("drop", [])] + [s for s in allsl if s["name"] in c.get("add", [])]
+            if "transform" in c:
+                T = c["transform"]; sls = []
+                for sl in st["sleeves"]:
+                    if T.get("fams") and sl["fam"] not in T["fams"]: sls.append(sl); continue
+                    n = dict(sl, name=sl["name"] + T["suffix"], P={**sl["P"], **T.get("P", {})})
+                    if T.get("add_insts"): n["insts"] = sl.get("insts", BASE_INSTS) + T["add_insts"]
+                    n.pop("counted", None); sls.append(n)
+                newsl = [x for x in sls if x not in st["sleeves"]]
+                res.update(eval_sleeves(newsl, it["tag"])); reg = reg_load()
+                for x in newsl:
+                    sm[x["name"]] = pmetrics(res[x["name"]]["O"], reg)
+                    L.insert(L.index("### Sleeves on their own (WF OOS 2016-2021)") + 2 + len(sm), fmt_row(x["name"], sm[x["name"]], keep="eligible" if sm[x["name"]].get("exp1", -1) >= 0 else "not eligible (<0 at 1x)"))
+                c = {**c, "add": [x["name"] for x in newsl]}
+                allsl = allsl + newsl
+            else:
+                    sls = [s for s in st["sleeves"] if s["name"] not in c.get("drop", [])] + [s for s in allsl if s["name"] in c.get("add", [])]
             inel = [s["name"] for s in sls if s["name"] in c.get("add", []) and sm[s["name"]].get("exp1", -1) < 0]
             sls_ok = [s for s in sls if s["name"] not in inel]
             note = ("dropped as ineligible: " + ", ".join(inel)) if inel else ""

@@ -35,10 +35,28 @@ Markets XAUUSD, EURUSD, GBPUSD, USDJPY, SPX500 (no BTC). Discovery only: walk-fo
 
 **Diagnosis headline:** only momentum ignition has a gross edge. Limit entries on breakout and fade families get filled mainly when the move fails, so they turn negative even before costs. The 10% cost cap removes almost every M5 signal outside the liquid hours. Frequency rose from 1.25 to 2.2 trades/week at an unchanged avg R. The target needs about 20 trades/week, roughly 9× more.
 
-**Proposed next iterations (5-8)**, one change each, all pre-registered:
-5. **M30 momentum sleeve with the same WF gate.** M15 only worked once gated; on M30, costs are a smaller share of risk, so the 10% cap rejects fewer signals.
-6. **Re-entry.** Allow a second signal per market per day per sleeve, only after the first trade is closed. Today it's one position at a time, and later ignitions are skipped.
-7. **A cost cap scaled to timeframe.** Keep the 10% cap on M5, but test 12.5% on M15/M30, because their limit fills pay the same spread on a bigger R. This tests whether the cap or the edge is what limits frequency.
-8. **More liquid markets for momentum only, if data can be added at no cost:** AUDUSD, USDCAD, EURJPY, plus an index such as GER40 or NAS100. Same gate. Momentum is the only family with a gross edge, so more markets is the cleanest way to get more trades.
+## Iterations 5-8 (pre-registered in loop_part3.json / loop_part4.json, keep rule unchanged)
 
-**Honest outlook:** each step so far added about 0.5-1 trade a week. 10 winners a week from momentum alone is unlikely without many more markets.
+| It | Why | Change | Result (winners/wk, trades/wk, R1 / R1.5, PF, maxDD, yrs+) | Distance to target | Kept? |
+|---|---|---|---|---|---|
+| 5 | M15 worked once gated | Add a gated M30 momentum sleeve | M30 alone: 0.42 / 0.92, **−0.091** / −0.116, PF 0.79, 1/6 years. Ineligible | 1.1 of 10 at +0.044R | no |
+| 6 | Ignitions cluster and get skipped while a position is open | Up to 2 open positions per market per sleeve. A new trade after the first closed was already allowed | M5 version −0.036R (ineligible; its gate picks change). Portfolio = M15 version only: 0.72 / 1.47, +0.039 / +0.015, PF 1.09, DD −18.2, 4/6 years | 0.7 of 10 at +0.039R | no (fewer trades) |
+| 7 | Is the cap or the edge the frequency limit? | 12.5% cost cap on M15 | M15 at 12.5%: 0.26 / 0.55, −0.003R. The extra trades are negative and the gate switches markets off. **The edge is the limit, not the cap.** | 0.5 of 10 at +0.046R | no |
+| 8 | Only momentum has a gross edge, so add markets | Same sleeves on AUDUSD, USDCAD, EURJPY, GER40 and NAS100 too. Free HistData M1, 2012-2021 only. Constant spreads set from Dukascopy liquid-hour medians (AUD 0.7 pip, CAD 1.0, EURJPY 0.8, GER40/NAS100 1.0 pt), because the throttled Dukascopy H1 feed couldn't deliver full models | M5 on 10 markets: **2.08 winners/wk, 4.78 trades/wk, +0.038 / +0.018**, PF 1.08, DD −41.6, 3/6 years (GER40 506 trades +0.057, NAS100 609 +0.003, AUD 49 +0.273). M15 on 10 markets: −0.003R, so ineligible, which removed M15 from the candidate. Yearly total R ≥ ref in only 3/6 years | 2.1 of 10 at +0.038R | no (years test) |
+
+**Stalled:** none of it5-8 was kept, so the optional it9-10 were not run.
+
+## Final summary
+- **What improved:** from the frozen MOM pullback (0.61 winners/wk, 1.25 trades/wk, +0.046 / +0.008R) to the it4 portfolio (**1.09 winners/wk, 2.20 trades/wk, +0.044 / +0.020R**). That's +79% winners/week, the same avg R at 1x and better at 1.5x. Max DD −30R.
+- **Distance:** 1.1 of 10 winners/week at +0.044R. The best near-miss was 2.1 of 10 at +0.038R (it8, M5 on 10 markets), which failed the years test.
+- **Best rule set:** M5 momentum pullback (trigger k × 0.75) + M15 momentum pullback, both behind the walk-forward market gate, 38% pullback limit, 10% cost cap, partial at 1R, break-even at 1.5R.
+  - Yearly avg R at 1x: 2016 +0.115, 2017 −0.009, 2018 −0.088, 2019 −0.121, 2020 +0.183, 2021 +0.047.
+  - Per market: GBPUSD 482 trades +0.039, EURUSD 156 +0.069, SPX500 28 +0.058, XAUUSD 24 −0.028, USDJPY 0 trades.
+  - p = 0.13, deflated Sharpe 0.00 (47 candidates, 1,130 config Sharpes). Not significant.
+- **Frozen candidate:** yes, weakly. `config/frozen/portfolio_loop_best.yaml` (6 fixed cells) and `paper_test_plan.md`. **Not started.**
+- **Why 10 winners/week is out of reach with these markets:**
+  - Every family except momentum is negative even before costs.
+  - Momentum's gross edge (~+0.10R) only survives on the rare, large ignitions.
+  - Looser triggers, extra sessions, a higher cost cap, concurrent positions and M30 all added trades with ≤ 0 expectancy.
+  - Even 10 markets gave about 2 winners/week.
+  - Reaching 10 at positive R would need roughly 5× more independent edge, not more of the same signal.

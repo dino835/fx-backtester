@@ -63,6 +63,67 @@ instruments:
     commission_per_million: 0.0      # CFD index: cost is in the spread
     slippage: 0.25
     quote_ccy: USD
+  # --- added 19 Nov 2026 for the portfolio loop it8 (momentum only); free HistData M1 + Dukascopy H1 spread model; downloaded to 2021-12-31 only.
+  # Spreads: constant defaults set from Dukascopy liquid-hour medians (AUDUSD 2012-14 model 0.7 pip; EURUSD 0.3, GBPUSD 0.7-0.9, USDJPY 0.3)
+  # because the throttled Dukascopy H1 feed could not deliver full 2012-2021 models in time; not in spread_pinned_entry, so the loop uses these
+  AUDUSD:
+    source: histdata
+    histdata_symbol: AUDUSD
+    spread_source: dukascopy_h1
+    symbol: AUDUSD
+    point: 100000
+    pip: 0.0001
+    start: "2012-01-01"
+    spread_default: 0.00007
+    commission_per_million: 35.0
+    slippage: 0.00002
+    quote_ccy: USD
+  USDCAD:
+    source: histdata
+    histdata_symbol: USDCAD
+    spread_source: dukascopy_h1
+    symbol: USDCAD
+    point: 100000
+    pip: 0.0001
+    start: "2012-01-01"
+    spread_default: 0.00010
+    commission_per_million: 35.0
+    slippage: 0.00003
+    quote_ccy: CAD
+  EURJPY:
+    source: histdata
+    histdata_symbol: EURJPY
+    spread_source: dukascopy_h1
+    symbol: EURJPY
+    point: 1000
+    pip: 0.01
+    start: "2012-01-01"
+    spread_default: 0.008
+    commission_per_million: 35.0
+    slippage: 0.003
+    quote_ccy: JPY
+  GER40:
+    source: histdata
+    histdata_symbol: GRXEUR
+    symbol: DEUIDXEUR
+    point: 1000
+    pip: 1.0
+    start: "2012-01-01"
+    spread_default: 1.0
+    commission_per_million: 0.0
+    slippage: 0.5
+    quote_ccy: EUR
+  NAS100:
+    source: histdata
+    histdata_symbol: NSXUSD
+    symbol: USATECHIDXUSD
+    point: 1000
+    pip: 1.0
+    start: "2012-01-01"
+    spread_default: 1.0
+    commission_per_million: 0.0
+    slippage: 0.5
+    quote_ccy: USD
   BTCUSD:
     source: bitstamp               # Dukascopy BTCUSD M1 only from ~mid-2017; Bitstamp has M1 back to 2011
     symbol: btcusd

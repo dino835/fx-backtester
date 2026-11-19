@@ -1,0 +1,5 @@
+{"iterations": [
+ {"tag": "it8", "change": "same momentum sleeves (and gate) on 5 more liquid markets: AUDUSD, USDCAD, EURJPY, GER40, NAS100. Free HistData M1 bars + constant spreads pre-set from Dukascopy liquid-hour medians (AUDUSD 0.7 pip, USDCAD 1.0 pip, EURJPY 0.8 pip, GER40 1.0 pt, NAS100 1.0 pt) + slippage + commission, because the throttled Dukascopy H1 feed could not deliver full models; data 2012-2021 only, not in the repo",
+  "why": "only momentum has a gross edge; more markets is the cleanest way to add trades without loosening the rule. The walk-forward gate decides per market per year.",
+  "cands": [{"name": "momentum sleeves on 10 markets", "transform": {"add_insts": ["AUDUSD", "USDCAD", "EURJPY", "GER40", "NAS100"], "suffix": " [10 mkts]"}}]}
+]}

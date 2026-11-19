@@ -1,0 +1,12 @@
+{"iterations": [
+ {"tag": "it5", "change": "add an M30 momentum-pullback sleeve (same rule on M30 bars, limit waits 6 M30 bars) with the same walk-forward market gate",
+  "why": "M15 momentum became usable once gated (+0.043R, 1.28 trades/wk on its own); on M30 the 10% cap rejects fewer signals because the spread is a smaller share of a bigger stop.",
+  "sleeves": [{"name": "mom30 pullback, WF market gate", "fam": "mom30", "gate": "train_mean_pos"}],
+  "cands": [{"name": "+ gated M30 MOM", "add": ["mom30 pullback, WF market gate"]}]},
+ {"tag": "it6", "change": "allow a second concurrent position per market per sleeve (max 2 open). Note: a new trade after the first one closed (same day) was already allowed since the entry loop; what was blocked is a signal while a position is open",
+  "why": "ignitions cluster (news, session opens); the one-at-a-time rule skips the follow-on signals.",
+  "cands": [{"name": "max 2 open positions per market per sleeve", "transform": {"P": {"maxconc": 2}, "suffix": " [2 concurrent]"}}]},
+ {"tag": "it7", "change": "cost cap 12.5% (instead of 10%) on the M15/M30 sleeves only; M5 keeps 10%",
+  "why": "test whether the cap, rather than the edge, is what limits frequency on the higher-TF sleeves.",
+  "cands": [{"name": "12.5% cap on M15/M30", "transform": {"P": {"maxcost": 0.125}, "suffix": " [cap 12.5%]", "fams": ["mom15", "mom30"]}}]}
+]}

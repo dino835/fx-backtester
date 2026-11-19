@@ -1,0 +1,41 @@
+# Frozen 2026-11-19 (UTC+1) after portfolio loop it8 (stalled: it5-8 not kept). DO NOT TUNE. Supersedes entry_loop_best.yaml as the paper candidate.
+# Selected on 2012-2021 walk-forward only; 2022+ not touched by this loop. Final judge: forward paper test (reports/portfolio_loop/paper_test_plan.md). NOT started.
+name: portfolio_loop_best
+markets: [XAUUSD, EURUSD, GBPUSD, USDJPY, SPX500]
+common:
+  trigger: "bar range >= k x ATR14 (of that timeframe) and close in the outer 25% of the bar in its direction"
+  entry: {type: limit, retrace: 0.382, wait_bars: 6}      # 6 bars of the sleeve's timeframe; cancel if the stop is hit first
+  stop: "beyond the trigger bar's far extreme + 0.1 x ATR14"
+  cost_cap: 0.10                                          # skip if spread+slippage+commission > 10% of risk
+  management: {partial: {fraction: 0.5, at_R: 1.0}, breakeven_at_R: 1.5}
+  hours_ny: {fx_gold: "02:00-12:00", spx500: "09:45-15:30"}
+  flat_time_ny: {fx_gold: "16:00", spx500: "15:55"}
+  one_open_position_per_market_per_sleeve: true
+# Walk-forward market gate, frozen as of the last training window (2018-2021): cells listed are ON, all others OFF.
+# Config per cell = WF pick (max mean R - 1 SE at 1x, >= 30 train trades); gate ON = that pick's train avg R at 1x > 0.
+sleeves:
+  M5_momentum_pullback:          # trigger k = grid k x 0.75
+    XAUUSD: {k_atr: 2.25, target_R: 2.0, train_n: 68, train_avgR_1x: 0.139}
+    EURUSD: {k_atr: 1.5, target_R: 2.0, train_n: 80, train_avgR_1x: 0.076}
+    GBPUSD: {k_atr: 2.25, target_R: 2.0, train_n: 85, train_avgR_1x: 0.026}
+    off: {USDJPY: -0.055, SPX500: -0.012}
+  M15_momentum_pullback:
+    GBPUSD: {k_atr: 2.0, target_R: 2.0, train_n: 208, train_avgR_1x: 0.028}
+    USDJPY: {k_atr: 3.0, target_R: 3.0, train_n: 35, train_avgR_1x: 0.178}
+    SPX500: {k_atr: 3.0, target_R: 2.0, train_n: 71, train_avgR_1x: 0.090}
+    off: {XAUUSD: -0.098, EURUSD: -0.068}
+evidence_2016_2021_oos:
+  trades: 690
+  trades_per_week: 2.20
+  winners_per_week: 1.09
+  win_rate: 0.50
+  avgR: {x0: 0.100, x1: 0.044, x1_5: 0.020}
+  pf_1x: 1.10
+  max_dd_R: -30.1
+  years_positive: "3/6"
+  yearly_avgR_1x: {2016: 0.115, 2017: -0.009, 2018: -0.088, 2019: -0.121, 2020: 0.183, 2021: 0.047}
+  per_market_avgR_1x: {GBPUSD: [482, 0.039], EURUSD: [156, 0.069], SPX500: [28, 0.058], XAUUSD: [24, -0.028], USDJPY: [0, null]}
+  p_one_sided: 0.13
+  deflated_sharpe: 0.00
+  trials: {candidates: 47, config_sharpes: 1130}
+  caveat: "not statistically significant; ~10x short of the 10 winners/week target"
