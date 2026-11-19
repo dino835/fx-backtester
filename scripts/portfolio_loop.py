@@ -194,7 +194,7 @@ def eval_sleeves(sleeves, tag):
             pd.to_pickle({"O": O, "picks": picks, "srs": srs}, CACHE / f"{skey(sl)}.pkl")
             m = E.metrics(O, len(E.INSTS))
             if sl.get("counted"): continue          # already in the entry-loop count (frozen MOM sleeve)
-            reg.append({"tag": tag, "cand": "sleeve: " + sl["name"], "srs": srs, "p": m.get("p_one_sided", 1.0), "src": "portfolio_loop"})
+            reg.append({"tag": tag, "cand": "sleeve: " + sl["name"], "srs": srs, "p": m.get("p_one_sided", 1.0), "src": HOOKS["src"]})
         REG.write_text(json.dumps(reg))
     return {sl["name"]: pd.read_pickle(CACHE / f"{skey(sl)}.pkl") for sl in sleeves}
 
@@ -225,14 +225,20 @@ HDR = ["| candidate | n | winners/wk | trades/wk | WR | R1 | R1.5 | PF1 | maxDD 
        "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
 
 
+HOOKS = {"init_state": lambda: {"sleeves": [{"name": "mom pullback (frozen)", "fam": "mom", "P": FROZEN_P, "counted": True}], "ledger": []},
+         "base_P": lambda s: FROZEN_P, "fam_transform": None, "src": "portfolio_loop",
+         "eligible": lambda m, c: m.get("exp1", -1) >= 0,
+         "keep": lambda m, rm, yh: bool(m["exp1"] > 0 and m["exp1"] >= rm["exp1"] - TOL and (m["trades_wk"] >= rm["trades_wk"] or m["exp1"] > rm["exp1"]) and yh >= 4)}
+
+
 def cmd_loop(path):
     spec = json.loads(Path(path).read_text())
     stf = OUT / "state.json"
-    st = json.loads(stf.read_text()) if stf.exists() else {"sleeves": [{"name": "mom pullback (frozen)", "fam": "mom", "P": FROZEN_P, "counted": True}], "ledger": []}
+    st = json.loads(stf.read_text()) if stf.exists() else HOOKS["init_state"]()
     done = {e["tag"] for e in st["ledger"]}
     for it in spec["iterations"]:
         if it["tag"] in done: continue
-        new = [dict(s, P={**FROZEN_P, **s.get("P", {})}) for s in it.get("sleeves", [])]
+        new = [dict(s, P={**HOOKS["base_P"](s), **s.get("P", {})}) for s in it.get("sleeves", [])]
         allsl = st["sleeves"] + [s for s in new if s["name"] not in {x["name"] for x in st["sleeves"]}]
         res = eval_sleeves(allsl, it["tag"]); reg = reg_load()
         L = [f"\n## {it['tag']}: {it['why']}\n", "### Sleeves on their own (WF OOS 2016-2021)", *HDR]
@@ -249,6 +255,7 @@ def cmd_loop(path):
                 for sl in st["sleeves"]:
                     if T.get("fams") and sl["fam"] not in T["fams"]: sls.append(sl); continue
                     n = dict(sl, name=sl["name"] + T["suffix"], P={**sl["P"], **T.get("P", {})})
+                    if T.get("opts"): n["fam"] = HOOKS["fam_transform"](sl["fam"], T["opts"])
                     if T.get("add_insts"): n["insts"] = sl.get("insts", BASE_INSTS) + T["add_insts"]
                     n.pop("counted", None); sls.append(n)
                 newsl = [x for x in sls if x not in st["sleeves"]]
@@ -260,15 +267,17 @@ def cmd_loop(path):
                 allsl = allsl + newsl
             else:
                     sls = [s for s in st["sleeves"] if s["name"] not in c.get("drop", [])] + [s for s in allsl if s["name"] in c.get("add", [])]
-            inel = [s["name"] for s in sls if s["name"] in c.get("add", []) and sm[s["name"]].get("exp1", -1) < 0]
+            inel = [s["name"] for s in sls if s["name"] in c.get("add", []) and not HOOKS["eligible"](sm[s["name"]], c)]
             sls_ok = [s for s in sls if s["name"] not in inel]
             note = ("dropped as ineligible: " + ", ".join(inel)) if inel else ""
             if not sls_ok or sls_ok == st["sleeves"]:
                 cres.append({"name": c["name"], "sleeves": [s["name"] for s in sls_ok], "metrics": {"n": 0}, "keep": False, "note": note + "; nothing changes vs reference"}); continue
             O = pd.concat([res[s["name"]]["O"] for s in sls_ok], ignore_index=True); m = pmetrics(O, reg)
-            reg.append({"tag": it["tag"], "cand": "portfolio: " + c["name"], "srs": [], "p": m.get("p_one_sided", 1.0), "src": "portfolio_loop"})
+            if not m.get("n"):
+                cres.append({"name": c["name"], "sleeves": [s["name"] for s in sls_ok], "metrics": m, "keep": False, "note": note + " no OOS trades (no market had >= 30 train trades)"}); continue
+            reg.append({"tag": it["tag"], "cand": "portfolio: " + c["name"], "srs": [], "p": m.get("p_one_sided", 1.0), "src": HOOKS["src"]})
             yh = sum(m["yearly_tot1"].get(y, -1e9) >= rm["yearly_tot1"].get(y, -1e9) for y in E.TEST_YEARS)
-            keep = bool(m["exp1"] > 0 and m["exp1"] >= rm["exp1"] - TOL and (m["trades_wk"] >= rm["trades_wk"] or m["exp1"] > rm["exp1"]) and yh >= 4)
+            keep = HOOKS["keep"](m, rm, yh)
             cres.append({"name": c["name"], "sleeves": [s["name"] for s in sls_ok], "metrics": m, "years_hold": yh, "keep": keep, "note": note,
                          "corr": None if corr_table(O) is None else corr_table(O).to_dict(), "_sl": sls_ok})
         REG.write_text(json.dumps(reg))

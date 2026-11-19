@@ -1,0 +1,25 @@
+# Live / paper trading config (NOT USED YET). Nothing in the repo connects to a broker; there is no live adapter.
+# Boss will provide a PAPER account first; an adapter is written only after he approves.
+broker:
+  type: none            # future: mt5 | ctrader_open_api | oanda_v20 | ib
+  mode: paper           # paper only until boss approves otherwise
+  account_id: null      # never commit credentials; read from environment / secrets at runtime
+  credentials_env: {login: FXBT_BROKER_LOGIN, password: FXBT_BROKER_PASSWORD, server: FXBT_BROKER_SERVER}
+symbols:                # research name -> broker symbol (fill in for the chosen broker; names vary)
+  XAUUSD: XAUUSD
+  EURUSD: EURUSD
+  GBPUSD: GBPUSD
+  USDJPY: USDJPY
+  SPX500: US500
+  EURJPY: EURJPY
+  GBPJPY: GBPJPY
+  AUDUSD: AUDUSD
+  USDCAD: USDCAD
+  GER40: DE40
+  NAS100: USTEC
+risk:
+  risk_pct_per_trade: 0.5
+  max_open_positions: 3
+  daily_loss_stop_pct: 2.0
+strategy:
+  name: none            # no strategy is approved for paper/live yet (H1-H5 results: reports/ignition_prereg)

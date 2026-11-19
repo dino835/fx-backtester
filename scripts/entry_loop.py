@@ -211,7 +211,7 @@ def sim(D, s, P, cm):
     else:
         dpx = (s["tgt"][1] - e0) * side
         if dpx < 1.0 * dist0: return None
-        tp = fill + side * min(dpx, 3 * dist0)
+        tp = fill + side * min(dpx, P.get("tcap", 3) * dist0)
     pa, pf_ = P["part_at"], P["part"]
     rem, rr, st, mfe, part, be, cls, xi = 1.0, 0.0, stop, 0.0, False, False, 1, ex
     for j in range(j0, ex):

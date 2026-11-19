@@ -1,0 +1,112 @@
+{
+ "XAUUSD": {
+  "signals": 5397,
+  "per_year": 539.7,
+  "filled": 3849,
+  "cost_le_5pct": 58,
+  "cost_le_10pct": 547,
+  "median_cost_pct": 17.531854426793295,
+  "median_risk_pips": 26.575161551559177,
+  "risk_pips_needed_for_5pct_median": 88.68736995999998
+ },
+ "EURUSD": {
+  "signals": 6235,
+  "per_year": 623.5,
+  "filled": 4609,
+  "cost_le_5pct": 100,
+  "cost_le_10pct": 1138,
+  "median_cost_pct": 13.755272065660082,
+  "median_risk_pips": 11.843479404107793,
+  "risk_pips_needed_for_5pct_median": 30.4745028
+ },
+ "GBPUSD": {
+  "signals": 6397,
+  "per_year": 639.7,
+  "filled": 4839,
+  "cost_le_5pct": 64,
+  "cost_le_10pct": 899,
+  "median_cost_pct": 15.166442702060943,
+  "median_risk_pips": 14.703693850350863,
+  "risk_pips_needed_for_5pct_median": 43.304795639999995
+ },
+ "USDJPY": {
+  "signals": 4380,
+  "per_year": 438.0,
+  "filled": 3079,
+  "cost_le_5pct": 61,
+  "cost_le_10pct": 579,
+  "median_cost_pct": 15.357415205921981,
+  "median_risk_pips": 10.979908776869252,
+  "risk_pips_needed_for_5pct_median": 33.25927452
+ },
+ "SPX500": {
+  "signals": 3431,
+  "per_year": 343.1,
+  "filled": 2492,
+  "cost_le_5pct": 92,
+  "cost_le_10pct": 459,
+  "median_cost_pct": 19.07712111488339,
+  "median_risk_pips": 4.026914007876485,
+  "risk_pips_needed_for_5pct_median": 15.0
+ },
+ "EURJPY": {
+  "signals": 4658,
+  "per_year": 465.8,
+  "filled": 3371,
+  "cost_le_5pct": 86,
+  "cost_le_10pct": 952,
+  "median_cost_pct": 12.873425446578562,
+  "median_risk_pips": 15.480421944891987,
+  "risk_pips_needed_for_5pct_median": 39.946223399999994
+ },
+ "GBPJPY": {
+  "signals": 4654,
+  "per_year": 465.4,
+  "filled": 3346,
+  "cost_le_5pct": 38,
+  "cost_le_10pct": 639,
+  "median_cost_pct": 14.434278022192615,
+  "median_risk_pips": 20.607842298603885,
+  "risk_pips_needed_for_5pct_median": 58.558065639999995
+ },
+ "AUDUSD": {
+  "signals": 3730,
+  "per_year": 373.0,
+  "filled": 2588,
+  "cost_le_5pct": 40,
+  "cost_le_10pct": 567,
+  "median_cost_pct": 13.466590673825763,
+  "median_risk_pips": 11.179536406740187,
+  "risk_pips_needed_for_5pct_median": 28.727388979999997
+ },
+ "USDCAD": {
+  "signals": 6103,
+  "per_year": 610.3,
+  "filled": 4538,
+  "cost_le_5pct": 30,
+  "cost_le_10pct": 376,
+  "median_cost_pct": 19.94996272777268,
+  "median_risk_pips": 11.112624589236786,
+  "risk_pips_needed_for_5pct_median": 43.95245578
+ },
+ "GER40": {
+  "signals": 3670,
+  "per_year": 367.0,
+  "filled": 2681,
+  "cost_le_5pct": 880,
+  "cost_le_10pct": 2216,
+  "median_cost_pct": 6.1982693804527615,
+  "median_risk_pips": 24.397250969524976,
+  "risk_pips_needed_for_5pct_median": 30.0
+ },
+ "NAS100": {
+  "signals": 3821,
+  "per_year": 382.1,
+  "filled": 2774,
+  "cost_le_5pct": 489,
+  "cost_le_10pct": 1073,
+  "median_cost_pct": 12.818621395154212,
+  "median_risk_pips": 12.047662632539414,
+  "risk_pips_needed_for_5pct_median": 30.0
+ }
+}
