@@ -331,6 +331,12 @@ class Backtester:
             ext = (h if side > 0 else l + sp)
             new = ext - side * p.sig.trail_dist
             p.sl = max(p.sl, new) if side > 0 else min(p.sl, new)
+        fin = self.rc.get("financing_pct_per_year", 0.0)
+        if fin and i + 1 < len(self.bars):
+            # Overnight financing / swap stress (default 0 = off): flat % per year of open notional, accrued over the time
+            # to the next bar's open (weekends included), charged on every position (no credit for the receiving side).
+            days = (self.bars.index[i + 1] - t).total_seconds() / 86400
+            p.costs += self._notional_usd(p.units_open, p.entry) * fin / 100 * days / 365
         if p.sig.max_bars and p.bars_held >= p.sig.max_bars:
             self._exit(p, t, c, sp, p.units_open, "time")
             return (t, "time")

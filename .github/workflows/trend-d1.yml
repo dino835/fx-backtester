@@ -1,0 +1,117 @@
+# Manual only. Do not add push, pull_request, workflow_run, or schedule triggers.
+# Runs the two pre-registered trend_d1 candidates (reports/trend_d1/prereg.md) on the tuning window, one matrix job per
+# instrument, then pools them and applies the pre-registered pass rule in a final job.
+# This workflow never sets the hold-out unlock. Use the holdout workflow for that.
+name: trend-d1
+
+on:
+  workflow_dispatch:
+    inputs:
+      instruments:
+        description: Space-separated names (one matrix job each). The pass rule needs all five.
+        type: string
+        default: EURUSD GBPUSD USDJPY XAUUSD SPX500
+      tag:
+        description: Data release tag
+        type: string
+        default: data-v1
+      use_cache:
+        description: Cache the parquet locally. The free tier only has 500 MB for caches and artifacts together, so a miss that cannot be saved is ignored.
+        type: boolean
+        default: true
+
+concurrency:
+  group: trend-d1
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  plan:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      instruments: ${{ steps.plan.outputs.instruments }}
+      tag: ${{ steps.plan.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: plan
+        env:
+          INSTRUMENTS: ${{ inputs.instruments }}
+          TAG: ${{ inputs.tag }}
+          CONFIG: config/trend_d1_donchian.yaml
+          MODE: tuning
+          GRID: ""
+        run: python3 scripts/ci_data.py check-run
+
+  run:
+    if: github.event_name == 'workflow_dispatch'
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        instrument: ${{ fromJson(needs.plan.outputs.instruments) }}
+    env:
+      FXBT_HOLDOUT_UNLOCK: ""
+      INSTRUMENT: ${{ matrix.instrument }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Fetch price data
+        uses: ./.github/actions/fetch-instrument
+        with:
+          tag: ${{ needs.plan.outputs.tag }}
+          instrument: ${{ matrix.instrument }}
+          use-cache: ${{ inputs.use_cache && 'true' || 'false' }}
+      - name: Run T1 and T2
+        run: |
+          set -euo pipefail
+          touch /tmp/fxbt-before
+          python scripts/run_backtest.py "$INSTRUMENT" --config config/trend_d1_donchian.yaml --tag t1
+          python scripts/run_backtest.py "$INSTRUMENT" --config config/trend_d1_tsmom.yaml --tag t2
+          python scripts/trend_d1_summary.py "$INSTRUMENT"
+      - name: Collect small reports
+        run: |
+          set -euo pipefail
+          mkdir -p ci-reports
+          find reports -type f -newer /tmp/fxbt-before \( -name '*.md' -o -name '*.png' -o -name '*.json' \) -print0 |
+            while IFS= read -r -d '' f; do
+              rel=${f#reports/}
+              mkdir -p "ci-reports/$(dirname "$rel")"
+              cp "$f" "ci-reports/$rel"
+            done
+          find ci-reports -type f -print
+      - name: Upload reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: trend-d1-${{ matrix.instrument }}
+          path: ci-reports
+          retention-days: 7
+          if-no-files-found: error
+          compression-level: 6
+
+  pool:
+    if: ${{ always() && needs.run.result != 'skipped' }}
+    needs: [plan, run]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download digests
+        uses: actions/download-artifact@v4
+        with:
+          pattern: trend-d1-*
+          path: pool
+          merge-multiple: true
+      - name: Pool and apply the pre-registered rule
+        run: python3 scripts/trend_d1_pool.py pool

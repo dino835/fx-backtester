@@ -1,0 +1,29 @@
+# Candidate T2: time-series momentum (sign of the 252-bar return), rolled every 21 bars, on D1 bars.
+# Pre-registered in reports/trend_d1/prereg.md. Do not tune. No signal until 252 bars of history exist (~Jan 2013).
+#   python scripts/run_backtest.py EURUSD GBPUSD USDJPY XAUUSD SPX500 --config config/trend_d1_tsmom.yaml --tag t2
+initial_equity: 100000
+risk_pct: 0.5
+max_leverage: 30
+max_trades_per_day: null
+max_open: 1
+sessions: []
+session_defs: {}
+close_outside_session: false
+flat_on_friday_utc_hour: null
+financing_pct_per_year: 3.0
+spread_mult: 1.0
+slippage_mult: 1.0
+commission_mult: 1.0
+
+strategy:
+  name: trend_d1
+  timeframe: D1
+  params:
+    mode: tsmom
+    lookback: 252
+    hold_bars: 21
+    atr_n: 20
+    stop_atr: 3.0
+
+news_filter:
+  enabled: false

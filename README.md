@@ -160,6 +160,19 @@ instrument's currencies (gold, S&P and BTC use USD). Calendar: `data/calendar/ec
 Dukascopy's datafeed is the ideal single source (true M1 bid+ask) but from this machine it throttles bulk
 requests and drops Python TLS handshakes, so it is used for the small jobs only (via `curl`).
 
+## Slow candidates: `trend_d1`
+
+Every intraday family died on costs (stops a few spreads wide). `trend_d1` tests the opposite end: D1 bars, 3 x ATR stops,
+holds of weeks. Two candidates with canonical parameters and a pre-registered pass rule: `reports/trend_d1/prereg.md`.
+
+- `config/trend_d1_donchian.yaml` (T1, Donchian-50 breakout with a trailing stop) and `config/trend_d1_tsmom.yaml`
+  (T2, sign of the 252-bar return, rolled every 21 bars).
+- Overnight financing is now a cost: run-config key `financing_pct_per_year` (default `0`, so every earlier result is
+  unchanged). It charges that % per year on open notional, on every position, with no credit for the receiving side.
+  In R terms the drag is `rate x days_held / 365 / stop_as_fraction_of_price`, so low-volatility markets pay the most.
+- `scripts/trend_d1_summary.py` writes a small digest per instrument; `scripts/trend_d1_pool.py` pools them and applies the
+  pass rule. The `trend-d1` workflow runs both and prints the verdict on the run summary page.
+
 ## GitHub Actions (free tier only)
 
 Private repo on GitHub Free: **2,000 Linux minutes/month** and **500 MB** of Actions storage (artifacts and caches share it). Workflows are `workflow_dispatch` only. There is no `push`, pull request, or `schedule` trigger, so opening a PR does not spend minutes. Each workflow has its own concurrency group and will not cancel a run that is already going (a cancel still burns the minutes already used). Every job sets `timeout-minutes`. Runners are `ubuntu-latest` only.
@@ -170,6 +183,7 @@ Price data never goes into git. `data/`, `*.parquet`, and `*.tar.zst` are ignore
 |---|---|---|
 | `build-data` | HistData M1 for EURUSD, GBPUSD, USDJPY, XAUUSD, SPX500; Bitstamp for BTCUSD. Dukascopy hourly spread and the ForexFactory calendar run only after a one-request probe, and stop instead of retrying for hours if the runner is blocked. | 90–180 for a full first build; 8–20 to refresh one instrument. See `scripts/estimate_minutes.md`. |
 | `backtest` | Inputs: config file, instruments, `mode=tuning\|walkforward`. Downloads that instrument's release asset (Actions cache keyed by tag + asset id, best effort). Uploads new `md`/`json`/`png` only, `retention-days: 7`. Matrix, `max-parallel: 2`. Never unlocks the hold-out. | 8–15 for one tuning run of the placeholder config. |
+| `trend-d1` | Inputs: `instruments` (default the five core markets), `tag`. Runs both `trend_d1` candidates per instrument (matrix, `max-parallel: 2`), then a `pool` job applies the pre-registered rule and writes the verdict to the run summary page. Never unlocks the hold-out. | About 5 per instrument plus 1 for the pool job (estimate, not measured). |
 | `holdout` | Same shape, but the confirm box must be exactly `UNLOCK-HOLDOUT`. Only then does the job set `FXBT_HOLDOUT_UNLOCK` and pass `--holdout --unlock-holdout`. The access line, including the run URL, is written to `reports/holdout_access_log.md` and uploaded with the report. `max-parallel: 1`. | 8–15 for one instrument. |
 | `tests` | `pytest` on the engine suite. No market data. | 2–4. |
 
