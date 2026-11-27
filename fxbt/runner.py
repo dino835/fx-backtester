@@ -3,6 +3,7 @@ from __future__ import annotations
 import copy
 import pandas as pd
 from .config import load_yaml, instruments, CONFIG
+from .costs import apply_cost_profile, resolve_overnight
 from .data.store import load_bars
 from .engine.backtester import Backtester
 from .strategies import base as strat_base
@@ -32,6 +33,11 @@ def run(name: str, start=None, end=None, cfg: dict | None = None, params: dict |
     strat = Strat(**{**sc.get("params", {}), **(params or {})})
     tf = sc.get("timeframe") or strat.timeframe
     ic = instruments()[name]
+    # Overnight cost: only an explicit cost_profile applies costs.yaml (never active_profile
+    # by default, or trend_d1 would silently leave the official 3%/yr financing path).
+    if cfg.get("cost_profile"):
+        ic = apply_cost_profile(ic, name, cfg["cost_profile"])
+    cfg, ic = resolve_overnight(cfg, ic)
     strat.ic, strat.rc = ic, cfg
     strat.symbol = name
     # warm-up: load extra history before `start` so indicators are ready, then ignore its trades

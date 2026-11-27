@@ -10,7 +10,7 @@ sessions: []
 session_defs: {}
 close_outside_session: false
 flat_on_friday_utc_hour: null
-financing_pct_per_year: 3.0
+financing_pct_per_year: 3.0   # official overnight model; do not also set cost_profile (see fxbt/costs.py)
 spread_mult: 1.0
 slippage_mult: 1.0
 commission_mult: 1.0

@@ -170,6 +170,11 @@ holds of weeks. Two candidates with canonical parameters and a pre-registered pa
 - Overnight financing is now a cost: run-config key `financing_pct_per_year` (default `0`, so every earlier result is
   unchanged). It charges that % per year on open notional, on every position, with no credit for the receiving side.
   In R terms the drag is `rate x days_held / 365 / stop_as_fraction_of_price`, so low-volatility markets pay the most.
+- Overnight costs are charged **once**. If a `costs.yaml` profile with per-symbol `swap_long` / `swap_short` is
+  applied (`cost_profile:` in the run config), those swap rates are used and `financing_pct_per_year` is forced to 0.
+  Otherwise the flat `financing_pct_per_year` is used. The engine raises if both would be charged. `trend_d1` does
+  not set `cost_profile`, so it stays on the official 3%/yr flat charge; the runner never applies `active_profile` by
+  default. See `fxbt/costs.py` and `config/costs.yaml`.
 - `scripts/trend_d1_summary.py` writes a small digest per instrument; `scripts/trend_d1_pool.py` pools them and applies the
   pass rule. The `trend-d1` workflow runs both and prints the verdict on the run summary page.
 

@@ -19,6 +19,7 @@ import numpy as np
 import pandas as pd
 
 from .. import sessions as S
+from ..costs import check_overnight, has_swap, financing_pct
 
 
 @dataclass
@@ -70,13 +71,14 @@ class Backtester:
     def __init__(self, bars: pd.DataFrame, strategy, inst_cfg: dict, run_cfg: dict, entry_filters=None):
         """bars: OHLC (bid) + 'spread' column. run_cfg keys (see config/backtest.yaml):
         initial_equity, risk_pct, max_trades_per_day, max_open, sessions, close_outside_session,
-        flat_on_friday_utc_hour, slippage_mult, spread_mult, commission_mult."""
+        flat_on_friday_utc_hour, slippage_mult, spread_mult, commission_mult, financing_pct_per_year."""
         self.bars = bars
         self.strategy = strategy
         self.ic = inst_cfg
         self.rc = run_cfg
         self.entry_filters = entry_filters or []
         self.windows = S.resolve(run_cfg.get("sessions"), run_cfg.get("session_defs"))
+        check_overnight(self.rc, self.ic)
 
     # ---- cost helpers --------------------------------------------------------------------
     def _slip(self, price):
@@ -92,6 +94,24 @@ class Backtester:
 
     def _commission(self, units, price):
         return self._notional_usd(abs(units), price) * self.ic.get("commission_per_million", 0.0) / 1e6 * self.rc.get("commission_mult", 1.0)
+
+    def _accrue_overnight(self, p, i, t):
+        """Charge exactly one overnight model (see fxbt.costs). Weekends included, to the next bar's open."""
+        if i + 1 >= len(self.bars):
+            return
+        days = (self.bars.index[i + 1] - t).total_seconds() / 86400
+        if has_swap(self.ic):
+            rate = self.ic.get("swap_long" if p.side > 0 else "swap_short", 0.0) or 0.0
+            contract = float(self.ic.get("contract_size") or 0.0)
+            if contract <= 0:
+                raise ValueError("swap_long/swap_short require a positive contract_size")
+            # rate is USD per lot per night; negative = you pay, so it increases p.costs
+            p.costs += -rate * (abs(p.units_open) / contract) * days
+            return
+        fin = financing_pct(self.rc)
+        if fin:
+            # Flat % per year of open notional, charged on every position (no credit for the receiving side).
+            p.costs += self._notional_usd(p.units_open, p.entry) * fin / 100 * days / 365
 
     # ---- main loop -----------------------------------------------------------------------
     def run(self):
@@ -331,12 +351,7 @@ class Backtester:
             ext = (h if side > 0 else l + sp)
             new = ext - side * p.sig.trail_dist
             p.sl = max(p.sl, new) if side > 0 else min(p.sl, new)
-        fin = self.rc.get("financing_pct_per_year", 0.0)
-        if fin and i + 1 < len(self.bars):
-            # Overnight financing / swap stress (default 0 = off): flat % per year of open notional, accrued over the time
-            # to the next bar's open (weekends included), charged on every position (no credit for the receiving side).
-            days = (self.bars.index[i + 1] - t).total_seconds() / 86400
-            p.costs += self._notional_usd(p.units_open, p.entry) * fin / 100 * days / 365
+        self._accrue_overnight(p, i, t)
         if p.sig.max_bars and p.bars_held >= p.sig.max_bars:
             self._exit(p, t, c, sp, p.units_open, "time")
             return (t, "time")

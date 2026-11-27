@@ -11,6 +11,13 @@
 #   commission_per_million  legacy: USD per 1M notional per side
 #   slippage                price units per fill
 #   swap_long / swap_short  USD per 1 lot per night; negative = you pay
+#
+# Overnight costs are charged once (see fxbt/costs.py). When a run sets cost_profile to a profile
+# whose instrument entry has swap_long / swap_short, those rates are used and financing_pct_per_year
+# is forced to 0. If no swap fields are present (trend_d1, or a profile that does not set them), the
+# run-config financing_pct_per_year is used (trend_d1: 3.0). The engine raises if both would be
+# charged. The runner never applies active_profile by default, so official trend_d1 T1/T2 numbers stay
+# on the 3%/yr flat charge.
 #   broker_symbol           the broker's symbol name (Exness platform/API or MT5)
 #   src                     source key into `sources`; every figure has one
 #   unverified              list of fields that are assumed or third-party, not taken from the broker's own published spec

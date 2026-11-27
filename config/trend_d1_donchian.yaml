@@ -10,7 +10,7 @@ sessions: []                  # no entry-hour gating: D1 bars open at 22:00 UTC
 session_defs: {}
 close_outside_session: false
 flat_on_friday_utc_hour: null # swing trades are held over weekends
-financing_pct_per_year: 3.0   # flat swap stress on open notional, all positions, no credit for the receiving side
+financing_pct_per_year: 3.0   # official overnight model (flat %); do not also set cost_profile — see fxbt/costs.py
 spread_mult: 1.0
 slippage_mult: 1.0
 commission_mult: 1.0
