@@ -5,7 +5,7 @@ The commit of this file is the registration SHA (quoted in the results report).
 
 **Why this exists.** Boss accepts that losses happen. The request is for systems that get in early in the day's direction and *hold the move* (winners allowed to run 3–10R), instead of taking small fixed targets, in the spirit of the selected-winner screenshots (a New York Nasdaq short, a gold M15 sell-off, and a 26–27 Nov 2026 gold long from ~3565 to ~3684). Those pictures are survivorship-biased. This test asks whether a *fixed, pre-declared* day-trend rule has a positive expectancy on 2012–2021 walk-forward data, after costs, with a low win rate and fat right tail.
 
-**Goal (not a pass gate):** on trend days, about 4 trades per day *across* instruments is interesting only if 1.5× average R is positive. Frequency without that edge is a fail.
+**Frequency is now a pass gate.** The six-market basket (XAUUSD, NAS100, SPX500, EURUSD, GBPUSD, USDJPY combined — not per pair) must average **at least 4 trades per day** on the official OOS window. Average R at 1.5× must still be positive; frequency without that edge is a fail, and an edge without this frequency is also a fail.
 
 ## Official universe
 
@@ -152,6 +152,9 @@ A family or P **passes** only if **all** of the following hold on 2016–2021 OO
 2. Profit factor at 1× ≥ **1.15**.
 3. At least **4 of 6** OOS years have positive total R at 1×.
 4. Multiple-testing-adjusted **Benjamini–Hochberg q < 0.10**, one-sided t-test of mean R at 1×, over **all prior registered tests plus these four**.
+5. **Basket frequency:** the mean number of trades per trading day across the **whole six-market basket** (all instruments combined, not per pair) is **≥ 4**. A trading day is a weekday in the OOS window (Monday–Friday, `pd.bdate_range`, so weekends are excluded and public holidays count as a zero if no trade occurred). Each D2 pyramid leg counts as one trade, consistent with the official trade list.
+
+This frequency gate was added as an **amendment after the first prereg commit and before any D1/D2/D3 run**. It does not change families, grids, costs, or walk-forward rules. The amendment SHA is quoted in the results report alongside the original prereg SHA.
 
 Prior count: after the session-open official tests, **N_prior = 70**. This prereg adds 4 tests, so **N = 74**. A deflated Sharpe is also reported as descriptive, not a fifth gate.
 
@@ -159,7 +162,9 @@ If a family fails, **no filter, no extra grid cell, and no parameter is added to
 
 ## What will be reported
 
-Per family and for P, per official market and pooled, at 1× and 1.5×: trades, win rate, average winning R, average losing R, expectancy (average R), profit factor, total R, max drawdown in R, trades/day, years positive out of 6, the largest winners in R (fat-tail check: max winner, 95th percentile winner, share of winners ≥ 3R and ≥ 5R), plus a one-line verdict. Dukascopy 1× average R is shown beside Exness. Trades/day across the six instruments versus the ~4/day aim (especially on D2 momentum days). The 2022–2026 previously-seen check in a separate table. A note that 26–27 Nov 2026 gold still cannot be replayed.
+Per family and for P, per official market and pooled, at 1× and 1.5×: trades, win rate, average winning R, average losing R, expectancy (average R), profit factor, total R, max drawdown in R, trades/day, years positive out of 6, the largest winners in R (fat-tail check: max winner, 95th percentile winner, share of winners ≥ 3R and ≥ 5R), plus a one-line verdict. Dukascopy 1× average R is shown beside Exness.
+
+For each family and for P, the six-market basket frequency is reported as: **mean trades/day**, **median trades/day**, and the **percentage of trading days with fewer than 4 trades** (zeros included). Mean ≥ 4 is a pass/fail gate on the official 2016–2021 window; the same three numbers are shown on the 2022–2026 previously-seen check as confirmation only. A note that 26–27 Nov 2026 gold still cannot be replayed.
 
 ## Honesty constraints
 
