@@ -19,14 +19,17 @@ from fxbt import validation as V
 import day_trend_prereg as DT
 import e1_prereg as E1
 import e2_prereg as E2
+from fxbt.artifacts import artifact_dir, ensure_dirs
 import tick_resolver as TR
 
-OUT = Path("/workspace/e2_zero_cost")
+OUT = artifact_dir("e2_zero_cost", "/workspace/e2_zero_cost")
 REPO_OUT = ROOT / "reports" / "e2_zero_cost"
 RUNS = OUT / "results"
 TRADES = OUT / "trades"
-for d in (OUT, RUNS, TRADES, REPO_OUT):
-    d.mkdir(parents=True, exist_ok=True)
+
+
+def _ensure_out():
+    ensure_dirs(OUT, RUNS, TRADES, REPO_OUT)
 
 PROTOCOL_SHA = "PENDING"  # filled after the protocol commit, or read from env
 MARKETS = E2.MARKETS
@@ -567,6 +570,7 @@ def write_md(report, official=True):
 
 
 def main():
+    _ensure_out()
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=["official", "holdout"])
     a = ap.parse_args()

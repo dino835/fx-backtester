@@ -21,15 +21,18 @@ import numpy as np, pandas as pd, yaml
 from fxbt import runner, validation as V
 from fxbt.config import instruments, load_yaml
 from fxbt.data.store import load_bars
+from fxbt.artifacts import artifact_dir, ensure_dirs
 from fxbt.costs import apply_cost_profile
 import tick_resolver as TR
 
-OUT = Path("/workspace/session_open_5599357")
+OUT = artifact_dir("session_open_5599357", "/workspace/session_open_5599357")
 REPO_OUT = ROOT / "reports" / "session_open"
 RUNS = OUT / "results"
 TRADES = OUT / "trades"
-for d in (OUT, RUNS, TRADES, REPO_OUT):
-    d.mkdir(parents=True, exist_ok=True)
+
+
+def _ensure_out():
+    ensure_dirs(OUT, RUNS, TRADES, REPO_OUT)
 
 PREREG_SHA = "06eea5309a305689e8bd34bd499c384c121495d5"
 CORE = ["XAUUSD", "NAS100", "SPX500"]
@@ -993,6 +996,7 @@ def daycheck():
 
 
 def main():
+    _ensure_out()
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=["official", "holdout", "daycheck"])
     a = ap.parse_args()

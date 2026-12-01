@@ -25,15 +25,18 @@ from fxbt import validation as V
 from fxbt.config import instruments, load_yaml
 from fxbt.data.store import load_bars
 from fxbt.news import news_mask_for_instrument, load_calendar, _asi8_ns
+from fxbt.artifacts import artifact_dir, ensure_dirs
 from fxbt.indicators import supertrend, chandelier_stops, wilder_atr_np, ema
 import tick_resolver as TR
 
-OUT = Path("/workspace/day_trend_3ec2ecb")
+OUT = artifact_dir("day_trend_3ec2ecb", "/workspace/day_trend_3ec2ecb")
 REPO_OUT = ROOT / "reports" / "day_trend"
 RUNS = OUT / "results"
 TRADES = OUT / "trades"
-for d in (OUT, RUNS, TRADES, REPO_OUT):
-    d.mkdir(parents=True, exist_ok=True)
+
+
+def _ensure_out():
+    ensure_dirs(OUT, RUNS, TRADES, REPO_OUT)
 
 PREREG_SHA = "21b2b9019a9ff0ac95769f7db21f67ebc3c0edac"
 AMENDMENT_SHA = "c46854504de48172a7b4be5623d6710be40e7af1"
@@ -1168,6 +1171,7 @@ def daycheck():
 
 
 def main():
+    _ensure_out()
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=["official", "holdout", "daycheck"])
     a = ap.parse_args()

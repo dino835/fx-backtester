@@ -21,12 +21,18 @@ os.environ.pop("FXBT_HOLDOUT_UNLOCK", None)
 sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(ROOT / "scripts"))
 import numpy as np, pandas as pd
 from fxbt import runner, validation as V
+from fxbt.artifacts import ensure_dirs
 from ict_trend import day_keys, first_at, M
 from session_sweep_round2 import deflated_sr
 
 START, END = "2012-01-01", "2022-01-01"
-OUT = ROOT / "reports" / "entry_loop"; RUNS = OUT / "runs"; RUNS.mkdir(parents=True, exist_ok=True)
+OUT = ROOT / "reports" / "entry_loop"
+RUNS = OUT / "runs"
 REG = OUT / "trials.json"
+
+
+def _ensure_out():
+    ensure_dirs(OUT, RUNS)
 INSTS = ["XAUUSD", "EURUSD", "GBPUSD", "USDJPY", "SPX500"]
 FAMS = ["orb", "vwap", "mom", "asia"]
 TEST_YEARS = list(range(2016, 2022)); CMS = (0.0, 1.0, 1.5)
@@ -474,4 +480,5 @@ def cmd_loop(path):
 
 
 if __name__ == "__main__":
+    _ensure_out()
     {"base": lambda: cmd_base(), "diag": lambda: cmd_diag(), "loop": lambda: cmd_loop(sys.argv[2])}[sys.argv[1]]()

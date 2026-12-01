@@ -16,9 +16,15 @@ os.environ["FXBT_SPREAD_DIR"] = str(ROOT / "data" / "spread_pinned_entry")
 import numpy as np, pandas as pd, yaml
 from fxbt import runner
 from fxbt.config import instruments
+from fxbt.artifacts import ensure_dirs
 from fxbt.signals import swing as W
 
-OUT = ROOT / "reports" / "swing_prereg"; RUNS = OUT / "runs"; RUNS.mkdir(parents=True, exist_ok=True)
+OUT = ROOT / "reports" / "swing_prereg"
+RUNS = OUT / "runs"
+
+
+def _ensure_out():
+    ensure_dirs(OUT, RUNS)
 ELEVEN = ["XAUUSD", "EURUSD", "GBPUSD", "USDJPY", "SPX500", "EURJPY", "GBPJPY", "AUDUSD", "USDCAD", "GER40", "NAS100"]
 API = ["XAUUSD", "EURUSD", "GBPUSD", "USDJPY", "EURJPY", "GBPJPY", "AUDUSD", "USDCAD"]
 INDICES = ("SPX500", "NAS100", "GER40")
@@ -213,6 +219,7 @@ def prior_pvalues():
 
 
 def main():
+    _ensure_out()
     ap = argparse.ArgumentParser(); ap.add_argument("cmd"); ap.add_argument("--fix", default=None)
     ap.add_argument("--workers", type=int, default=3); a = ap.parse_args()
     fams = a.fix.split(",") if a.fix else ["S1", "S2", "S3"]; tag = "fix_" + "_".join(fams) if a.fix else "main"

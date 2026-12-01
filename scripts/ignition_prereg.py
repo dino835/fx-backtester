@@ -15,9 +15,15 @@ import entry_loop as E                      # sets FXBT_SPREAD_DIR = pinned mode
 import numpy as np, pandas as pd, yaml
 from ict_trend import M, day_keys
 from fxbt import runner
+from fxbt.artifacts import ensure_dirs
 import tick_resolver as TR
 
-OUT = ROOT / "reports" / "ignition_prereg"; RUNS = OUT / "runs"; RUNS.mkdir(parents=True, exist_ok=True)
+OUT = ROOT / "reports" / "ignition_prereg"
+RUNS = OUT / "runs"
+
+
+def _ensure_out():
+    ensure_dirs(OUT, RUNS)
 CORE = ["XAUUSD", "EURUSD", "GBPUSD", "USDJPY", "SPX500"]
 ELEVEN = CORE + ["EURJPY", "GBPJPY", "AUDUSD", "USDCAD", "GER40", "NAS100"]
 IDX_US = ("SPX500", "NAS100")
@@ -317,6 +323,7 @@ def cmd_h5(resolver):
 
 
 if __name__ == "__main__":
+    _ensure_out()
     ap = argparse.ArgumentParser(); ap.add_argument("cmd", choices=["core", "h5"]); ap.add_argument("--resolver", action="store_true")
     a = ap.parse_args()
     {"core": cmd_core, "h5": cmd_h5}[a.cmd](a.resolver)

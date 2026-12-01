@@ -22,6 +22,7 @@ os.environ.pop("FXBT_HOLDOUT_UNLOCK", None)
 sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(ROOT / "scripts"))
 import numpy as np, pandas as pd
 from fxbt import runner, validation as V
+from fxbt.artifacts import ensure_dirs
 
 START, END = "2012-01-01", "2022-01-01"
 _orig_get_bars = runner.get_bars
@@ -38,8 +39,13 @@ from ict_lower_tf import zones_for, VARIANTS, GRID
 from ict_trend import sessions, first_at
 from session_sweep_round2 import deflated_sr
 
-OUT = ROOT / "reports" / "improve_loop"; RUNS = OUT / "runs"; RUNS.mkdir(parents=True, exist_ok=True)
+OUT = ROOT / "reports" / "improve_loop"
+RUNS = OUT / "runs"
 REG = OUT / "trials.json"
+
+
+def _ensure_out():
+    ensure_dirs(OUT, RUNS)
 INSTS = ["XAUUSD", "EURUSD", "GBPUSD", "USDJPY", "SPX500"]
 VARIANTS = {**VARIANTS, "D: M30 structure + M15 entry": ("30min", "15min", "M5"), "E: H1 structure + M15 entry": ("1h", "15min", "M5")}
 VK = {v: v[0] for v in VARIANTS}
@@ -469,6 +475,7 @@ def cmd_diag():
 
 
 if __name__ == "__main__":
+    _ensure_out()
     if sys.argv[1] == "run": cmd_run(sys.argv[2])
     elif sys.argv[1] == "diag": cmd_diag()
     elif sys.argv[1] == "loop": cmd_loop(sys.argv[2])

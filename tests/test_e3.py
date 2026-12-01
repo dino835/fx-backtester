@@ -104,13 +104,13 @@ def test_generic_spread_changes_R_on_a_flatten():
 
 def test_point_three_atr_floor_kept_and_no_cost_cap():
     src = (ROOT / "scripts/e3_prereg.py").read_text()
-    assert "0.3 * atr_f" in src or "0.3*atr_f" in src
+    sig = (ROOT / "fxbt/signals/e3b.py").read_text()
+    assert "0.3 * atr_f" in sig or "0.3*atr_f" in sig
     assert "maxcost=1e9" in src
     # The signal path must not re-introduce a 10% cost-cap skip.
-    assert "cost1" not in src and "MAXCOST" not in src.split("import")[-1] or "0.10" not in src
-    # tighter: no cap-skip bookkeeping
-    assert "cap_skip" not in src
-    assert "10%" not in src or "cost cap" in (ROOT / "reports/e3/prereg.md").read_text().lower()
+    assert "cost1" not in sig and "MAXCOST" not in sig
+    assert "cap_skip" not in src and "cap_skip" not in sig
+    assert "10%" not in sig or "cost cap" in (ROOT / "reports/e3/prereg.md").read_text().lower()
 
 
 def test_dry_run_stays_on():

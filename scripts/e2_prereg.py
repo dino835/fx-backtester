@@ -21,17 +21,20 @@ from fxbt.config import instruments
 from fxbt.data.store import load_bars
 from fxbt.indicators import ema, chandelier_stops
 from fxbt import validation as V
+from fxbt.artifacts import artifact_dir, ensure_dirs
 import day_trend_prereg as DT
 import e1_prereg as E1
 import e1_htf_prereg as HTF
 import tick_resolver as TR
 
-OUT = Path("/workspace/e2_c96d54d")
+OUT = artifact_dir("e2_c96d54d", "/workspace/e2_c96d54d")
 REPO_OUT = ROOT / "reports" / "e2"
 RUNS = OUT / "results"
 TRADES = OUT / "trades"
-for d in (OUT, RUNS, TRADES, REPO_OUT):
-    d.mkdir(parents=True, exist_ok=True)
+
+
+def _ensure_out():
+    ensure_dirs(OUT, RUNS, TRADES, REPO_OUT)
 
 PREREG_SHA = "c96d54de254077c48237bf1d0d32f54c7c569716"
 MARKETS = E1.MARKETS
@@ -825,6 +828,7 @@ def write_md(report, official=True):
 
 
 def main():
+    _ensure_out()
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=["official", "holdout"])
     a = ap.parse_args()

@@ -1,13 +1,8 @@
 """Run frozen E3-B on just-closed live bars and collect new setups."""
 from __future__ import annotations
-import sys
-from pathlib import Path
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "scripts"))
-
-import e3_prereg as E3
+from fxbt.signals.e3b import E3_CELLS, session_hunts, sig_e3
 from .book import pack_book
 from .format import Signal, flatten_times
 from .state import signal_id
@@ -33,11 +28,11 @@ def signals_from_bars(bars: LiveBars, now=None, fresh_minutes: int = FRESH_MINUT
     else:
         now = now.tz_convert("UTC")
     D = pack_book(bars.inst, bars.m5, bars.m1, bars.d1)
-    hunts = E3.session_hunts(D)
+    hunts = session_hunts(D)
     # Only the last couple of NY dates — enough for a just-fired setup.
     cut = now - pd.Timedelta(days=2)
     hunts = [h for h in hunts if D["index"][h[1]] >= cut]
-    raw = E3.sig_e3(D, E3.E3_CELLS[CELL], hunts, bars.inst)
+    raw = sig_e3(D, E3_CELLS[CELL], hunts, bars.inst)
     out: list[Signal] = []
     fresh = now - pd.Timedelta(minutes=fresh_minutes)
     for s in raw:

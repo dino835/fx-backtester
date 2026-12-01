@@ -19,16 +19,19 @@ import numpy as np, pandas as pd
 from fxbt.config import instruments
 from fxbt.data.store import load_bars
 from fxbt.indicators import ema
+from fxbt.artifacts import artifact_dir, ensure_dirs
 import day_trend_prereg as DT
 import e1_prereg as E1
 import tick_resolver as TR
 
-OUT = Path("/workspace/e1_htf_ced8764")
+OUT = artifact_dir("e1_htf_ced8764", "/workspace/e1_htf_ced8764")
 REPO_OUT = ROOT / "reports" / "e1_htf"
 RUNS = OUT / "results"
 TRADES = OUT / "trades"
-for d in (OUT, RUNS, TRADES, REPO_OUT):
-    d.mkdir(parents=True, exist_ok=True)
+
+
+def _ensure_out():
+    ensure_dirs(OUT, RUNS, TRADES, REPO_OUT)
 
 # Registration SHA of reports/e1_htf/prereg.md, committed before this engine.
 PREREG_SHA = "ced876421e8ff4bf2b81ad152679a395553bed8f"
@@ -478,6 +481,7 @@ def write_md(report, official=True):
 
 
 def main():
+    _ensure_out()
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=["official", "holdout", "overlay"])
     a = ap.parse_args()

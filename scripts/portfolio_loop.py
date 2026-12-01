@@ -12,13 +12,21 @@ Keep rule (pre-registered, see reports/portfolio_loop/README.md):
 import sys, json, math, itertools, hashlib
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from fxbt.artifacts import ensure_dirs
 import entry_loop as E
 import numpy as np, pandas as pd
 from multiprocessing import Pool
 from ict_trend import M
 
-ROOT = E.ROOT; OUT = ROOT / "reports" / "portfolio_loop"; RUNS = OUT / "runs"; RUNS.mkdir(parents=True, exist_ok=True)
-REG = OUT / "trials.json"; CACHE = ROOT / "data" / "portfolio_cache"; CACHE.mkdir(parents=True, exist_ok=True)
+ROOT = E.ROOT
+OUT = ROOT / "reports" / "portfolio_loop"
+RUNS = OUT / "runs"
+REG = OUT / "trials.json"
+CACHE = ROOT / "data" / "portfolio_cache"
+
+
+def _ensure_out():
+    ensure_dirs(OUT, RUNS, CACHE)
 WEEKS = len(pd.bdate_range("2016-01-01", "2021-12-31")) / 5
 FROZEN_P = {**E.BASE_P, "maxcost": 0.1, "limonly": True, "pull": 0.382}
 TOL = 0.01
@@ -175,6 +183,7 @@ def reg_load():
 
 
 def eval_sleeves(sleeves, tag):
+    _ensure_out()
     need = [sl for sl in sleeves if not (CACHE / f"{skey(sl)}.pkl").exists()]
     jobs = {}
     for sl in need:
@@ -303,4 +312,5 @@ def cmd_loop(path):
 
 
 if __name__ == "__main__":
+    _ensure_out()
     {"loop": lambda: cmd_loop(sys.argv[2])}[sys.argv[1]]()
