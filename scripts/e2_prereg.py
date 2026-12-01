@@ -94,21 +94,31 @@ def entry_atr_dist(fill: float, sweep: float, atr: float) -> float:
 
 # ----- prep ------------------------------------------------------------------
 
-def last_m15_swings(m15_sh, m15_sl, m15_index, t_open, lookback=pd.Timedelta(hours=24), right=1):
+def last_m15_swings(m15_sh, m15_sl, m15_index, t_open, lookback=pd.Timedelta(hours=24), right=1,
+                    m15_ts=None):
     """Last confirmed 3-bar M15 swing high/low with confirmation ending at or before t_open
-    and the pivot itself inside the lookback window."""
+    and the pivot itself inside the lookback window.
+
+    Walks only the 24h lookback window (plus the confirmation lag), not the whole history.
+    """
     t0 = t_open - lookback
+    bar_ns = 15 * 60 * 10**9
+    t_open_ns = int(pd.Timestamp(t_open).value)
+    t0_ns = int(pd.Timestamp(t0).value)
+    ts = m15_ts if m15_ts is not None else np.asarray(pd.DatetimeIndex(m15_index).asi8, dtype=np.int64)
+    # confirmation bar starts at ts[i]; it completes at ts[i] + 15m
+    # pivot is `right` bars earlier
+    end_i = int(np.searchsorted(ts, t_open_ns, side="right"))
+    start_i = int(np.searchsorted(ts, t0_ns - bar_ns * int(right), side="left"))
     hi = lo = np.nan
-    for i in range(len(m15_index) - 1, -1, -1):
-        conf_end = m15_index[i] + pd.Timedelta(minutes=15)
-        if conf_end > t_open:
+    for i in range(end_i - 1, start_i - 1, -1):
+        conf_end = int(ts[i]) + bar_ns
+        if conf_end > t_open_ns:
             continue
-        if m15_index[i] < t0:
-            break
-        pivot_t = m15_index[i] - pd.Timedelta(minutes=15 * int(right))
-        if np.isfinite(m15_sh[i]) and not np.isfinite(hi) and pivot_t >= t0:
+        pivot_t = int(ts[i]) - bar_ns * int(right)
+        if np.isfinite(m15_sh[i]) and not np.isfinite(hi) and pivot_t >= t0_ns:
             hi = float(m15_sh[i])
-        if np.isfinite(m15_sl[i]) and not np.isfinite(lo) and pivot_t >= t0:
+        if np.isfinite(m15_sl[i]) and not np.isfinite(lo) and pivot_t >= t0_ns:
             lo = float(m15_sl[i])
         if np.isfinite(hi) and np.isfinite(lo):
             break
@@ -130,6 +140,7 @@ def prep(inst, start, end):
     ).dropna()
     sh, slv = DT.confirmed_swings(m15.high.to_numpy(), m15.low.to_numpy(), left=1, right=1)
     D["m15_index"] = m15.index
+    D["m15_ts"] = np.asarray(m15.index.asi8, dtype=np.int64)
     D["m15_sh"] = sh
     D["m15_sl"] = slv
     ch_l, ch_s, _ = chandelier_stops(D["h"], D["l"], D["c"], n=22, mult=3.0)
@@ -163,16 +174,22 @@ def _limit_fill_m1(D, start_ns, end_ns, side, limit):
     a = int(np.searchsorted(t1, int(start_ns), "left"))
     z = int(np.searchsorted(t1, int(end_ns), "left"))
     o, h, l = D["m1"]["o"], D["m1"]["h"], D["m1"]["l"]
-    for j in range(a, min(z, len(o))):
-        if side < 0:
-            if h[j] >= limit:
-                raw = o[j] if o[j] > limit else limit
-                return j, float(raw)
-        else:
-            if l[j] <= limit:
-                raw = o[j] if o[j] < limit else limit
-                return j, float(raw)
-    return None
+    z = min(z, len(o))
+    if a >= z:
+        return None
+    if side < 0:
+        hits = np.flatnonzero(h[a:z] >= limit)
+        if len(hits) == 0:
+            return None
+        j = a + int(hits[0])
+        raw = o[j] if o[j] > limit else limit
+        return j, float(raw)
+    hits = np.flatnonzero(l[a:z] <= limit)
+    if len(hits) == 0:
+        return None
+    j = a + int(hits[0])
+    raw = o[j] if o[j] < limit else limit
+    return j, float(raw)
 
 
 def _cutoff_15_ny(D, a, z):
@@ -216,7 +233,9 @@ def sig_e2(D, cell, days, inst, skip_counts=None):
         aw = E1.asia_ohlc(D, a, inst)
         asia_h = aw["h"] if aw else np.nan
         asia_l = aw["l"] if aw else np.nan
-        sw_h, sw_l = last_m15_swings(D["m15_sh"], D["m15_sl"], D["m15_index"], t_open)
+        sw_h, sw_l = last_m15_swings(
+            D["m15_sh"], D["m15_sl"], D["m15_index"], t_open, m15_ts=D.get("m15_ts"),
+        )
         highs = [x for x in (asia_h, sw_h) if np.isfinite(x)]
         lows = [x for x in (asia_l, sw_l) if np.isfinite(x)]
         if not highs or not lows:
