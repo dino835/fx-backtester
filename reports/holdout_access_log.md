@@ -17,3 +17,4 @@ Every run that touched the hold-out period. Keep this short.
 - (same improve_loop_it8 check re-executed after a report-formatting crash, unchanged spec; not a new use)
 - 2026-11-27 21:05 UTC  E1-HTF previously-seen 2022-2026 (confirmation only, not for tuning)  E1-HTF previously-seen 2022-2026 confirmation only  [2022-01-01 .. 2026-11-14)
 - 2026-12-01 18:18 UTC  E2 previously-seen 2022-2026 (confirmation only, not for tuning)  E2 previously-seen 2022-2026 confirmation only  [2022-01-01 .. 2026-11-14)
+- 2026-12-01 18:32 UTC  E2 zero-cost EXPLORATORY previously-seen 2022-2026 (confirmation only, not for tuning)  E2 zero-cost EXPLORATORY previously-seen 2022-2026 confirmation only  [2022-01-01 .. 2026-11-14)
