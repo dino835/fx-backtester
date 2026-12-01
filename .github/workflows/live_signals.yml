@@ -1,0 +1,68 @@
+# Live E3-B signal bot. Signals only — no broker, no orders.
+# Approved scheduled workflow. GitHub cron can lag 5–15 minutes.
+# Scheduled workflows auto-disable after 60 days of no repo activity;
+# committing the de-dupe state back (on a new signal or at least daily) avoids that.
+name: live-signals
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+    inputs:
+      test_message:
+        description: "Send a heartbeat/test post to Telegram and skip the scan"
+        type: boolean
+        default: false
+
+concurrency:
+  group: live-signals
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-live.txt
+
+      - name: Install dependencies
+        run: pip install -r requirements-live.txt
+
+      - name: Heartbeat / test post
+        if: github.event_name == 'workflow_dispatch' && inputs.test_message
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python scripts/live_signals.py --test-message
+
+      - name: Scan and post new E3-B setups
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.test_message)
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python scripts/live_signals.py
+
+      - name: Commit de-dupe state [skip ci]
+        if: success() || failure()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reports/live_signals/state.json
+          if git diff --cached --quiet; then
+            echo "state unchanged"
+            exit 0
+          fi
+          git commit -m "Update live signal state [skip ci]"
+          git pull --rebase --autostash origin "${GITHUB_REF_NAME}"
+          git push
