@@ -137,6 +137,7 @@ def load_calendar(path=CAL_CSV) -> pd.DataFrame:
 
 # instrument -> currencies whose news matters
 INSTRUMENT_CCYS = {"EURUSD": ["EUR", "USD"], "GBPUSD": ["GBP", "USD"], "USDJPY": ["USD", "JPY"],
+                   "USDCAD": ["USD", "CAD"],
                    "XAUUSD": ["USD"], "SPX500": ["USD"], "NAS100": ["USD"], "BTCUSD": ["USD"]}
 
 
