@@ -56,6 +56,10 @@ E2_CELLS = {
     "E2-D": dict(mode="rejection", cap_p=0.25, cap_y=0.60),
 }
 
+E1_OFFICIAL = Path("/workspace/e1_6a5a99e/results/official.json")
+HTF_OFFICIAL = Path("/workspace/e1_htf_ced8764/results/official.json")
+DT_OFFICIAL = Path("/workspace/day_trend_3ec2ecb/results/official.json")
+
 ROW_COLS = [
     "year", "dts", "dte", "r0", "r1", "r15", "r1_dk", "cost", "side",
     "news", "overnight", "mfe", "day_id", "leg",

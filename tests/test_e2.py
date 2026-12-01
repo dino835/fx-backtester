@@ -124,3 +124,9 @@ def test_dry_run_stays_on():
     # default constructible flag (no client needed for the attribute)
     sig = inspect.signature(ExnessApiBroker.__init__)
     assert sig.parameters["dry_run"].default is True
+
+
+def test_collect_prior_77_is_length_77():
+    prior = E2.collect_prior_77()
+    assert len(prior) == 77
+    assert all(isinstance(x, float) for x in prior)
