@@ -1,0 +1,239 @@
+//@version=5
+// E3-B (frozen, main 95dfc8e) signal indicator + alerts. M5 chart. entry_mode=market, trend filter=D1 EMA50/200, F10 off.
+// A signal prints when the bar AFTER the setup candle closes (same moment the live Telegram bot can see it); entry = that bar's open.
+indicator("E3-B live logic (M5) signals", "E3-B sig", overlay=true, max_lines_count=500, max_labels_count=500)
+tzNY   = input.string("America/New_York", "NY timezone (leave)", group="Sessions (match Python)")
+tzLN   = input.string("Europe/London", "London timezone (leave)", group="Sessions (match Python)")
+capP   = input.float(0.15, "Entry cap: x session range", group="Frozen E3-B rules")
+capY   = input.float(0.35, "Entry cap: x ATR(14)", group="Frozen E3-B rules")
+stopK  = input.float(0.15, "Stop beyond sweep: x ATR", group="Frozen E3-B rules")
+maxLegs = input.int(4, "Max signals per NY day", group="Frozen E3-B rules")
+trailK = input.float(3.0, "Trail / Chandelier(22): x ATR", group="Frozen E3-B rules")
+if timeframe.period != "5"
+    runtime.error("E3-B is built on M5 bars: set the chart to 5 minutes.")
+
+mx(a, b) => na(a) ? b : na(b) ? a : math.max(a, b)
+mn(a, b) => na(a) ? b : na(b) ? a : math.min(a, b)
+capOk(f, e, w, a) => math.abs(f - e) <= capP * w or math.abs(f - e) <= capY * a
+anc(wH, wL, wN, sH, sL) =>
+    [wN >= 3 ? mx(wH, sH) : sH, wN >= 3 ? mn(wL, sL) : sL]
+sw() =>   // confirmed 3-bar M15 swings (value, pivot bar time), known one M15 bar later
+    ph = high[1] > high[2] and high[1] > high
+    pl = low[1] < low[2] and low[1] < low
+    [ta.valuewhen(ph, high[1], 0)[1], ta.valuewhen(ph, time[1], 0)[1], ta.valuewhen(pl, low[1], 0)[1], ta.valuewhen(pl, time[1], 0)[1]]
+
+// ---- data: M15 swings, last COMPLETED D1 EMA50/200 (non-repainting: [1] + lookahead_on) ----
+[shV, shT, slV, slT] = request.security(syminfo.tickerid, "15", sw(), lookahead=barmerge.lookahead_on)
+[e50, e200] = request.security(syminfo.tickerid, "D", [ta.ema(close, 50)[1], ta.ema(close, 200)[1]], lookahead=barmerge.lookahead_on)
+d1 = e50 > e200 ? 1 : e50 < e200 ? -1 : 0
+atr = ta.atr(14)
+chL = ta.highest(high, 22) - trailK * atr
+chS = ta.lowest(low, 22) + trailK * atr
+nyM = hour(time, tzNY) * 60 + minute(time, tzNY)
+lnM = hour(time, tzLN) * 60 + minute(time, tzLN)
+nyC = hour(time_close, tzNY) * 60 + minute(time_close, tzNY)
+dId = year(time, tzNY) * 10000 + month(time, tzNY) * 100 + dayofmonth(time, tzNY)
+inAL = lnM >= 480 and nyM < 420          // Asia + London hunts: 08:00 London to 07:00 NY
+inNY = nyM >= 480 and nyM < 900          // NY hunt: 08:00 to 15:00 NY
+stAL = inAL and not inAL[1]
+stNY = inNY and not inNY[1]
+var float lPL = na
+var float lPH = na
+var int lPLb = -1000
+var int lPHb = -1000
+if bar_index >= 4
+    if low[2] < math.min(low[3], low[4]) and low[2] < math.min(low[1], low)
+        lPL := low[2]
+        lPLb := bar_index
+    if high[2] > math.max(high[3], high[4]) and high[2] > math.max(high[1], high)
+        lPH := high[2]
+        lPHb := bar_index
+
+// One hunt = one session (AS, LN, NY). State machine mirrors sig_e3. pre = setup candle closed
+// (order goes in now, fills at next open); emit = next bar closed and all fill checks passed.
+hunt(st, win, ah, al, dd, mins, nd, dup) =>
+    var bool act = false
+    var int sd = 0
+    var float anH = na
+    var float anL = na
+    var float sH = na
+    var float sL = na
+    var float ext = na
+    var float lastE = na
+    var bool on = false
+    var bool hasP = false
+    var bool pB = false
+    var int sI = -1
+    var int pI = -1
+    var float pE = na
+    var float pW = na
+    var float pA = na
+    var float pM = na
+    bool pre = false
+    bool emit = false
+    bool bosM = false
+    float ent = na
+    float stp = na
+    float stpJ = na
+    float aF = na
+    if st
+        act := not na(ah) and not na(al) and ah > al and dd != 0
+        sd := dd
+        anH := ah
+        anL := al
+        sH := na
+        sL := na
+        ext := na
+        lastE := na
+        on := false
+        hasP := false
+        sI := -1
+    if act and (win or hasP)
+        sH := mx(sH, high)
+        sL := mn(sL, low)
+        wH = mins >= 30 ? math.max(anH, sH) : anH       // range ages after 30 min
+        wL = mins >= 30 ? math.min(anL, sL) : anL
+        mid = 0.5 * (wH + wL)
+        if hasP
+            hasP := false
+            af = atr > 0 ? atr : pA
+            s0 = sd < 0 ? pE + stopK * af : pE - stopK * af
+            d0 = (open - s0) * sd
+            ok = nd < maxLegs and capOk(open, pE, pW, pA) and (sd < 0 ? open >= pM : open <= pM) and capOk(open, pE, wH - wL, af) and (sd < 0 ? open >= mid : open <= mid) and d0 > 0 and d0 >= 0.3 * af
+            if ok and dup
+                on := true
+                ext := pE
+                sI := pI
+            else if ok
+                emit := true
+                bosM := pB
+                ent := open
+                stp := s0
+                aF := af
+                lastE := pE
+        if win and nd + (emit ? 1 : 0) < maxLegs and atr > 0 and wH - wL >= 0.5 * atr
+            if not on
+                c = sd < 0 ? high > wH : low < wL
+                if c and not na(lastE)
+                    c := sd < 0 ? high > lastE : low < lastE
+                if c
+                    on := true
+                    sI := bar_index
+                    ext := sd < 0 ? high : low
+            else
+                ext := sd < 0 ? math.max(ext, high) : math.min(ext, low)
+            if on
+                rng = high - low
+                rej = rng > 0 and (sd < 0 ? (high >= wH and close < wH and close > wL and close <= low + 0.4 * rng) : (low <= wL and close > wL and close < wH and close >= high - 0.4 * rng))
+                bs = not rej and (sd < 0 ? (lPLb >= math.max(0, sI - 6) and close < lPL and close < wH) : (lPHb >= math.max(0, sI - 6) and close > lPH and close > wL))
+                if rej or bs
+                    w = wH - wL
+                    pre := capOk(close, ext, w, atr) and (sd < 0 ? close >= mid : close <= mid)
+                    if pre
+                        hasP := true
+                        pB := bs
+                        pE := ext
+                        pW := w
+                        pA := atr
+                        pM := mid
+                        pI := sI
+                        stpJ := sd < 0 ? ext + stopK * atr : ext - stopK * atr
+                    on := false
+                    ext := na
+                    sI := -1
+    [pre, emit, sd, ent, stp, stpJ, aF, bosM, act, anH, anL]
+
+// ---- anchors: Asia = NY 19:00 -> London 08:00; LN = prior weekday 08-16 NY; NY = London 08:00 -> NY 08:00; plus M15 swing (24h) ----
+shF = shT >= time - 86400000 ? shV : na
+slF = slT >= time - 86400000 ? slV : na
+var float asH = na
+var float asL = na
+var int asN = 0
+var float pnH = na
+var float pnL = na
+var int pnN = 0
+var float pfH = na
+var float pfL = na
+var int pfN = 0
+var int pnD = 0
+var int pfD = 0
+var float lmH = na
+var float lmL = na
+var int lmN = 0
+[ahA, alA] = anc(asH, asL, asN, shF, slF)
+t0 = time - (dayofweek(time, tzNY) == dayofweek.monday ? 3 : 1) * 86400000   // prior weekday's NY date (a holiday has no window)
+pvD = year(t0, tzNY) * 10000 + month(t0, tzNY) * 100 + dayofmonth(t0, tzNY)
+[ahL, alL] = anc(pfH, pfL, pfD == pvD ? pfN : 0, shF, slF)
+[ahN, alN] = anc(lmH, lmL, lmN, shF, slF)
+var int nDay = 0
+if dId != dId[1]
+    nDay := 0
+[pA, eA, sdA, enA, stA, sjA, afA, bsA, acA, hA, lA] = hunt(stAL, inAL, ahA, alA, d1, lnM - 480, nDay, false)
+nDay += eA ? 1 : 0
+[pL, eL, sdL, enL, stL, sjL, afL, bsL, acL, hL, lL] = hunt(stAL, inAL, ahL, alL, d1, lnM - 480, nDay, eA)
+nDay += eL ? 1 : 0
+[pN, eN, sdN, enN, stN, sjN, afN, bsN, acN, hN, lN] = hunt(stNY, inNY, ahN, alN, d1, nyM - 480, nDay, false)
+nDay += eN ? 1 : 0
+// windows are updated after the hunts so they see only completed bars
+if nyM >= 1140 and not (nyM[1] >= 1140)
+    asH := high
+    asL := low
+    asN := 1
+else
+    asH := mx(asH, high)
+    asL := mn(asL, low)
+    asN += 1
+if nyM >= 480 and nyM < 960
+    if nyM[1] >= 480 and nyM[1] < 960
+        pnH := math.max(pnH, high)
+        pnL := math.min(pnL, low)
+        pnN += 1
+    else
+        pnH := high
+        pnL := low
+        pnN := 1
+        pnD := dId
+if nyM >= 960 and not (nyM[1] >= 960)
+    pfH := pnH
+    pfL := pnL
+    pfN := pnN
+    pfD := pnD
+if stAL
+    lmH := high
+    lmL := low
+    lmN := 1
+else
+    lmH := mx(lmH, high)
+    lmL := mn(lmL, low)
+    lmN += 1
+
+// ---- ranges on chart: Asia (orange), London (aqua), NY (purple); background = D1 filter ----
+plot(acA and inAL ? hA : na, "AS high", color.orange, style=plot.style_linebr)
+plot(acA and inAL ? lA : na, "AS low", color.orange, style=plot.style_linebr)
+plot(acL and inAL ? hL : na, "LN high", color.aqua, style=plot.style_linebr)
+plot(acL and inAL ? lL : na, "LN low", color.aqua, style=plot.style_linebr)
+plot(acN and inNY ? hN : na, "NY high", color.purple, style=plot.style_linebr)
+plot(acN and inNY ? lN : na, "NY low", color.purple, style=plot.style_linebr)
+bgcolor(inAL or inNY ? (d1 > 0 ? color.new(color.green, 94) : d1 < 0 ? color.new(color.red, 94) : na) : na)
+draw(sd, e, s, tag) =>
+    t = e + sd * math.abs(e - s)
+    line.new(bar_index, e, bar_index + 12, e, color=color.gray)
+    line.new(bar_index, s, bar_index + 12, s, color=color.red)
+    line.new(bar_index, t, bar_index + 12, t, color=color.green)
+    label.new(bar_index, e, tag + (sd > 0 ? " BUY " : " SELL ") + str.tostring(e, format.mintick) + " SL " + str.tostring(s, format.mintick) + " TP " + str.tostring(t, format.mintick), style=sd > 0 ? label.style_label_up : label.style_label_down, color=sd > 0 ? color.green : color.red, textcolor=color.white, size=size.small)
+
+// ---- signal outputs + alerts (confirmed bars only) ----
+sig = barstate.isconfirmed and (eA or eL or eN)
+sdS = eA ? sdA : eL ? sdL : sdN
+enS = eA ? enA : eL ? enL : enN
+stS = eA ? stA : eL ? stL : stN
+tpS = enS + sdS * math.abs(enS - stS)
+snS = eA ? "Asia" : eL ? "London" : "New York"
+if sig
+    draw(sdS, enS, stS, eA ? "AS" : eL ? "LN" : "NY")
+    alert(str.format("E3-B {0} {1} | {2} | entry {3} SL {4} TP(1R) {5} | trail Chandelier(22,3xATR14), flat {6}", syminfo.ticker, sdS > 0 ? "BUY" : "SELL", snS, str.tostring(enS, format.mintick), str.tostring(stS, format.mintick), str.tostring(tpS, format.mintick), eN ? "16:00 NY" : "08:00 NY"), alert.freq_once_per_bar_close)
+plot(sig ? enS : na, "Entry", display=display.data_window)
+plot(sig ? stS : na, "SL", display=display.data_window)
+plot(sig ? tpS : na, "TP", display=display.data_window)
+alertcondition(sig and sdS > 0, "E3-B BUY", 'E3-B BUY {{ticker}} | entry {{plot("Entry")}} SL {{plot("SL")}} TP(1R) {{plot("TP")}} | trail Chandelier(22,3xATR14), flat 08:00 NY (Asia/London) or 16:00 NY (New York)')
+alertcondition(sig and sdS < 0, "E3-B SELL", 'E3-B SELL {{ticker}} | entry {{plot("Entry")}} SL {{plot("SL")}} TP(1R) {{plot("TP")}} | trail Chandelier(22,3xATR14), flat 08:00 NY (Asia/London) or 16:00 NY (New York)')
