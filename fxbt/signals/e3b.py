@@ -25,9 +25,10 @@ E3_CELLS = {
 }
 
 
-def e3b_cell(trend: str = "d1_ema") -> dict:
-    """E3-B with a selectable direction filter (see fxbt/signals/trend_filters.py)."""
-    return {**E3_CELLS["E3-B"], "trend": trend}
+def e3b_cell(trend: str = "d1_ema", entry: str = "market") -> dict:
+    """E3-B with a selectable direction filter (fxbt/signals/trend_filters.py) and entry
+    mode (fxbt/signals/e3_refine.py). Defaults = frozen E3-B."""
+    return {**E3_CELLS["E3-B"], "trend": trend, "entry": entry}
 
 
 def _deps():
@@ -278,4 +279,9 @@ def sig_e3(D, cell, hunts, inst):
             if n_day >= MAX_LEGS:
                 break
         used_day[day_id] = {"n": n_day, "used_i": used_i}
+    # Entry switch. Default "market" (or no key) = frozen entry, returned untouched.
+    entry = cell.get("entry", "market")
+    if entry not in (None, "", "market"):
+        from fxbt.signals.e3_refine import refine_signals
+        out = refine_signals(D, out, entry)
     return out

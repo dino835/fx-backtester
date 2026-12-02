@@ -1,0 +1,4 @@
+# E3-B entry switch (study: reports/e3_refine/). Env FXBT_E3_ENTRY overrides.
+# market = frozen baseline (enter at next bar open). lim50 = limit at 50% of risk back toward
+# the sweep, valid 30 min, cancelled if the stop trades first. Default stays market.
+entry_mode: market
