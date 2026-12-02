@@ -2,7 +2,8 @@
 from __future__ import annotations
 import pandas as pd
 
-from fxbt.signals.e3b import E3_CELLS, session_hunts, sig_e3
+from fxbt.signals.e3b import e3b_cell, session_hunts, sig_e3
+from fxbt.signals.trend_filters import active_trend
 from .book import pack_book
 from .format import Signal, flatten_times
 from .state import signal_id
@@ -32,7 +33,8 @@ def signals_from_bars(bars: LiveBars, now=None, fresh_minutes: int = FRESH_MINUT
     # Only the last couple of NY dates — enough for a just-fired setup.
     cut = now - pd.Timedelta(days=2)
     hunts = [h for h in hunts if D["index"][h[1]] >= cut]
-    raw = sig_e3(D, E3_CELLS[CELL], hunts, bars.inst)
+    # Direction filter from the config switch (config/e3_trend.yaml or env FXBT_E3_TREND).
+    raw = sig_e3(D, e3b_cell(active_trend()), hunts, bars.inst)
     out: list[Signal] = []
     fresh = now - pd.Timedelta(minutes=fresh_minutes)
     for s in raw:

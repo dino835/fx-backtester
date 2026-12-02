@@ -19,3 +19,4 @@ Every run that touched the hold-out period. Keep this short.
 - 2026-12-01 18:18 UTC  E2 previously-seen 2022-2026 (confirmation only, not for tuning)  E2 previously-seen 2022-2026 confirmation only  [2022-01-01 .. 2026-11-14)
 - 2026-12-01 18:23 UTC  E1 bias-accuracy study 2022-2026 (descriptive, not for tuning)  bias-accuracy study, descriptive only, no trades, no tuning (previously seen data)  [2022-01-01 .. 2026-11-14)
 - 2026-12-01 18:32 UTC  E2 zero-cost EXPLORATORY previously-seen 2022-2026 (confirmation only, not for tuning)  E2 zero-cost EXPLORATORY previously-seen 2022-2026 confirmation only  [2022-01-01 .. 2026-11-14)
+- 2026-12-02 15:41 UTC  E3 trend filter previously-seen  E3 trend-filter study: previously-seen 2022-2026, confirmation only  [2022-01-01 .. 2026-11-14)

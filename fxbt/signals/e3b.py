@@ -12,6 +12,7 @@ import numpy as np
 import pandas as pd
 
 from fxbt.news import _asi8_ns
+from fxbt.signals.trend_filters import trend_dir
 
 # Identical to the pre-registered E3 cells. Do not retune.
 MAX_LEGS = 4
@@ -22,6 +23,11 @@ E3_CELLS = {
     "E3-C": dict(d1=False, stop_atr=0.30),
     "E3-D": dict(d1=True,  stop_atr=0.30),
 }
+
+
+def e3b_cell(trend: str = "d1_ema") -> dict:
+    """E3-B with a selectable direction filter (see fxbt/signals/trend_filters.py)."""
+    return {**E3_CELLS["E3-B"], "trend": trend}
 
 
 def _deps():
@@ -144,7 +150,12 @@ def sig_e3(D, cell, hunts, inst):
         if z - a < 8 or cut <= a:
             continue
         t_open = D["index"][a]
-        d1_side = int(HTF.d1_ema_dir(D["d1"], t_open)) if use_d1 else 0
+        # Direction filter. Default "d1_ema" is the frozen D1 EMA50/200 path (unchanged).
+        trend = cell.get("trend", "d1_ema")
+        if trend == "d1_ema":
+            d1_side = int(HTF.d1_ema_dir(D["d1"], t_open)) if use_d1 else 0
+        else:
+            d1_side = int(trend_dir(D, t_open, trend)) if use_d1 else 0
         if use_d1 and d1_side == 0:
             continue
         anc = _anchor(D, sess, a, inst)
