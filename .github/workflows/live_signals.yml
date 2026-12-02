@@ -67,3 +67,4 @@ jobs:
           git commit -m "Update live signal state [skip ci]"
           git pull --rebase --autostash origin "${GITHUB_REF_NAME}"
           git push
+          
